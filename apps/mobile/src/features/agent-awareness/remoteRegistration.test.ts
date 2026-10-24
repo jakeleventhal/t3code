@@ -5,7 +5,7 @@ import * as NodeCrypto from "node:crypto";
 import { beforeEach, vi } from "vite-plus/test";
 import { describe, expect, it } from "@effect/vitest";
 import Constants from "expo-constants";
-import { makeRelayDeviceRegistrationRequest } from "./registrationPayload";
+import { makeRelayDeviceRegistrationRequest, resolveApsEnvironment } from "./registrationPayload";
 import type { LiveActivity } from "expo-widgets";
 import * as DateTime from "effect/DateTime";
 import * as TestClock from "effect/testing/TestClock";
@@ -555,7 +555,6 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       getPushToken: () => Promise.resolve(null),
       addPushTokenListener: vi.fn(),
     });
-    publishWidgetMock.mockClear();
     widgetMocks.dismissEnded.mockReset();
     environmentConfigsMock.configs.clear();
     vi.mocked(publishAgentActivityWidget).mockReset().mockReturnValue(true);
@@ -903,6 +902,72 @@ describe("makeRelayDeviceRegistrationRequest", () => {
     ).toMatchObject({
       liveActivitiesEnabled: false,
       notificationsEnabled: false,
+    });
+  });
+
+  it("enables sandbox device notifications without enabling Personal Team Live Activities", () => {
+    Constants.expoConfig!.extra = {
+      iosPersonalTeamBuild: true,
+      iosPersonalTeamPushNotifications: true,
+      iosPersonalTeamLiveActivities: false,
+    };
+
+    expect(resolveApsEnvironment("production", true)).toBe("sandbox");
+    expect(
+      makeRelayDeviceRegistrationRequest({
+        deviceId: "device-1",
+        label: "Julius's iPhone",
+        iosMajorVersion: 18,
+        appVersion: "1.0.0",
+        pushToken: "apns-token",
+        pushToStartToken: "push-to-start-token",
+        notificationsEnabled: true,
+        preferences: {},
+      }),
+    ).toEqual({
+      deviceId: "device-1",
+      label: "Julius's iPhone",
+      platform: "ios",
+      iosMajorVersion: 18,
+      appVersion: "1.0.0",
+      pushToken: "apns-token",
+      pushToStartToken: "push-to-start-token",
+      preferences: {
+        liveActivitiesEnabled: false,
+        notificationsEnabled: true,
+        notifyOnApproval: true,
+        notifyOnInput: true,
+        notifyOnCompletion: true,
+        notifyOnFailure: true,
+      },
+    });
+  });
+
+  it("enables Personal Team Live Activities only when the build opts into them", () => {
+    Constants.expoConfig!.extra = {
+      iosPersonalTeamBuild: true,
+      iosPersonalTeamPushNotifications: true,
+      iosPersonalTeamLiveActivities: true,
+    };
+
+    expect(
+      makeRelayDeviceRegistrationRequest({
+        deviceId: "device-1",
+        label: "Julius's iPhone",
+        iosMajorVersion: 18,
+        appVersion: "1.0.0",
+        pushToken: "apns-token",
+        pushToStartToken: "push-to-start-token",
+        notificationsEnabled: true,
+        preferences: {},
+      }),
+    ).toMatchObject({
+      pushToken: "apns-token",
+      pushToStartToken: "push-to-start-token",
+      preferences: {
+        liveActivitiesEnabled: true,
+        notificationsEnabled: true,
+      },
     });
   });
 
