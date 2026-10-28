@@ -36,6 +36,24 @@ export function agentActivityText(
     approval: resolve(msg("Approval", { $context: "agent waits for an approval" })),
     input: resolve(msg("Input", { $context: "agent waits for user input" })),
     noActiveAgents: resolve(msg("No active agents")),
+    idle: resolve(msg("Idle", { $context: "agent work status" })),
+    caughtUp: resolve(msg("All caught up")),
+    woke: resolve(msg("Woke", { $context: "a snoozed thread woke" })),
+    unavailableCount: resolve(msg("Count unavailable")),
+    working: countTable(maxCount, (count) =>
+      resolve(msg("{count, plural, one {{count} working} other {{count} working}}", { count })),
+    ),
+    finished: countTable(maxCount, (count) =>
+      resolve(msg("{count, plural, one {{count} done} other {{count} done}}", { count })),
+    ),
+    moreThreads: countTable(maxCount, (count) =>
+      resolve(
+        msg(
+          "{count, plural, one {{count} more thread · Open T3} other {{count} more threads · Open T3}}",
+          { count },
+        ),
+      ),
+    ),
     activeAgents: countTable(maxCount, (count) =>
       resolve(
         msg("{count, plural, one {{count} active agent} other {{count} active agents}}", {
