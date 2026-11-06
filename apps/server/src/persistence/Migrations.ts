@@ -18,6 +18,7 @@ import {
   reconciledV2PreviewHistory,
   reconcileV2PreviewMigration,
 } from "./reconcileV2PreviewMigration.ts";
+import { inspectPersonalFolderMigrations, reconcilePersonalFolderMigrations } from "./reconcilePersonalFolderMigrations.ts";
 
 const migrationEntries = [
   [1, "OrchestrationEvents", () => import("./Migrations/001_OrchestrationEvents.ts")],
@@ -667,11 +668,17 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
   const tables = yield* sql`
     SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
   `;
-  if (tables.length === 0) return { latest: 0, preview: false };
+  if (tables.length === 0) return { latest: 0, preview: false, personalFolders: false };
   const recorded = yield* sql<MigrationRow>`
     SELECT migration_id AS id, name FROM effect_sql_migrations ORDER BY migration_id
   `;
-  const result = checkMigrationHistory(recorded, throughId);
+  const personalFolders =
+    recorded.some((row) => row.id === 78 && row.name === "ThreadFolders") &&
+    (yield* inspectPersonalFolderMigrations(throughId));
+  const result = checkMigrationHistory(
+    personalFolders ? recorded.filter((row) => row.id < 78) : recorded,
+    throughId,
+  );
   if (result.reason !== undefined) {
     return yield* new Migrator.MigrationError({ kind: "BadState", message: result.reason });
   }
@@ -684,7 +691,7 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
       "Database migration history diverges from this build; recorded migration ids are skipped, not reconciled by name.",
     ).pipe(Effect.annotateLogs({ divergent }));
   }
-  return { latest: result.latest, preview: result.preview };
+  return { latest: result.latest, preview: result.preview, personalFolders };
 });
 
 export const isDatabaseBusy = (cause: unknown) =>
@@ -720,12 +727,18 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   toMigrationInclusive,
 }: RunMigrationsOptions = {}) {
   const progress = yield* Effect.serviceOption(DatabaseMigrationProgress.DatabaseMigrationProgress);
-  const { latest: latestRecordedId, preview } = yield* checkMigrations(toMigrationInclusive);
+  const { latest: latestRecordedId, preview, personalFolders } = yield* checkMigrations(toMigrationInclusive);
   // The desktop waits past its readiness budget until the finished line follows this one.
-  if (preview || latestRecordedId < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)) {
+  if (preview || personalFolders || latestRecordedId < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)) {
     yield* Effect.log(DATABASE_MIGRATIONS_STARTED_MESSAGE);
   }
   const previewMigrations = preview ? yield* reconcileV2PreviewMigration() : [];
+  if (personalFolders) {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql.withTransaction(reconcilePersonalFolderMigrations(toMigrationInclusive).pipe(
+      Effect.andThen(checkMigrations(toMigrationInclusive)),
+    ));
+  }
   const pending = migrationEntries.filter(
     ([id]) =>
       id > latestRecordedId && (toMigrationInclusive === undefined || id <= toMigrationInclusive),
