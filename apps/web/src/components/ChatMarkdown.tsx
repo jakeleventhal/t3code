@@ -2114,6 +2114,25 @@ function PreviewableMarkdownFence({
   );
 }
 
+const standaloneMediaOptions = new WeakMap<MarkdownExtensions, Map<string, MarkdownExtensions>>();
+
+function withStandaloneMedia(
+  extensions: MarkdownExtensions,
+  workspaceRoot: string | undefined,
+  embedLocalPaths: boolean,
+): MarkdownExtensions {
+  let configurations = standaloneMediaOptions.get(extensions);
+  if (!configurations) standaloneMediaOptions.set(extensions, (configurations = new Map()));
+  const key = JSON.stringify([workspaceRoot ?? null, embedLocalPaths]);
+  const cached = configurations.get(key);
+  if (cached) return cached;
+  const oldest = configurations.keys().next().value;
+  if (configurations.size >= 64 && oldest !== undefined) configurations.delete(oldest);
+  const configured = { ...extensions, standaloneMedia: { workspaceRoot, embedLocalPaths } };
+  configurations.set(key, configured);
+  return configured;
+}
+
 const markdownOptions = new WeakMap<MarkdownExtensions, Map<string, WordsHastOptions>>();
 
 /** One options object per configuration, so equal messages share a renderer and its cache. */
@@ -2314,10 +2333,10 @@ function ChatMarkdown({
   };
   const workspaceRoot = componentState.imageBaseDir ?? componentState.cwd;
   const embedLocalPaths = componentState.threadRef !== undefined;
-  const mediaExtensions = useMemo(() => {
-    if (inline || extensions.inert || extensions.preview) return extensions;
-    return { ...extensions, standaloneMedia: { workspaceRoot, embedLocalPaths } };
-  }, [extensions, inline, workspaceRoot, embedLocalPaths]);
+  const mediaExtensions =
+    inline || extensions.inert || extensions.preview
+      ? extensions
+      : withStandaloneMedia(extensions, workspaceRoot, embedLocalPaths);
   const markdown = wordsOptions(mediaExtensions, {
     math: componentState.mathEnabled,
     breaks: lineBreaks,
