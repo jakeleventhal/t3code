@@ -201,7 +201,12 @@ When a preview asks for a file password, enter it and select **Unlock**. T3 Code
 
 ## Images and videos in messages
 
-Select an image or video attachment or link to preview it.
+Image links on a line of their own render inline. Web and desktop also embed
+standalone video links; mobile keeps those as links. Links within sentences, lists,
+quotes, or code keep their existing presentation.
+
+Select an image or video attachment or link to preview it. Playback support depends
+on your browser or device; save an unsupported video to open it in another app.
 
 - **Web and desktop**: Right-click media to save it or copy its path/URL.
 - **Mobile**: Long-press a thumbnail and choose **Save or share**.

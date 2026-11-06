@@ -78,7 +78,8 @@ import { HostImageUrlContext } from "./chat/hostImageUrl";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { AsyncResult, Atom   useMemo,
+} from "effect/reactivity";
 import React, {
   Suspense,
   type ComponentProps,
@@ -1781,7 +1782,13 @@ const CHAT_MARKDOWN_COMPONENTS = {
     const standalone = node?.properties?.dataStandalone === true;
     const authoredTitle = typeof markdownTitle === "string" ? markdownTitle : title;
     const altText = alt ?? "";
-    const copyMarkdown = markdownImageCopy(altText, srcString, authoredTitle);
+    const copyMarkdown = markdownImageCopy(
+      altText,
+      srcString,
+      authoredTitle,
+      // Checked for presence: rehype-raw may turn the boolean flag into a string.
+      node?.properties?.dataMarkdownLink !== undefined,
+    );
     const { className, style: _style, width, height, ...imageProps } = props;
     const authoredSizeStyle = authoredImageSizeStyle(width, height);
     const imageSource = classifyMarkdownImageSource(classifiedSrc, imageBaseDir ?? cwd);
@@ -1846,6 +1853,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
           alt={altText}
           kind={kind}
           copyMarkdown={copyMarkdown}
+          title={authoredTitle}
           standalone={standalone}
           className={className}
           style={authoredSizeStyle}
@@ -1872,6 +1880,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       if (kind === "video") {
         return (
           <ChatMarkdownVideo
+            title={authoredTitle}
             src={mediaSrc}
             alt={altText}
             copyMarkdown={copyMarkdown}
@@ -1884,6 +1893,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       return (
         <ChatMarkdownImage
           key={mediaSrc}
+          title={authoredTitle}
           src={mediaSrc}
           alt={altText}
           copyMarkdown={copyMarkdown}
@@ -1928,6 +1938,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
           alt={altText}
           kind={kind}
           copyMarkdown={copyMarkdown}
+          title={authoredTitle}
           srcFragment={markdownImageSourceFragment(classifiedSrc)}
           standalone={standalone}
           style={authoredSizeStyle}
@@ -2301,7 +2312,13 @@ function ChatMarkdown({
   const bindMarkdownRef = (node: HTMLElement | null) => {
     markdownRef.current = node;
   };
-  const markdown = wordsOptions(extensions, {
+  const workspaceRoot = componentState.imageBaseDir ?? componentState.cwd;
+  const embedLocalPaths = componentState.threadRef !== undefined;
+  const mediaExtensions = useMemo(() => {
+    if (inline || extensions.inert || extensions.preview) return extensions;
+    return { ...extensions, standaloneMedia: { workspaceRoot, embedLocalPaths } };
+  }, [extensions, inline, workspaceRoot, embedLocalPaths]);
+  const markdown = wordsOptions(mediaExtensions, {
     math: componentState.mathEnabled,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,
