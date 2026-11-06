@@ -63,6 +63,9 @@ export class RelayConfiguration extends Context.Service<
     readonly clerkSecretKey: Redacted.Redacted<string>;
     readonly clerkPublishableKey: string;
     readonly clerkJwtAudience: string;
+    readonly clerkJwtPublicKey?: string;
+    readonly clerkJwtIssuer?: string;
+    readonly allowedUserIds?: ReadonlyArray<string>;
     /** Verifies Clerk `user.deleted` webhooks; unset leaves the webhook route disabled. */
     readonly clerkWebhookSigningSecret?: Redacted.Redacted<string>;
     readonly apnsDeliveryJobSigningSecret: Redacted.Redacted<string>;
