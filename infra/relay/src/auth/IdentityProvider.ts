@@ -49,16 +49,35 @@ const makeClerk = Effect.gen(function* () {
 
   return IdentityProvider.of({
     verifySessionToken: Effect.fn("IdentityProvider.verifySessionToken")(function* (token) {
-      return yield* Effect.tryPromise({
+      const verified = yield* Effect.tryPromise({
         try: () =>
           verifyToken(token, {
-            secretKey: Redacted.value(config.clerkSecretKey),
+            ...(config.clerkJwtPublicKey
+              ? { jwtKey: config.clerkJwtPublicKey }
+              : { secretKey: Redacted.value(config.clerkSecretKey) }),
             audience: config.clerkJwtAudience,
           }),
         catch: (cause) => new IdentityProviderError({ operation: "verify_session_token", cause }),
       });
+      // A private relay pins the issuer and the accounts it serves.
+      if (
+        (config.clerkJwtIssuer && verified.iss !== config.clerkJwtIssuer) ||
+        (config.allowedUserIds && !config.allowedUserIds.includes(verified.sub))
+      ) {
+        return yield* new IdentityProviderError({
+          operation: "verify_session_token",
+          cause: "personal_account_not_authorized",
+        });
+      }
+      return verified;
     }),
     verifyOAuthToken: Effect.fn("IdentityProvider.verifyOAuthToken")(function* (token) {
+      if (config.clerkJwtPublicKey || config.allowedUserIds || config.clerkJwtIssuer) {
+        return yield* new IdentityProviderError({
+          operation: "verify_oauth_token",
+          cause: "private relay accepts only pinned session tokens",
+        });
+      }
       return yield* Effect.tryPromise({
         try: async () => {
           const state = await makeClient().authenticateRequest(
