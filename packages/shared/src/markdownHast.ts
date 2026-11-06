@@ -173,6 +173,7 @@ export const CHAT_MARKDOWN_SANITIZE_SCHEMA = {
       "dataLightSrc",
       "dataLocalSrc",
       "dataMarkdownTitle",
+      "dataMarkdownLink",
       "dataStandalone",
     ],
   },
