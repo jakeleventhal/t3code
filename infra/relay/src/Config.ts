@@ -65,17 +65,6 @@ export class RelayConfiguration extends Context.Service<
     readonly clerkJwtAudience: string;
     /** Verifies Clerk `user.deleted` webhooks; unset leaves the webhook route disabled. */
     readonly clerkWebhookSigningSecret?: Redacted.Redacted<string>;
-    readonly apnsDeliveryJobSigningSecret: Redacted.Redacted<string>;
-    readonly cloudMintPrivateKey: Redacted.Redacted<string>;
-    readonly cloudMintPublicKey: string;
-    readonly managedEndpointBaseDomain: string | undefined;
-    readonly managedEndpointNamespace: string | undefined;
-    readonly managedEndpointCleanupMode?: ManagedEndpointCleanupMode;
-    readonly legacyManagedEndpointCleanupMode?: ManagedEndpointCleanupMode;
-    readonly legacyTunnelGraceMinutes?: number;
-    readonly t3Chat?: T3ChatSettings;
-  }
->()("t3code-relay/Config/RelayConfiguration") {}
-
-export const layer = (configuration: RelayConfiguration["Service"]) =>
-  Layer.succeed(RelayConfiguration, RelayConfiguration.of(configuration));
+    readonly clerkJwtPublicKey?: string;
+    readonly clerkJwtIssuer?: string;
+    readonly allowedUserIds?: ReadonlyArray<string>;
