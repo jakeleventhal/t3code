@@ -5824,5 +5824,15 @@
   "7385ca17ce898a69": "Laufende Subagenten",
   "f1fe5ff1f4c8bef4": "Halte ein Element gedrückt, um es in eine andere Zeile oder zu „Ausgeblendet“ zu ziehen. Tippe auf den Titel, Branch oder Umgebung, um die Darstellung zu ändern.",
   "0d42104c6921fb4a": "Eine Zeile",
-  "c799f2ecb8c6429a": "Auf zwei Zeilen umbrechen"
+  "c799f2ecb8c6429a": "Auf zwei Zeilen umbrechen",
+  "0721ed8a2426ce0e": "Entwicklungsserver",
+  "ad245971fcfcd440": "Entwicklungsserver nicht erreichbar",
+  "a314f5a0b7f4389b": "Dieser Entwicklungsserver ist von diesem Gerät über die aktuelle Verbindung nicht erreichbar.",
+  "5904f39ef89bddc0": "Entwicklungsserver konnte nicht geöffnet werden",
+  "f5b73841b8880dd7": "Die URL des Entwicklungsservers konnte nicht geöffnet werden.",
+  "3d04211257b78900": "Über diese Verbindung nicht erreichbar",
+  "6368bd0219c78ce6": "Verknüpfter Entwicklungsserver",
+  "a5052e6bc00e260b": "{server} ist über diese Verbindung nicht erreichbar",
+  "b530a00f5e87c55d": "{server} öffnen (+{count} weitere)",
+  "baa7bf2353ba21c6": "{server} öffnen"
 }

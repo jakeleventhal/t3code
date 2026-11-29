@@ -5818,5 +5818,15 @@
   "7385ca17ce898a69": "Sous-agents en cours",
   "f1fe5ff1f4c8bef4": "Maintenez un élément pour le faire glisser vers une autre ligne, ou vers Masqué pour le masquer. Touchez le titre, Branche ou Environnement pour changer son affichage.",
   "0d42104c6921fb4a": "Une ligne",
-  "c799f2ecb8c6429a": "Sur deux lignes"
+  "c799f2ecb8c6429a": "Sur deux lignes",
+  "0721ed8a2426ce0e": "Serveurs de développement",
+  "ad245971fcfcd440": "Serveur de développement inaccessible",
+  "a314f5a0b7f4389b": "Ce serveur de développement est inaccessible depuis cet appareil avec la connexion actuelle.",
+  "5904f39ef89bddc0": "Impossible d’ouvrir le serveur de développement",
+  "f5b73841b8880dd7": "L’URL du serveur de développement n’a pas pu être ouverte.",
+  "3d04211257b78900": "Inaccessible avec cette connexion",
+  "6368bd0219c78ce6": "Serveur de développement lié",
+  "a5052e6bc00e260b": "{server} est inaccessible avec cette connexion",
+  "b530a00f5e87c55d": "Ouvrir {server} (+{count} autres)",
+  "baa7bf2353ba21c6": "Ouvrir {server}"
 }

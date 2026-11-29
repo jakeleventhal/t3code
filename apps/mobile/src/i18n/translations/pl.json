@@ -5826,5 +5826,15 @@
   "7385ca17ce898a69": "Działające podagenty",
   "f1fe5ff1f4c8bef4": "Przytrzymaj element, aby przeciągnąć go do innej linii lub do sekcji Ukryte, aby go ukryć. Stuknij tytuł, Gałąź lub Środowisko, aby zmienić sposób wyświetlania.",
   "0d42104c6921fb4a": "Jedna linia",
-  "c799f2ecb8c6429a": "Zawijaj do dwóch linii"
+  "c799f2ecb8c6429a": "Zawijaj do dwóch linii",
+  "0721ed8a2426ce0e": "Serwery deweloperskie",
+  "ad245971fcfcd440": "Serwer deweloperski jest niedostępny",
+  "a314f5a0b7f4389b": "To urządzenie nie może uzyskać dostępu do serwera deweloperskiego przez bieżące połączenie.",
+  "5904f39ef89bddc0": "Nie można otworzyć serwera deweloperskiego",
+  "f5b73841b8880dd7": "Nie można otworzyć adresu URL serwera deweloperskiego.",
+  "3d04211257b78900": "Niedostępny przez to połączenie",
+  "6368bd0219c78ce6": "Powiązany serwer deweloperski",
+  "a5052e6bc00e260b": "{server} jest niedostępny przez to połączenie",
+  "b530a00f5e87c55d": "Otwórz {server} (+{count} innych)",
+  "baa7bf2353ba21c6": "Otwórz {server}"
 }

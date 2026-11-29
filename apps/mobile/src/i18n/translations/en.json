@@ -5826,5 +5826,15 @@
   "7385ca17ce898a69": "Running subagents",
   "f1fe5ff1f4c8bef4": "Touch and hold an item to drag it to another line, or to Hidden to hide it. Tap the title, Branch or Environment to change how it shows.",
   "0d42104c6921fb4a": "One line",
-  "c799f2ecb8c6429a": "Wrap to two lines"
+  "c799f2ecb8c6429a": "Wrap to two lines",
+  "0721ed8a2426ce0e": "Dev servers",
+  "ad245971fcfcd440": "Dev server unreachable",
+  "a314f5a0b7f4389b": "This dev server cannot be reached from this device over the current connection.",
+  "5904f39ef89bddc0": "Unable to open dev server",
+  "f5b73841b8880dd7": "The dev server URL could not be opened.",
+  "3d04211257b78900": "Not reachable over this connection",
+  "6368bd0219c78ce6": "Linked dev server",
+  "a5052e6bc00e260b": "{server} is not reachable over this connection",
+  "b530a00f5e87c55d": "Open {server} (+{count} more)",
+  "baa7bf2353ba21c6": "Open {server}"
 }
