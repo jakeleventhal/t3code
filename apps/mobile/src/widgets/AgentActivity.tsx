@@ -55,9 +55,7 @@ export interface AgentActivityRowProps {
  */
 export interface AgentActivityText {
   readonly workingFormat?: string;
-  readonly working?: Readonly<Record<string, string>>;
   readonly openToRefresh?: string;
-  readonly moreThreads?: Readonly<Record<string, string>>;
   readonly outOfDate: string;
   readonly failed: string;
   readonly done: string;
@@ -131,7 +129,10 @@ export function AgentActivity(
   const wokeLabel = text?.woke ?? "Woke";
   const failedLabel = text?.failed ?? "Failed";
   const staleLabel = text?.outOfDate ?? "Out of date";
-  const workingLabel = (count: number) => text?.workingFormat?.replace("{count}", String(count)) ?? text?.working?.[count] ?? `${count} working`;
+  const workingLabel = (count: number) =>
+    text?.workingFormat?.replace("{count}", String(count)) ??
+    text?.working?.[count] ??
+    `${count} working`;
   const productName = "Code";
   const openToRefresh = text?.openToRefresh ?? "Open T3 to refresh";
 
@@ -274,20 +275,24 @@ export function AgentActivity(
       ? props.pendingCount === 0
       : activeCount === 0 && (unreadCount === 0 || unreadCount === null);
   const hasRows = activities.length > 0;
-  const doneLabel = props.isSignedOut ? "Signed out" : failedRow
-    ? failedLabel
-    : hasRows
-      ? (text?.done ?? "Done")
-      : (text?.idle ?? "Idle");
-  const outcomeLabel = props.isSignedOut ? "Sign in to see agent activity" : failedRow
-    ? (text?.workFailed ?? "Agent work failed")
-    : hasRows
-      ? (text?.caughtUp ?? "All caught up")
-      : (text?.noActiveAgents ?? "No active agents");
+  const doneLabel = props.isSignedOut
+    ? "Signed out"
+    : failedRow
+      ? failedLabel
+      : hasRows
+        ? (text?.done ?? "Done")
+        : (text?.idle ?? "Idle");
+  const outcomeLabel = props.isSignedOut
+    ? "Sign in to see agent activity"
+    : failedRow
+      ? (text?.workFailed ?? "Agent work failed")
+      : hasRows
+        ? (text?.caughtUp ?? "All caught up")
+        : (text?.noActiveAgents ?? "No active agents");
 
   const countLabel = allDone
     ? outcomeLabel
-    : (props.isExpired || isSystemStale)
+    : props.isExpired || isSystemStale
       ? (text?.statusOutOfDate ?? "Agent status out of date")
       : workingCount === null
         ? "Working count unavailable"
@@ -296,7 +301,8 @@ export function AgentActivity(
           : failedRow
             ? "Agent work failed"
             : "";
-  const agentsLabel = props.isStale && !props.isExpired ? `Last observed: ${countLabel}` : countLabel;
+  const agentsLabel =
+    props.isStale && !props.isExpired ? `Last observed: ${countLabel}` : countLabel;
   const attentionSuffix =
     !props.isExpired && !isSystemStale && attentionCount !== null && attentionCount > 0
       ? (text?.needYou[attentionCount] ??
@@ -311,7 +317,7 @@ export function AgentActivity(
     text?.moreThreads?.[moreThreads] ?? `${moreThreads} more threads · Open T3`;
   const currentLabel = allDone
     ? doneLabel
-    : (props.isExpired || isSystemStale)
+    : props.isExpired || isSystemStale
       ? (text?.outOfDate ?? "Out of date")
       : workingCount === null
         ? (text?.unavailableCount ?? "Count unavailable")
@@ -320,8 +326,16 @@ export function AgentActivity(
           : failedRow
             ? "Failed"
             : "";
-  const activeLabel = props.isStale && !props.isExpired ? `Last observed: ${currentLabel}` : currentLabel;
-  const showCompactGlyph = !attentionRow && !failedRow && !doneSuffix && !allDone && !isSystemStale && !props.isExpired && !props.isStale;
+  const activeLabel =
+    props.isStale && !props.isExpired ? `Last observed: ${currentLabel}` : currentLabel;
+  const showCompactGlyph =
+    !attentionRow &&
+    !failedRow &&
+    !doneSuffix &&
+    !allDone &&
+    !isSystemStale &&
+    !props.isExpired &&
+    !props.isStale;
   const summary = attentionSuffix || doneSuffix || activeLabel;
 
   // Widget taps target the containing app, so its production scheme is safe in every build.
@@ -511,7 +525,9 @@ export function AgentActivity(
     ];
     const homeSummaryTint = allDone && !hasRows ? secondaryForeground : headerTint;
     const homeSummary =
-      props.isStale || activeCount === null ? agentsLabel : attentionSuffix || doneSuffix || agentsLabel;
+      props.isStale || activeCount === null
+        ? agentsLabel
+        : attentionSuffix || doneSuffix || agentsLabel;
     const renderHomeStatusIcon = (row: AgentActivityRowProps, size: number) =>
       renderGlyph(phaseSymbol(row.phase), size, phaseTint(row.phase));
 
