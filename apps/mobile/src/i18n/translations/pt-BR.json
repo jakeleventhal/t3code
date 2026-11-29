@@ -8244,5 +8244,35 @@
   "bb1270b2126e33f3": ["Em ", ["count"], " ambientes"],
   "7411bdeb7cecff5d": ["Desconectar todos os outros clientes em ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
-  "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."]
+  "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
+  "a78f06059d5dd85b": "Inacessível por esta conexão",
+  "ea1caf2d9828736a": "Servidor de desenvolvimento vinculado",
+  "60c7507efe7b9156": "Servidores de desenvolvimento",
+  "1aeffeee05a0a74c": "Servidor de desenvolvimento inacessível",
+  "42bee5fa6aef120c": "Este dispositivo não consegue acessar o servidor de desenvolvimento pela conexão atual.",
+  "f756ac03d6514a72": "Não foi possível abrir o servidor de desenvolvimento",
+  "a976cc158da23852": "Não foi possível abrir a URL do servidor de desenvolvimento.",
+  "315266197e6a97ed": [
+    [
+      "server"
+    ],
+    " está inacessível por esta conexão"
+  ],
+  "545a3f811227cfd8": [
+    "Abrir ",
+    [
+      "server"
+    ],
+    " (+",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "9d97218b116d68ae": [
+    "Abrir ",
+    [
+      "server"
+    ]
+  ]
 }

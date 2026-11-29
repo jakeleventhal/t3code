@@ -1,3 +1,5 @@
+import { msg, mSource } from "gt-react-native";
+import type { MessageResolver } from "../i18n/messages";
 import { isLocalLoopbackHost, isPrivateNetworkHost } from "@t3tools/shared/hostClassification";
 import type { DiscoveredLocalServer } from "@t3tools/contracts";
 import { isLoopbackHost, normalizePreviewUrl } from "@t3tools/shared/preview";
@@ -47,9 +49,12 @@ export function devServerLabel(server: DiscoveredLocalServer): string {
   return `localhost:${server.port}`;
 }
 
-export function devServerDescription(resolved: ResolvedDevServer): string {
+export function devServerDescription(
+  resolved: ResolvedDevServer,
+  messages: MessageResolver = mSource,
+): string {
   if (!resolved.reachable) {
-    return "Not reachable over this connection";
+    return messages(msg("Not reachable over this connection"));
   }
-  return resolved.server.processName ?? "Linked dev server";
+  return resolved.server.processName ?? messages(msg("Linked dev server"));
 }

@@ -8040,5 +8040,35 @@
   "bb1270b2126e33f3": ["På ", ["count"], " miljöer"],
   "7411bdeb7cecff5d": ["Logga ut alla andra klienter på ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Logga ut alla andra klienter på ", ["count"], " miljöer?"],
-  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."]
+  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
+  "a78f06059d5dd85b": "Kan inte nås via den här anslutningen",
+  "ea1caf2d9828736a": "Länkad utvecklingsserver",
+  "60c7507efe7b9156": "Utvecklingsservrar",
+  "1aeffeee05a0a74c": "Utvecklingsservern kan inte nås",
+  "42bee5fa6aef120c": "Det går inte att nå utvecklingsservern från den här enheten via den aktuella anslutningen.",
+  "f756ac03d6514a72": "Det gick inte att öppna utvecklingsservern",
+  "a976cc158da23852": "Det gick inte att öppna utvecklingsserverns URL.",
+  "315266197e6a97ed": [
+    [
+      "server"
+    ],
+    " kan inte nås via den här anslutningen"
+  ],
+  "545a3f811227cfd8": [
+    "Öppna ",
+    [
+      "server"
+    ],
+    " (+",
+    [
+      "count"
+    ],
+    " till)"
+  ],
+  "9d97218b116d68ae": [
+    "Öppna ",
+    [
+      "server"
+    ]
+  ]
 }
