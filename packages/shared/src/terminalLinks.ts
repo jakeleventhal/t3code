@@ -357,7 +357,7 @@ export function extractTerminalLinks(line: string, folder?: string): TerminalLin
           !remoteTails.some((tail) => match.start >= tail.start && match.end <= tail.end)),
     )
     .concat(fileMatches)
-    .toSorted((a, b) => a.start - b.start);
+    .sort((a, b) => a.start - b.start);
 }
 
 export function isTerminalUrl(value: string): boolean {
