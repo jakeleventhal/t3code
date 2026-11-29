@@ -1210,8 +1210,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: "Unable to open preview",
-          description: error instanceof Error ? error.message : "The preview could not be opened.",
+          title: gt("Unable to open preview"),
+          description:
+            error instanceof Error ? error.message : gt("The preview could not be opened."),
         }),
       );
     })();
@@ -1424,31 +1425,30 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     </ThreadLinkBadge>
   ) : null;
   const discoveredPortButton = preferredDiscoveredPort ? (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            type="button"
-            aria-label={gt("Open {host}", { host: formatDiscoveredServerHost(preferredDiscoveredPort) })}
-            onClick={handleOpenDiscoveredPort}
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-success-foreground outline-none hover:text-success-foreground/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          />
-        }
-      >
-        <Globe2Icon aria-hidden className="size-3.5" />
-      </TooltipTrigger>
-      <TooltipPopup side="top">
-        {gt("Open {host}", { host: formatDiscoveredServerHost(preferredDiscoveredPort) })}
-      </TooltipPopup>
-    </Tooltip>
+    <SharedTooltipTrigger
+      render={
+        <button
+          type="button"
+          aria-label={gt("Open {host}", {
+            host: formatDiscoveredServerHost(preferredDiscoveredPort),
+          })}
+          onClick={handleOpenDiscoveredPort}
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-success-foreground outline-none hover:text-success-foreground/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        />
+      }
+      label={gt("Open {host}", { host: formatDiscoveredServerHost(preferredDiscoveredPort) })}
+      side="top"
+    >
+      <Globe2Icon aria-hidden className="size-3.5" />
+    </SharedTooltipTrigger>
   ) : null;
   const terminalStatusIcon = (
     <>
       {discoveredPortButton}
       <ThreadTerminalStatusButton
-      threadRef={threadRef}
-      terminalIds={runningTerminalIds}
-      onThreadActivate={onThreadActivate}
+        threadRef={threadRef}
+        terminalIds={runningTerminalIds}
+        onThreadActivate={onThreadActivate}
       />
     </>
   );
@@ -1696,7 +1696,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           </span>
         );
       case "terminals":
-        return runningTerminalIds.length > 0 || discoveredPortButton !== null ? terminalStatusIcon : null;
+        return runningTerminalIds.length > 0 || discoveredPortButton !== null
+          ? terminalStatusIcon
+          : null;
       case "subagents":
         return subagentsBadge;
       case "pullRequest":
