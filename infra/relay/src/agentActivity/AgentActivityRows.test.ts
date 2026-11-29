@@ -100,7 +100,7 @@ describe("AgentActivityRows", () => {
           });
           yield* rows.pruneTerminal({
             updatedBefore: "2026-01-01T00:00:00Z",
-            retainedBefore: "1970-01-01T00:00:00Z",
+            retainedBefore: "1969-01-01T00:00:00Z",
           });
           expect(yield* db.select().from(relayAgentActivityRows)).toHaveLength(1);
           yield* db
@@ -109,7 +109,7 @@ describe("AgentActivityRows", () => {
             .where(eq(relayEnvironmentLinks.userId, "user"));
           yield* rows.pruneTerminal({
             updatedBefore: "2026-01-01T00:00:00Z",
-            retainedBefore: "1970-01-01T00:00:00Z",
+            retainedBefore: "1969-01-01T00:00:00Z",
           });
           expect(yield* db.select().from(relayAgentActivityRows)).toHaveLength(1);
           yield* db
@@ -118,7 +118,7 @@ describe("AgentActivityRows", () => {
             .where(eq(relayEnvironmentLinks.userId, "other-user"));
           yield* rows.pruneTerminal({
             updatedBefore: "2026-01-01T00:00:00Z",
-            retainedBefore: "1970-01-01T00:00:00Z",
+            retainedBefore: "1969-01-01T00:00:00Z",
           });
           expect(yield* db.select().from(relayAgentActivityRows)).toHaveLength(0);
         }).pipe(
