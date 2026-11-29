@@ -325,7 +325,7 @@ class AgentNotificationsTest : AgentNotificationsFixture() {
     AgentNotifications.receive(context, data)
     val card = manager.activeNotifications.single().notification
     assertEquals("1 needs you", card.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
-    assertEquals("8 active", card.extras.getString(Notification.EXTRA_SUB_TEXT))
+    assertEquals("7 working", card.extras.getString(Notification.EXTRA_SUB_TEXT))
     assertEquals(
       "Approval $title · Project\nWorking Another thread · Other project",
       card.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
@@ -363,8 +363,12 @@ class AgentNotificationsTest : AgentNotificationsFixture() {
   fun waitingCardsIgnoreMutableThreadTimestampsEvenAfterRename() {
     lifecycle.currentState = Lifecycle.State.RESUMED
     val now = System.currentTimeMillis()
-    for (phase in listOf("waiting_for_approval", "waiting_for_input")) {
-      val status = if (phase == "waiting_for_approval") "Approval" else "Input"
+    for (phase in listOf("waiting_for_approval", "waiting_for_input", "woke")) {
+      val status = when (phase) {
+        "waiting_for_approval" -> "Approval"
+        "woke" -> "Woke"
+        else -> "Input"
+      }
       for ((title, updatedAt) in listOf("Original" to now - 1200000L, "Renamed" to now)) {
         AgentNotifications.receive(
           context,
@@ -405,6 +409,7 @@ class AgentNotificationsTest : AgentNotificationsFixture() {
     for (phase in listOf(
       "waiting_for_approval",
       "waiting_for_input",
+      "woke",
       "stale",
       "failed",
       "completed"
@@ -472,7 +477,7 @@ class AgentNotificationsTest : AgentNotificationsFixture() {
     val card = manager.activeNotifications.single().notification
     assertEquals("2 live", card.extras.getString(NotificationCompat.EXTRA_SHORT_CRITICAL_TEXT))
     assertEquals("2 working", card.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
-    assertEquals("Project · 2 active", card.extras.getString(Notification.EXTRA_SUB_TEXT))
+    assertEquals("Project · 2 working", card.extras.getString(Notification.EXTRA_SUB_TEXT))
     assertEquals(
       "Working Build feature\nDone Write tests",
       card.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
@@ -786,6 +791,29 @@ class AgentNotificationsCompletionTest : AgentNotificationsFixture() {
       context,
       finished("with-muted-result", expiresAt + 120000) +
         ("activity_line_1" to "Done\tMuted thread\tOther project")
+    )
+    assertEquals(1, manager.activeNotifications.count { it.tag == "t3-agent-activity" })
+  }
+
+  @Test
+  fun aNewRetainedResultOnTheSameThreadDoesNotInheritThePreviousAlertCoverage() {
+    val now = System.currentTimeMillis()
+    val first = finished("first", 0L) + mapOf(
+      "active" to "true",
+      "activity_completed_at" to "2026-11-29T18:01:00Z",
+      "updated_at" to now.toString(),
+    )
+    AgentNotifications.receive(context, first)
+    val firstReplay = first.filterKeys { !it.startsWith("alert_") }
+    AgentNotifications.receive(context, firstReplay)
+    assertTrue(manager.activeNotifications.none { it.tag == "t3-agent-activity" })
+
+    AgentNotifications.receive(
+      context,
+      firstReplay + mapOf(
+        "activity_completed_at" to "2026-11-29T18:02:00Z",
+        "updated_at" to (now + 1000).toString(),
+      )
     )
     assertEquals(1, manager.activeNotifications.count { it.tag == "t3-agent-activity" })
   }

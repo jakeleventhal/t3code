@@ -5805,5 +5805,12 @@
   "7385ca17ce898a69": "运行中的子代理",
   "f1fe5ff1f4c8bef4": "按住一个项目可将其拖到另一行，或拖到“隐藏”以隐藏它。点按标题、分支或环境可更改其显示方式。",
   "0d42104c6921fb4a": "一行",
-  "c799f2ecb8c6429a": "换行至两行"
+  "c799f2ecb8c6429a": "换行至两行",
+  "e815471d4cd2ead3": "Idle",
+  "5c8355c1b8581221": "All caught up",
+  "acd86184b8c54d83": "Woke",
+  "b03baf209ef88206": "Count unavailable",
+  "cefbcab009d74314": "{count, plural, one {{count} working} other {{count} working}}",
+  "67d4a779cd49a863": "{count, plural, one {{count} done} other {{count} done}}",
+  "de56a5650c47872f": "{count, plural, one {{count} more thread · Open T3} other {{count} more threads · Open T3}}"
 }

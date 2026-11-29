@@ -5826,5 +5826,12 @@
   "7385ca17ce898a69": "Running subagents",
   "f1fe5ff1f4c8bef4": "Touch and hold an item to drag it to another line, or to Hidden to hide it. Tap the title, Branch or Environment to change how it shows.",
   "0d42104c6921fb4a": "One line",
-  "c799f2ecb8c6429a": "Wrap to two lines"
+  "c799f2ecb8c6429a": "Wrap to two lines",
+  "e815471d4cd2ead3": "Idle",
+  "5c8355c1b8581221": "All caught up",
+  "acd86184b8c54d83": "Woke",
+  "b03baf209ef88206": "Count unavailable",
+  "cefbcab009d74314": "{count, plural, one {{count} working} other {{count} working}}",
+  "67d4a779cd49a863": "{count, plural, one {{count} done} other {{count} done}}",
+  "de56a5650c47872f": "{count, plural, one {{count} more thread · Open T3} other {{count} more threads · Open T3}}"
 }

@@ -5824,5 +5824,12 @@
   "7385ca17ce898a69": "Laufende Subagenten",
   "f1fe5ff1f4c8bef4": "Halte ein Element gedrückt, um es in eine andere Zeile oder zu „Ausgeblendet“ zu ziehen. Tippe auf den Titel, Branch oder Umgebung, um die Darstellung zu ändern.",
   "0d42104c6921fb4a": "Eine Zeile",
-  "c799f2ecb8c6429a": "Auf zwei Zeilen umbrechen"
+  "c799f2ecb8c6429a": "Auf zwei Zeilen umbrechen",
+  "e815471d4cd2ead3": "Idle",
+  "5c8355c1b8581221": "All caught up",
+  "acd86184b8c54d83": "Woke",
+  "b03baf209ef88206": "Count unavailable",
+  "cefbcab009d74314": "{count, plural, one {{count} working} other {{count} working}}",
+  "67d4a779cd49a863": "{count, plural, one {{count} done} other {{count} done}}",
+  "de56a5650c47872f": "{count, plural, one {{count} more thread · Open T3} other {{count} more threads · Open T3}}"
 }
