@@ -5844,5 +5844,9 @@
   "f09eef7d73da2dca": "Hablando",
   "695ac7932f6e78e3": "Silenciado",
   "67da8d688a1eabd3": "Error en la conversación de voz",
-  "e53c1992c68ba598": "Conversación de voz finalizada"
+  "e53c1992c68ba598": "Conversación de voz finalizada",
+  "aac3926be3e2c26c": "Abre {product} para actualizar",
+  "f39c0a3bfcf9d2a8": "Inicia sesión para ver la actividad de los agentes",
+  "ef6e2ff7e0d943b2": "{count} hilos más · Abre {product}",
+  "79eca9b1e3286ce2": "Recuento de actividad no disponible"
 }

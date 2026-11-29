@@ -239,6 +239,7 @@ const makeTestRelay = Effect.fnUntraced(function* (
     readonly readShell?: (threadId: ThreadId) => Effect.Effect<OrchestrationV2ThreadShell | null>;
     readonly domainEvents?: Stream.Stream<OrchestrationV2DomainEvent>;
     readonly catchUpThreads?: ReadonlyArray<OrchestrationV2ThreadShell>;
+    readonly backfillThread?: OrchestrationV2ThreadShell;
   } = {},
 ) {
   const values = new Map<string, Uint8Array>(
@@ -271,7 +272,9 @@ const makeTestRelay = Effect.fnUntraced(function* (
     remove: (name) => Effect.sync(() => void values.delete(name)),
     getOrCreateRandom: unused,
   });
-  const currentShell = yield* Ref.make<OrchestrationV2ThreadShell | null>(shell());
+  const currentShell = yield* Ref.make<OrchestrationV2ThreadShell | null>(
+    options.backfillThread ?? shell(),
+  );
   const shellReads: ThreadId[] = [];
   const catchUp = { activitySnapshotReads: 0 };
   const threads = ThreadManagementService.ThreadManagementService.of({
@@ -281,7 +284,11 @@ const makeTestRelay = Effect.fnUntraced(function* (
       threadId === undefined
         ? Effect.sync(() => {
             catchUp.activitySnapshotReads += 1;
-            return { snapshotSequence: 1, threads: options.catchUpThreads ?? [] };
+            return {
+              snapshotSequence: 1,
+              threads:
+                options.catchUpThreads ?? (options.backfillThread ? [options.backfillThread] : []),
+            };
           })
         : Effect.sync(() => shellReads.push(threadId)).pipe(
             Effect.andThen(options.readShell?.(threadId) ?? Ref.get(currentShell)),
@@ -1099,7 +1106,11 @@ describe("AgentAwarenessRelay", () => {
     Effect.gen(function* () {
       const { relay, currentShell, publications } = yield* makeTestRelay();
       yield* relay.publishThread(THREAD_ID);
-      const completed = shell({ status: "completed" });
+      yield* TestClock.adjust("1 second");
+      const completed = shell({
+        status: "completed",
+        latestRunCompletedAt: DateTime.makeUnsafe(1_000),
+      });
       yield* Ref.set(currentShell, completed);
       yield* relay.publishThread(THREAD_ID);
       yield* Ref.set(currentShell, {
@@ -1122,6 +1133,11 @@ describe("AgentAwarenessRelay", () => {
         publications.map((publication) => publication.state?.phase ?? null),
         ["running", "completed", null],
       );
+
+      yield* Ref.set(currentShell, { ...completed, title: "Reopened completion" });
+      yield* relay.publishThread(THREAD_ID);
+      assert.equal(publications.at(-1)?.state?.phase, "completed");
+      assert.equal(publications.at(-1)?.replay, true);
     }),
   );
 
@@ -1346,6 +1362,93 @@ describe("AgentAwarenessRelay", () => {
       assert.equal(publications[1]?.state, null);
     }),
   );
+  it.effect("alerts for a new completion while the snooze wakeup is awaiting its read", () =>
+    Effect.gen(function* () {
+      const readStarted = yield* Deferred.make<void>();
+      const finishRead = yield* Deferred.make<void>();
+      let holdRead = false;
+      const current = yield* Ref.make(
+        shell({
+          status: "completed",
+          latestRunCompletedAt: DateTime.makeUnsafe(0),
+          snoozedUntil: DateTime.makeUnsafe(60_000),
+        }),
+      );
+      const { relay, publications } = yield* makeTestRelay({
+        readShell: () =>
+          Effect.gen(function* () {
+            if (holdRead) {
+              yield* Deferred.succeed(readStarted, undefined);
+              yield* Deferred.await(finishRead);
+            }
+            return yield* Ref.get(current);
+          }),
+      });
+      yield* relay.publishThread(THREAD_ID);
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      holdRead = true;
+      yield* TestClock.adjust("55 seconds");
+      yield* Deferred.await(readStarted);
+      yield* TestClock.adjust("1 second");
+      yield* Ref.update(current, (thread) => ({
+        ...thread,
+        latestRunCompletedAt: DateTime.makeUnsafe(61_000),
+        updatedAt: DateTime.makeUnsafe(61_000),
+      }));
+      yield* Deferred.succeed(finishRead, undefined);
+      yield* relay.drain;
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      assert.equal(publications.at(-1)?.state?.phase, "completed");
+      assert.equal(publications.at(-1)?.replay, false);
+    }),
+  );
+
+  it.effect("announces a later completion after the snooze wake", () =>
+    Effect.gen(function* () {
+      const { relay, currentShell, publications } = yield* makeTestRelay();
+      yield* TestClock.adjust("1 second");
+      const completed = shell({
+        status: "completed",
+        latestRunCompletedAt: DateTime.makeUnsafe(1_000),
+        updatedAt: DateTime.makeUnsafe(1_000),
+      });
+      yield* Ref.set(currentShell, completed);
+      yield* relay.publishThread(THREAD_ID);
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      assert.equal(publications.at(-1)?.state?.phase, "completed");
+      yield* Ref.set(currentShell, {
+        ...completed,
+        snoozedAt: yield* DateTime.now,
+        snoozedUntil: DateTime.makeUnsafe(60_000),
+      });
+      yield* relay.publishThread(THREAD_ID);
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      assert.equal(publications.at(-1)?.state, null);
+      yield* TestClock.adjust("55 seconds");
+      yield* relay.drain;
+      assert.equal(publications.at(-1)?.state?.phase, "woke");
+      assert.equal(publications.at(-1)?.replay, false);
+      yield* Ref.set(currentShell, shell());
+      yield* relay.publishThread(THREAD_ID);
+      yield* TestClock.adjust("10 seconds");
+      yield* Ref.set(currentShell, {
+        ...completed,
+        snoozedUntil: null,
+        latestRunCompletedAt: DateTime.makeUnsafe(70_000),
+        updatedAt: DateTime.makeUnsafe(70_000),
+      });
+      yield* relay.publishThread(THREAD_ID);
+      yield* relay.drain;
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      assert.equal(publications.at(-1)?.replay, false);
+    }),
+  );
+
   it.effect("publishes a held completion when its background item ends, not on tool output", () =>
     Effect.gen(function* () {
       const store = yield* ProjectionStore.ProjectionStoreV2;

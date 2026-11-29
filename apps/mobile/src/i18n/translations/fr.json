@@ -5844,5 +5844,9 @@
   "f09eef7d73da2dca": "Parle",
   "695ac7932f6e78e3": "Microphone coupé",
   "67da8d688a1eabd3": "Échec de la conversation vocale",
-  "e53c1992c68ba598": "Conversation vocale terminée"
+  "e53c1992c68ba598": "Conversation vocale terminée",
+  "aac3926be3e2c26c": "Ouvrir {product} pour actualiser",
+  "f39c0a3bfcf9d2a8": "Connectez-vous pour voir l’activité des agents",
+  "ef6e2ff7e0d943b2": "{count} fils de plus · Ouvrir {product}",
+  "79eca9b1e3286ce2": "Nombre d’activités indisponible"
 }

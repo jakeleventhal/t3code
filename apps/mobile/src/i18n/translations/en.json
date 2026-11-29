@@ -5852,5 +5852,9 @@
   "f09eef7d73da2dca": "Speaking",
   "695ac7932f6e78e3": "Muted",
   "67da8d688a1eabd3": "Voice conversation failed",
-  "e53c1992c68ba598": "Voice conversation ended"
+  "e53c1992c68ba598": "Voice conversation ended",
+  "aac3926be3e2c26c": "Open {product} to refresh",
+  "f39c0a3bfcf9d2a8": "Sign in to see agent activity",
+  "ef6e2ff7e0d943b2": "{count} more threads · Open {product}",
+  "79eca9b1e3286ce2": "Activity count unavailable"
 }
