@@ -1229,13 +1229,13 @@ function ThreadRouteContent(
   const handleOpenDevServer = async (resolved: ResolvedDevServer) => {
     if (!resolved.reachable) {
       Alert.alert(
-        "Dev server unreachable",
-        "This dev server cannot be reached from this device over the current connection.",
+        gt`Dev server unreachable`,
+        gt`This dev server cannot be reached from this device over the current connection.`,
       );
       return;
     }
     if (!(await tryOpenExternalUrl(resolved.url, "dev-server"))) {
-      Alert.alert("Unable to open dev server", "The dev server URL could not be opened.");
+      Alert.alert(gt`Unable to open dev server`, gt`The dev server URL could not be opened.`);
     }
   };
 

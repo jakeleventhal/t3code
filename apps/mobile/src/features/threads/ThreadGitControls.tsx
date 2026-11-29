@@ -1,4 +1,4 @@
-import { useGT, useMessages, select } from "gt-react-native";
+import { msg, useGT, useMessages, select } from "gt-react-native";
 
 import { devServerDescription, devServerLabel, type ResolvedDevServer } from "../../lib/devServers";
 import * as Dialog from "../../components/ui/Dialog";
@@ -449,16 +449,19 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
   };
 }
 
-export function threadDevServerMenu(props: ThreadGitControlsProps): AppBarMenu | null {
+export function threadDevServerMenu(
+  props: ThreadGitControlsProps,
+  messages: MessageResolver = m,
+): AppBarMenu | null {
   if (props.devServers.length === 0) return null;
   return {
-    title: "Dev servers",
+    title: messages(msg("Dev servers")),
     icon: "globe",
     separateBackground: false,
     items: props.devServers.map((resolved) => ({
       id: `dev-server-${resolved.server.host}:${resolved.server.port}`,
       title: devServerLabel(resolved.server),
-      subtitle: devServerDescription(resolved),
+      subtitle: devServerDescription(resolved, messages),
       icon: "globe",
       disabled: !resolved.reachable,
       onPress: () => void props.onOpenDevServer(resolved),

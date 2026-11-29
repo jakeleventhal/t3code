@@ -1,3 +1,4 @@
+import { useGT } from "gt-react-native";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { memo, useCallback, useMemo } from "react";
 import { Alert, Pressable } from "react-native";
@@ -26,6 +27,7 @@ export const ThreadDevServerIndicator = memo(function ThreadDevServerIndicator(p
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
 }) {
+  const gt = useGT();
   const { environmentId, threadId } = props;
   const servers = useThreadDevServers({ environmentId, threadId });
   const preparedConnection = usePreparedConnection(environmentId);
@@ -47,15 +49,15 @@ export const ThreadDevServerIndicator = memo(function ThreadDevServerIndicator(p
     if (target === null) return;
     if (!target.reachable) {
       Alert.alert(
-        "Dev server unreachable",
-        "This dev server cannot be reached from this device over the current connection.",
+        gt`Dev server unreachable`,
+        gt`This dev server cannot be reached from this device over the current connection.`,
       );
       return;
     }
     if (!(await tryOpenExternalUrl(target.url, "dev-server"))) {
-      Alert.alert("Unable to open dev server", "The dev server URL could not be opened.");
+      Alert.alert(gt`Unable to open dev server`, gt`The dev server URL could not be opened.`);
     }
-  }, [target]);
+  }, [gt, target]);
 
   if (target === null) {
     return null;
@@ -66,10 +68,10 @@ export const ThreadDevServerIndicator = memo(function ThreadDevServerIndicator(p
     <Pressable
       accessibilityLabel={
         !target.reachable
-          ? `${devServerLabel(target.server)} is not reachable over this connection`
+          ? gt`${{ server: devServerLabel(target.server) }} is not reachable over this connection`
           : extraCount > 0
-            ? `Open ${devServerLabel(target.server)} (+${extraCount} more)`
-            : `Open ${devServerLabel(target.server)}`
+            ? gt`Open ${{ server: devServerLabel(target.server) }} (+${{ count: extraCount }} more)`
+            : gt`Open ${{ server: devServerLabel(target.server) }}`
       }
       accessibilityRole="button"
       hitSlop={10}

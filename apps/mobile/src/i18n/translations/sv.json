@@ -13845,5 +13845,15 @@
   "5a6ecd53c23f1ef1": [["address"], " · parkopplad direkt"],
   "d26940b4c84bc412": "Det gick inte att parkoppla direkt",
   "cf60d69dc03bf548": "Den här rutten ändrades eller togs bort under parkopplingen.",
-  "20102b1884591f73": "Inga agenter än"
+  "20102b1884591f73": "Inga agenter än",
+  "a78f06059d5dd85b": "Kan inte nås via den här anslutningen",
+  "ea1caf2d9828736a": "Länkad utvecklingsserver",
+  "60c7507efe7b9156": "Utvecklingsservrar",
+  "1aeffeee05a0a74c": "Utvecklingsservern kan inte nås",
+  "42bee5fa6aef120c": "Det går inte att nå utvecklingsservern från den här enheten via den aktuella anslutningen.",
+  "f756ac03d6514a72": "Det gick inte att öppna utvecklingsservern",
+  "a976cc158da23852": "Det gick inte att öppna utvecklingsserverns URL.",
+  "315266197e6a97ed": [["server"], " kan inte nås via den här anslutningen"],
+  "545a3f811227cfd8": ["Öppna ", ["server"], " (+", ["count"], " till)"],
+  "9d97218b116d68ae": ["Öppna ", ["server"]]
 }
