@@ -2721,7 +2721,6 @@ function renderFeedEntry(
                       value={props.userBubbleMaxWidth - USER_BUBBLE_HORIZONTAL_PADDING * 2}
                     >
                       <CollapsibleUserMessageBody
-                        workspaceRoot={props.workspaceRoot}
                         collapsible={foldRowId === null}
                         expanded={props.expandedWorkRows[`message:${message.id}`] ?? false}
                         onToggle={() =>
@@ -2731,6 +2730,7 @@ function renderFeedEntry(
                       >
                         <UserMessageContent
                           text={renderedText}
+                          workspaceRoot={props.workspaceRoot}
                           environmentId={props.environmentId}
                           context={message.context}
                           markdownStyles={styles}

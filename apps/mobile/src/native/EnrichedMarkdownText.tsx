@@ -281,7 +281,10 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     const files = fileEmbedLabel
       ? markdownWithFileEmbeds(content, fileEmbedLabel)
       : { markdown: content, fileHrefs: new Set<string>() };
-    return { ...files, markdown: markdownWithTextDirection(markdownWithTableBreaks(files.markdown)) };
+    return {
+      ...files,
+      markdown: markdownWithTextDirection(markdownWithTableBreaks(files.markdown)),
+    };
   }, [props.markdown, props.workspaceRoot, fileEmbedLabel]);
   const [parsedLinkUrls, setParsedLinkUrls] = useState<ReadonlyArray<string>>([]);
   const onLinksChange = (links: MarkdownLinkOccurrence[]) => {

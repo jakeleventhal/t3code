@@ -1413,8 +1413,8 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
     insightMarker: insights?.marker ?? null,
     breakHeadings: options.breaks && !hasRawHeading(source, renderOptions),
   };
-  transform(tree, walk, false, false);
   if (extensions.standaloneMedia) embedStandaloneMediaLinks(tree, extensions.standaloneMedia);
+  transform(tree, walk, false, false);
   preserveImageSourceMeta(tree as never);
   normalizeLocalFileLinks(tree as never);
   const hast = sanitizeChatHast(tree);
