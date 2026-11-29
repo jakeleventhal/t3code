@@ -1777,9 +1777,6 @@
   "7219cf25e7c97171": "{count, plural, one {{count} active} other {{count} active}}",
   "94f538ed9fec5a25": "{count, plural, one {{count} needs attention} other {{count} need attention}}",
   "97884c869683f97f": "{count, plural, one {{count} needs you} other {{count} need you}}",
-  "5def882c684f7e63": "Sign in to {product} to see agents",
-  "bff51e99c807d911": "Couldn't reach {product}",
-  "fce1fffd36b99b45": "Loading agents…",
   "8870c924e4d9ec32": "Account",
   "9a4907d3650b1250": "Open {app} to refresh",
   "a0b256b49573c479": "No session limit reported",
@@ -2771,14 +2768,9 @@
   "af0167d0be8f9ac9": "Search people by name or handle on the repositories' hosts.",
   "29f93e08de2feffd": "Edit review comment",
   "4f63d64b0b8340cb": "Review comment",
-  "6bdcfa0ee6b26307": "Save draft",
   "3353d1e5b2918906": "Inline review comment",
-  "f9ec864f5a1edc54": "Write feedback on this line…",
-  "6a1b5a0fd8c7c367": "Delete draft",
-  "c5487fa4bc0ea022": "Delete this draft?",
   "ed900245d417449d": "Your other review comments will be kept.",
   "da49b8271b9dffa0": "Delete",
-  "f286c9e7cc8566bc": "Saved comments are private until you submit your review.",
   "6abedddab8d0c2ae": "The branch changed. Return to the current diff and select the line again.",
   "55f17e3fc10a4c13": "Reconnect to change labels.",
   "19ad0e7faa885334": "This provider doesn't support changing labels.",
@@ -2898,8 +2890,6 @@
   "aa9c37471f4c56f8": "Review summary",
   "e5fe05a89d4abb14": "Summary required to request changes…",
   "cfdea4305706715e": "Summarize your review…",
-  "5e700dc3b2baec65": "Write a comment…",
-  "c16ace18b89854bf": "{count, plural, one {{count} pending line comment} other {{count} pending line comments}}",
   "21b02822f77e66e7": "Branch changed · Tap to choose a new line",
   "50c6e42382b7c19d": "Tap to edit",
   "8dafa7ee82400207": "You can no longer submit line comments on this {term, select, mr {merge request} cr {change request} other {pull request}}. Your drafts are kept here.",
@@ -2969,7 +2959,6 @@
   ],
   "624da266e73f125b": "Select a current line, then choose “Move draft to this line” from its menu.",
   "8731a3896978fa9f": "The branch changed. Reload before adding line comments.",
-  "099f09dc56979b98": "Loading more files…",
   "1f5d2bed0559a4ad": "Stack",
   "c973d06f95b98ca3": "{position} of {total}",
   "4716a4c41240078d": "Stack, {position} of {total}",
@@ -3005,57 +2994,7 @@
   "406bfbc6b51dda02": "No checks reported.",
   "37a9f9061345c783": "Open resolved discussion in the overview",
   "5ba7fc63f4129a81": "Open unresolved discussion in the overview",
-  "4ba95157a7b83427": "Open resolved discussion in {path}",
-  "9c5dd9f1862f207f": "Open unresolved discussion in {path}",
   "0b68aba89ab9ddaa": "View commit {sha}, {headline}",
-  "434c5d09b87ac637": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " approved"
-    }
-  ],
-  "e07dc0fde524c9ad": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " requested changes"
-    }
-  ],
-  "f9d6b1c8a43111e9": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " commented"
-    }
-  ],
   "f7790ab20fcd9015": [
     {
       "t": "Text",
@@ -3135,7 +3074,6 @@
   "754d11d1f210a398": "Start a new thread",
   "84efb81776b1ced6": "Settled threads",
   "492dea2eceedace9": "Ask a question",
-  "c861eae28025e3f8": "Explain this {term, select, mr {MR} cr {change request} other {PR}}",
   "ab8a2dbe399792fc": "Address feedback",
   "fa9012d7acfe1205": "Resolve conflicts",
   "6e45b380d5850b5c": "Watch {term, select, mr {MR} cr {change request} other {PR}}",
@@ -3144,7 +3082,6 @@
   "a5b611e6548652c1": "Old line {line}",
   "e4bc1643eb024e23": "Line {line}",
   "b29eea552b16d20a": "{count, plural, one {{count} comment · Tap to open} other {{count} comments · Tap to open}}",
-  "257c271371f41c98": "Pending review · Tap to edit",
   "932f763934216a04": "Some file contents are unavailable. Open the {term, select, mr {merge request} cr {change request} other {pull request}} on its provider to see the full changes.",
   "ba6bde7d468fe4b7": "Diff too large to display. Tap to load it.",
   "b118b4763df3dfd5": "Diff too large to display here.",
@@ -5414,42 +5351,10 @@
   "a3bd0ffad2733714": "Review guide",
   "399447461c149bb1": "Reconnect or ask someone with write access to retry.",
   "86aab6c0ecd07aa7": "Writing a guide requires a connection and write access.",
-  "969be78e142d48d8": [
-    "Started",
-    " ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "e093a6c02ff2c19f": "{count, plural, one {{count} stop} other {{count} stops}}",
-  "9830004326e7d8c0": "{count, plural, one {through {count} file} other {through {count} files}}",
-  "e6035bad35419efa": "Guide options",
   "4d7635a2bf1f5816": "Rewrite guide",
-  "4f0b997e45492c68": "Stop {position}: {title}",
-  "d10b69f46501340f": "Context",
-  "cd519b984167d660": "Start tour",
-  "b9dba35bf970552b": "A tradeoff to weigh",
-  "9173eff07b57c792": "A contract to check",
-  "5ac20fc98e4c786d": "A product call",
-  "bde8657632282d3c": "A risk to judge",
-  "63a512eaa88bae11": "An accessibility call",
-  "44e78011a2e25445": "Stop {position} of {total}",
-  "d5ccca72c6ba1578": "Loading stop…",
-  "61c0ffead5474039": "Next stop",
-  "cef0b7c7c84b9713": "Finish review",
-  "56d0adc5fede1701": "Finish tour",
-  "c0d9320a844c6652": "Next · {position} of {total}",
-  "9329c64de500d92c": "End of guide",
   "0bd195c272af522b": "Review guides are disabled for this server.",
-  "8752362ce9807391": "This guide was rewritten. Go back to start the new tour.",
-  "895ce63c150664bc": "Excerpts are hidden until the guide is rewritten for the current head.",
-  "00e01016036ec853": "Notes on this stop",
   "8a79c29136eccfc5": "Questions to consider",
-  "c4a6a65e679b4626": "Open {path} at line {line} in full diff",
-  "7b8ca541db5fd12b": "Loading {path}…",
-  "9ed24d1f8f81317d": "{location} is not in the loaded diff.",
   "4f086e36b6c792ef": "Rewriting guide",
   "7986238b23172045": "You can keep reading this guide while the agent writes the update.",
   "6e30e02d7fe355fd": "An agent is reading the change and writing the tour. You can leave and come back when it’s ready.",
@@ -5742,7 +5647,6 @@
   "6b7765835778dc77": "All files are hidden",
   "bd2cfcb7be24cd38": "Viewed files are hidden from this review.",
   "6ae1484aa5bd2bc8": "Show viewed files",
-  "15db3431c35d4927": "{count, plural, one {{count} viewed hidden} other {{count} viewed hidden}}",
   "2461bdd8e58e0a72": "T3 Connect environments cannot be renamed here.",
   "7c0dd5a5a1cd0f95": "You can change this for each agent in web or desktop Settings → Providers.",
   "a5120a92dce4546a": "Don't allow",

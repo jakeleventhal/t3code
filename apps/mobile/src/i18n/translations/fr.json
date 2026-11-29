@@ -1777,9 +1777,6 @@
   "7219cf25e7c97171": "{count, plural, one {{count} actif} other {{count} actifs}}",
   "94f538ed9fec5a25": "{count, plural, one {{count} demande votre attention} other {{count} demandent votre attention}}",
   "97884c869683f97f": "{count, plural, one {{count} a besoin de vous} other {{count} ont besoin de vous}}",
-  "5def882c684f7e63": "Connectez-vous à {product} pour voir les agents",
-  "bff51e99c807d911": "Impossible de joindre {product}",
-  "fce1fffd36b99b45": "Chargement des agents…",
   "8870c924e4d9ec32": "Compte",
   "9a4907d3650b1250": "Ouvrez {app} pour actualiser",
   "a0b256b49573c479": "Aucune limite de session signalée",
@@ -2767,14 +2764,9 @@
   "af0167d0be8f9ac9": "Recherchez des personnes par nom ou identifiant sur les hébergeurs des dépôts.",
   "29f93e08de2feffd": "Modifier le commentaire de revue",
   "4f63d64b0b8340cb": "Commentaire de revue",
-  "6bdcfa0ee6b26307": "Enregistrer le brouillon",
   "3353d1e5b2918906": "Commentaire de revue en ligne",
-  "f9ec864f5a1edc54": "Rédigez un retour sur cette ligne…",
-  "6a1b5a0fd8c7c367": "Supprimer le brouillon",
-  "c5487fa4bc0ea022": "Supprimer ce brouillon ?",
   "ed900245d417449d": "Vos autres commentaires de revue seront conservés.",
   "da49b8271b9dffa0": "Supprimer",
-  "f286c9e7cc8566bc": "Les commentaires enregistrés restent privés jusqu’à l’envoi de votre revue.",
   "6abedddab8d0c2ae": "La branche a changé. Revenez au diff actuel et sélectionnez à nouveau la ligne.",
   "55f17e3fc10a4c13": "Reconnectez-vous pour modifier les libellés.",
   "19ad0e7faa885334": "Ce fournisseur ne permet pas de modifier les libellés.",
@@ -2894,8 +2886,6 @@
   "aa9c37471f4c56f8": "Résumé de la revue",
   "e5fe05a89d4abb14": "Résumé requis pour demander des modifications…",
   "cfdea4305706715e": "Résumez votre revue…",
-  "5e700dc3b2baec65": "Rédigez un commentaire…",
-  "c16ace18b89854bf": "{count, plural, one {{count} commentaire de ligne en attente} other {{count} commentaires de ligne en attente}}",
   "21b02822f77e66e7": "Branche modifiée · Touchez pour choisir une nouvelle ligne",
   "50c6e42382b7c19d": "Touchez pour modifier",
   "8dafa7ee82400207": "Vous ne pouvez plus soumettre de commentaires de ligne sur cette {term, select, mr {merge request} cr {demande de modification} other {pull request}}. Vos brouillons sont conservés ici.",
@@ -2963,7 +2953,6 @@
   ],
   "624da266e73f125b": "Sélectionnez une ligne actuelle, puis choisissez « Déplacer le brouillon sur cette ligne » dans son menu.",
   "8731a3896978fa9f": "La branche a changé. Rechargez avant d’ajouter des commentaires de ligne.",
-  "099f09dc56979b98": "Chargement d’autres fichiers…",
   "1f5d2bed0559a4ad": "Pile",
   "c973d06f95b98ca3": "{position} sur {total}",
   "4716a4c41240078d": "Pile, {position} sur {total}",
@@ -2999,57 +2988,7 @@
   "406bfbc6b51dda02": "Aucun check signalé.",
   "37a9f9061345c783": "Ouvrir la discussion résolue dans la vue d’ensemble",
   "5ba7fc63f4129a81": "Ouvrir la discussion non résolue dans la vue d’ensemble",
-  "4ba95157a7b83427": "Ouvrir la discussion résolue dans {path}",
-  "9c5dd9f1862f207f": "Ouvrir la discussion non résolue dans {path}",
   "0b68aba89ab9ddaa": "Voir le commit {sha}, {headline}",
-  "434c5d09b87ac637": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " a approuvé"
-    }
-  ],
-  "e07dc0fde524c9ad": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " a demandé des modifications"
-    }
-  ],
-  "f9d6b1c8a43111e9": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " a commenté"
-    }
-  ],
   "f7790ab20fcd9015": [
     {
       "t": "Text",
@@ -3129,7 +3068,6 @@
   "754d11d1f210a398": "Démarrer un nouveau fil",
   "84efb81776b1ced6": "Fils clos",
   "492dea2eceedace9": "Poser une question",
-  "c861eae28025e3f8": "Expliquer cette {term, select, mr {MR} cr {demande de modification} other {PR}}",
   "ab8a2dbe399792fc": "Traiter les retours",
   "fa9012d7acfe1205": "Résoudre les conflits",
   "6e45b380d5850b5c": "Suivre la {term, select, mr {MR} cr {demande de modification} other {PR}}",
@@ -3138,7 +3076,6 @@
   "a5b611e6548652c1": "Ancienne ligne {line}",
   "e4bc1643eb024e23": "Ligne {line}",
   "b29eea552b16d20a": "{count, plural, one {{count} commentaire · Touchez pour ouvrir} other {{count} commentaires · Touchez pour ouvrir}}",
-  "257c271371f41c98": "Revue en attente · Touchez pour modifier",
   "932f763934216a04": "Le contenu de certains fichiers n’est pas disponible. Ouvrez la {term, select, mr {merge request} cr {demande de modification} other {pull request}} chez son fournisseur pour voir toutes les modifications.",
   "ba6bde7d468fe4b7": "Diff trop volumineux pour être affiché. Touchez pour le charger.",
   "b118b4763df3dfd5": "Diff trop volumineux pour être affiché ici.",
@@ -5406,42 +5343,10 @@
   "a3bd0ffad2733714": "Guide de revue",
   "399447461c149bb1": "Reconnectez-vous ou demandez à une personne ayant un accès en écriture de réessayer.",
   "86aab6c0ecd07aa7": "Rédiger un guide nécessite une connexion et un accès en écriture.",
-  "969be78e142d48d8": [
-    "Démarré",
-    " ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "e093a6c02ff2c19f": "{count, plural, one {{count} arrêt} other {{count} arrêts}}",
-  "9830004326e7d8c0": "{count, plural, one {sur {count} fichier} other {sur {count} fichiers}}",
-  "e6035bad35419efa": "Options du guide",
   "4d7635a2bf1f5816": "Réécrire le guide",
-  "4f0b997e45492c68": "Étape {position} : {title}",
-  "d10b69f46501340f": "Contexte",
-  "cd519b984167d660": "Commencer la visite",
-  "b9dba35bf970552b": "Un compromis à évaluer",
-  "9173eff07b57c792": "Un contrat à vérifier",
-  "5ac20fc98e4c786d": "Une décision produit",
-  "bde8657632282d3c": "Un risque à juger",
-  "63a512eaa88bae11": "Une décision d’accessibilité",
-  "44e78011a2e25445": "Étape {position} sur {total}",
-  "d5ccca72c6ba1578": "Chargement de l’étape…",
-  "61c0ffead5474039": "Étape suivante",
-  "cef0b7c7c84b9713": "Terminer la revue",
-  "56d0adc5fede1701": "Terminer la visite",
-  "c0d9320a844c6652": "Suivante · {position} sur {total}",
-  "9329c64de500d92c": "Fin du guide",
   "0bd195c272af522b": "Les guides de revue sont désactivés sur ce serveur.",
-  "8752362ce9807391": "Ce guide a été réécrit. Revenez en arrière pour commencer la nouvelle visite.",
-  "895ce63c150664bc": "Les extraits sont masqués jusqu’à ce que le guide soit réécrit pour la tête actuelle.",
-  "00e01016036ec853": "Notes sur cette étape",
   "8a79c29136eccfc5": "Questions à se poser",
-  "c4a6a65e679b4626": "Ouvrir {path} à la ligne {line} dans le diff complet",
-  "7b8ca541db5fd12b": "Chargement de {path}…",
-  "9ed24d1f8f81317d": "{location} n’est pas dans le diff chargé.",
   "4f086e36b6c792ef": "Réécriture du guide",
   "7986238b23172045": "Vous pouvez continuer à lire ce guide pendant que l’agent rédige la mise à jour.",
   "6e30e02d7fe355fd": "Un agent lit la modification et rédige la visite. Vous pouvez partir et revenir quand elle sera prête.",
@@ -5734,7 +5639,6 @@
   "6b7765835778dc77": "Tous les fichiers sont masqués",
   "bd2cfcb7be24cd38": "Les fichiers consultés sont masqués dans cette revue.",
   "6ae1484aa5bd2bc8": "Afficher les fichiers consultés",
-  "15db3431c35d4927": "{count, plural, one {{count} consulté masqué} other {{count} consultés masqués}}",
   "2461bdd8e58e0a72": "Les environnements T3 Connect ne peuvent pas être renommés ici.",
   "7c0dd5a5a1cd0f95": "Vous pouvez modifier ce choix pour chaque agent dans Réglages → Fournisseurs, sur le web ou l'ordinateur.",
   "a5120a92dce4546a": "Ne pas autoriser",

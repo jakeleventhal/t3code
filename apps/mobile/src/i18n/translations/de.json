@@ -1777,9 +1777,6 @@
   "7219cf25e7c97171": "{count, plural, one {{count} aktiv} other {{count} aktiv}}",
   "94f538ed9fec5a25": "{count, plural, one {{count} braucht Aufmerksamkeit} other {{count} brauchen Aufmerksamkeit}}",
   "97884c869683f97f": "{count, plural, one {{count} braucht dich} other {{count} brauchen dich}}",
-  "5def882c684f7e63": "Melde dich bei {product} an, um Agenten zu sehen",
-  "bff51e99c807d911": "{product} nicht erreichbar",
-  "fce1fffd36b99b45": "Agenten werden geladen…",
   "8870c924e4d9ec32": "Konto",
   "9a4907d3650b1250": "Öffne {app} zum Aktualisieren",
   "a0b256b49573c479": "Kein Sitzungslimit gemeldet",
@@ -2771,14 +2768,9 @@
   "af0167d0be8f9ac9": "Suche Personen nach Name oder Handle auf den Hosts der Repositorys.",
   "29f93e08de2feffd": "Review-Kommentar bearbeiten",
   "4f63d64b0b8340cb": "Review-Kommentar",
-  "6bdcfa0ee6b26307": "Entwurf speichern",
   "3353d1e5b2918906": "Inline-Review-Kommentar",
-  "f9ec864f5a1edc54": "Schreib Feedback zu dieser Zeile…",
-  "6a1b5a0fd8c7c367": "Entwurf löschen",
-  "c5487fa4bc0ea022": "Diesen Entwurf löschen?",
   "ed900245d417449d": "Deine anderen Review-Kommentare bleiben erhalten.",
   "da49b8271b9dffa0": "Löschen",
-  "f286c9e7cc8566bc": "Gespeicherte Kommentare sind privat, bis du dein Review absendest.",
   "6abedddab8d0c2ae": "Der Branch hat sich geändert. Kehre zum aktuellen Diff zurück und wähle die Zeile erneut.",
   "55f17e3fc10a4c13": "Verbinde dich erneut, um Labels zu ändern.",
   "19ad0e7faa885334": "Dieser Anbieter unterstützt das Ändern von Labels nicht.",
@@ -2898,8 +2890,6 @@
   "aa9c37471f4c56f8": "Review-Zusammenfassung",
   "e5fe05a89d4abb14": "Zum Anfordern von Änderungen ist eine Zusammenfassung nötig…",
   "cfdea4305706715e": "Fasse dein Review zusammen…",
-  "5e700dc3b2baec65": "Schreib einen Kommentar…",
-  "c16ace18b89854bf": "{count, plural, one {{count} ausstehender Zeilenkommentar} other {{count} ausstehende Zeilenkommentare}}",
   "21b02822f77e66e7": "Branch geändert · Tippe, um eine neue Zeile zu wählen",
   "50c6e42382b7c19d": "Zum Bearbeiten tippen",
   "8dafa7ee82400207": "{term, select, mr {Du kannst für diesen Merge Request keine Zeilenkommentare mehr abgeben. Deine Entwürfe bleiben hier erhalten.} cr {Du kannst für diese Änderungsanfrage keine Zeilenkommentare mehr abgeben. Deine Entwürfe bleiben hier erhalten.} other {Du kannst für diesen Pull Request keine Zeilenkommentare mehr abgeben. Deine Entwürfe bleiben hier erhalten.}}",
@@ -2967,7 +2957,6 @@
   ],
   "624da266e73f125b": "Wähle eine aktuelle Zeile und dann „Entwurf in diese Zeile verschieben“ in ihrem Menü.",
   "8731a3896978fa9f": "Der Branch hat sich geändert. Lade neu, bevor du Zeilenkommentare hinzufügst.",
-  "099f09dc56979b98": "Weitere Dateien werden geladen…",
   "1f5d2bed0559a4ad": "Stack",
   "c973d06f95b98ca3": "{position} von {total}",
   "4716a4c41240078d": "Stack, {position} von {total}",
@@ -3003,57 +2992,7 @@
   "406bfbc6b51dda02": "Keine Checks gemeldet.",
   "37a9f9061345c783": "Gelöste Diskussion in der Übersicht öffnen",
   "5ba7fc63f4129a81": "Ungelöste Diskussion in der Übersicht öffnen",
-  "4ba95157a7b83427": "Gelöste Diskussion in {path} öffnen",
-  "9c5dd9f1862f207f": "Ungelöste Diskussion in {path} öffnen",
   "0b68aba89ab9ddaa": "Commit {sha} ansehen, {headline}",
-  "434c5d09b87ac637": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " hat genehmigt"
-    }
-  ],
-  "e07dc0fde524c9ad": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " hat Änderungen angefordert"
-    }
-  ],
-  "f9d6b1c8a43111e9": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " hat kommentiert"
-    }
-  ],
   "f7790ab20fcd9015": [
     {
       "t": "Text",
@@ -3134,7 +3073,6 @@
   "754d11d1f210a398": "Neuen Thread starten",
   "84efb81776b1ced6": "Erledigte Threads",
   "492dea2eceedace9": "Eine Frage stellen",
-  "c861eae28025e3f8": "{term, select, mr {Diesen MR erklären} cr {Diese Änderungsanfrage erklären} other {Diesen PR erklären}}",
   "ab8a2dbe399792fc": "Feedback umsetzen",
   "fa9012d7acfe1205": "Konflikte auflösen",
   "6e45b380d5850b5c": "{term, select, mr {MR beobachten} cr {Änderungsanfrage beobachten} other {PR beobachten}}",
@@ -3143,7 +3081,6 @@
   "a5b611e6548652c1": "Alte Zeile {line}",
   "e4bc1643eb024e23": "Zeile {line}",
   "b29eea552b16d20a": "{count, plural, one {{count} Kommentar · Zum Öffnen tippen} other {{count} Kommentare · Zum Öffnen tippen}}",
-  "257c271371f41c98": "Ausstehendes Review · Zum Bearbeiten tippen",
   "932f763934216a04": "{term, select, mr {Einige Dateiinhalte sind nicht verfügbar. Öffne den Merge Request beim Anbieter, um alle Änderungen zu sehen.} cr {Einige Dateiinhalte sind nicht verfügbar. Öffne die Änderungsanfrage beim Anbieter, um alle Änderungen zu sehen.} other {Einige Dateiinhalte sind nicht verfügbar. Öffne den Pull Request beim Anbieter, um alle Änderungen zu sehen.}}",
   "ba6bde7d468fe4b7": "Diff zu groß zum Anzeigen. Tippe, um ihn zu laden.",
   "b118b4763df3dfd5": "Diff zu groß, um ihn hier anzuzeigen.",
@@ -5412,42 +5349,10 @@
   "a3bd0ffad2733714": "Review-Leitfaden",
   "399447461c149bb1": "Verbinde dich erneut oder bitte jemanden mit Schreibzugriff, es erneut zu versuchen.",
   "86aab6c0ecd07aa7": "Zum Schreiben eines Leitfadens sind eine Verbindung und Schreibzugriff nötig.",
-  "969be78e142d48d8": [
-    "Gestartet",
-    " ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "e093a6c02ff2c19f": "{count, plural, one {{count} Stopp} other {{count} Stopps}}",
-  "9830004326e7d8c0": "{count, plural, one {durch {count} Datei} other {durch {count} Dateien}}",
-  "e6035bad35419efa": "Leitfaden-Optionen",
   "4d7635a2bf1f5816": "Leitfaden neu schreiben",
-  "4f0b997e45492c68": "Halt {position}: {title}",
-  "d10b69f46501340f": "Kontext",
-  "cd519b984167d660": "Tour starten",
-  "b9dba35bf970552b": "Ein Zielkonflikt zum Abwägen",
-  "9173eff07b57c792": "Ein Vertrag zum Prüfen",
-  "5ac20fc98e4c786d": "Eine Produktentscheidung",
-  "bde8657632282d3c": "Ein Risiko zum Einschätzen",
-  "63a512eaa88bae11": "Eine Barrierefreiheitsentscheidung",
-  "44e78011a2e25445": "Halt {position} von {total}",
-  "d5ccca72c6ba1578": "Halt wird geladen…",
-  "61c0ffead5474039": "Nächster Halt",
-  "cef0b7c7c84b9713": "Review abschließen",
-  "56d0adc5fede1701": "Tour beenden",
-  "c0d9320a844c6652": "Weiter · {position} von {total}",
-  "9329c64de500d92c": "Ende des Leitfadens",
   "0bd195c272af522b": "Review-Leitfäden sind für diesen Server deaktiviert.",
-  "8752362ce9807391": "Dieser Leitfaden wurde neu geschrieben. Geh zurück, um die neue Tour zu starten.",
-  "895ce63c150664bc": "Auszüge sind ausgeblendet, bis der Leitfaden für den aktuellen Head neu geschrieben ist.",
-  "00e01016036ec853": "Notizen zu diesem Halt",
   "8a79c29136eccfc5": "Fragen zum Nachdenken",
-  "c4a6a65e679b4626": "{path} in Zeile {line} im vollständigen Diff öffnen",
-  "7b8ca541db5fd12b": "{path} wird geladen…",
-  "9ed24d1f8f81317d": "{location} ist nicht im geladenen Diff.",
   "4f086e36b6c792ef": "Leitfaden wird neu geschrieben",
   "7986238b23172045": "Du kannst diesen Leitfaden weiterlesen, während der Agent die Aktualisierung schreibt.",
   "6e30e02d7fe355fd": "Ein Agent liest die Änderung und schreibt die Tour. Du kannst weggehen und zurückkommen, wenn sie fertig ist.",
@@ -5740,7 +5645,6 @@
   "6b7765835778dc77": "Alle Dateien sind ausgeblendet",
   "bd2cfcb7be24cd38": "Angesehene Dateien sind in diesem Review ausgeblendet.",
   "6ae1484aa5bd2bc8": "Angesehene Dateien anzeigen",
-  "15db3431c35d4927": "{count, plural, one {{count} angesehene ausgeblendet} other {{count} angesehene ausgeblendet}}",
   "2461bdd8e58e0a72": "T3 Connect-Umgebungen können hier nicht umbenannt werden.",
   "7c0dd5a5a1cd0f95": "Du kannst das für jeden Agenten in den Web- oder Desktop-Einstellungen unter Anbieter ändern.",
   "a5120a92dce4546a": "Nicht erlauben",

@@ -1777,9 +1777,6 @@
   "7219cf25e7c97171": "{count, plural, one {{count} aktywny} few {{count} aktywne} many {{count} aktywnych} other {{count} aktywnych}}",
   "94f538ed9fec5a25": "{count, plural, one {{count} wymaga uwagi} few {{count} wymagają uwagi} many {{count} wymaga uwagi} other {{count} wymaga uwagi}}",
   "97884c869683f97f": "{count, plural, one {{count} potrzebuje Ciebie} few {{count} potrzebują Ciebie} many {{count} potrzebuje Ciebie} other {{count} potrzebuje Ciebie}}",
-  "5def882c684f7e63": "Zaloguj się do {product}, aby zobaczyć agentów",
-  "bff51e99c807d911": "Nie udało się połączyć z {product}",
-  "fce1fffd36b99b45": "Ładowanie agentów…",
   "8870c924e4d9ec32": "Konto",
   "9a4907d3650b1250": "Otwórz {app}, aby odświeżyć",
   "a0b256b49573c479": "Brak zgłoszonego limitu sesji",
@@ -2771,14 +2768,9 @@
   "af0167d0be8f9ac9": "Szukaj osób według nazwy lub nazwy użytkownika na hostach repozytoriów.",
   "29f93e08de2feffd": "Edytuj komentarz przeglądu",
   "4f63d64b0b8340cb": "Komentarz przeglądu",
-  "6bdcfa0ee6b26307": "Zapisz szkic",
   "3353d1e5b2918906": "Komentarz przeglądu w wierszu",
-  "f9ec864f5a1edc54": "Napisz opinię o tym wierszu…",
-  "6a1b5a0fd8c7c367": "Usuń szkic",
-  "c5487fa4bc0ea022": "Usunąć ten szkic?",
   "ed900245d417449d": "Twoje pozostałe komentarze przeglądu zostaną zachowane.",
   "da49b8271b9dffa0": "Usuń",
-  "f286c9e7cc8566bc": "Zapisane komentarze są prywatne, dopóki nie wyślesz przeglądu.",
   "6abedddab8d0c2ae": "Gałąź się zmieniła. Wróć do bieżącego diffu i zaznacz wiersz ponownie.",
   "55f17e3fc10a4c13": "Połącz ponownie, aby zmienić etykiety.",
   "19ad0e7faa885334": "Ten dostawca nie obsługuje zmiany etykiet.",
@@ -2898,8 +2890,6 @@
   "aa9c37471f4c56f8": "Podsumowanie przeglądu",
   "e5fe05a89d4abb14": "Podsumowanie wymagane do zażądania zmian…",
   "cfdea4305706715e": "Podsumuj swój przegląd…",
-  "5e700dc3b2baec65": "Napisz komentarz…",
-  "c16ace18b89854bf": "{count, plural, one {{count} komentarz w wierszu oczekuje} few {{count} oczekujące komentarze w wierszach} many {{count} oczekujących komentarzy w wierszach} other {{count} oczekujących komentarzy w wierszach}}",
   "21b02822f77e66e7": "Gałąź zmieniona · Dotknij, aby wybrać nowy wiersz",
   "50c6e42382b7c19d": "Dotknij, aby edytować",
   "8dafa7ee82400207": "Nie możesz już wysyłać komentarzy w wierszach w tym {term, select, mr {merge requeście} cr {zgłoszeniu zmiany} other {pull requeście}}. Twoje szkice są tu zachowane.",
@@ -2969,7 +2959,6 @@
   ],
   "624da266e73f125b": "Wybierz bieżący wiersz, a następnie wybierz z jego menu “Przenieś szkic do tego wiersza”.",
   "8731a3896978fa9f": "Gałąź się zmieniła. Przeładuj przed dodaniem komentarzy w wierszach.",
-  "099f09dc56979b98": "Wczytywanie kolejnych plików…",
   "1f5d2bed0559a4ad": "Stos",
   "c973d06f95b98ca3": "{position} z {total}",
   "4716a4c41240078d": "Stos, {position} z {total}",
@@ -3005,57 +2994,7 @@
   "406bfbc6b51dda02": "Brak zgłoszonych kontroli.",
   "37a9f9061345c783": "Otwórz rozwiązaną dyskusję w przeglądzie",
   "5ba7fc63f4129a81": "Otwórz nierozwiązaną dyskusję w przeglądzie",
-  "4ba95157a7b83427": "Otwórz rozwiązaną dyskusję w {path}",
-  "9c5dd9f1862f207f": "Otwórz nierozwiązaną dyskusję w {path}",
   "0b68aba89ab9ddaa": "Zobacz commit {sha}, {headline}",
-  "434c5d09b87ac637": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " zatwierdził"
-    }
-  ],
-  "e07dc0fde524c9ad": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " zażądał zmian"
-    }
-  ],
-  "f9d6b1c8a43111e9": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " skomentował"
-    }
-  ],
   "f7790ab20fcd9015": [
     {
       "t": "Text",
@@ -3135,7 +3074,6 @@
   "754d11d1f210a398": "Zacznij nowy wątek",
   "84efb81776b1ced6": "Wątki dokończone",
   "492dea2eceedace9": "Zadaj pytanie",
-  "c861eae28025e3f8": "Wyjaśnij ten {term, select, mr {MR} cr {zgłoszenie zmiany} other {PR}}",
   "ab8a2dbe399792fc": "Odpowiedz na uwagi",
   "fa9012d7acfe1205": "Rozwiąż konflikty",
   "6e45b380d5850b5c": "Oglądaj {term, select, mr {MR} cr {zgłoszenie zmiany} other {PR}}",
@@ -3144,7 +3082,6 @@
   "a5b611e6548652c1": "Stary wiersz {line}",
   "e4bc1643eb024e23": "Wiersz {line}",
   "b29eea552b16d20a": "{count, plural, one {{count} komentarz · Dotknij, aby otworzyć} few {{count} komentarze · Dotknij, aby otworzyć} many {{count} komentarzy · Dotknij, aby otworzyć} other {{count} komentarzy · Dotknij, aby otworzyć}}",
-  "257c271371f41c98": "Oczekujący przegląd · Dotknij, aby edytować",
   "932f763934216a04": "Część zawartości plików jest niedostępna. Otwórz {term, select, mr {merge request} cr {zgłoszenie zmiany} other {pull request}} u jego dostawcy, aby zobaczyć pełne zmiany.",
   "ba6bde7d468fe4b7": "Diff za duży do wyświetlenia. Dotknij, aby go wczytać.",
   "b118b4763df3dfd5": "Diff za duży do wyświetlenia tutaj.",
@@ -5414,42 +5351,10 @@
   "a3bd0ffad2733714": "Przewodnik przeglądu",
   "399447461c149bb1": "Połącz się ponownie lub poproś kogoś z dostępem do zapisu o ponowienie.",
   "86aab6c0ecd07aa7": "Napisanie przewodnika wymaga połączenia i dostępu do zapisu.",
-  "969be78e142d48d8": [
-    "Rozpoczęto",
-    " ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "e093a6c02ff2c19f": "{count, plural, one {{count} zatrzymanie} few {{count} zatrzymania} many {{count} zatrzymań} other {{count} zatrzymań}}",
-  "9830004326e7d8c0": "{count, plural, one {przez {count} plik} few {przez {count} pliki} many {przez {count} plików} other {przez {count} plików}}",
-  "e6035bad35419efa": "Opcje przewodnika",
   "4d7635a2bf1f5816": "Przepisz przewodnik",
-  "4f0b997e45492c68": "Punkt {position}: {title}",
-  "d10b69f46501340f": "Kontekst",
-  "cd519b984167d660": "Rozpocznij oprowadzanie",
-  "b9dba35bf970552b": "Kompromis do rozważenia",
-  "9173eff07b57c792": "Kontrakt do sprawdzenia",
-  "5ac20fc98e4c786d": "Decyzja produktowa",
-  "bde8657632282d3c": "Ryzyko do oceny",
-  "63a512eaa88bae11": "Decyzja dotycząca dostępności",
-  "44e78011a2e25445": "Punkt {position} z {total}",
-  "d5ccca72c6ba1578": "Ładowanie punktu…",
-  "61c0ffead5474039": "Następny punkt",
-  "cef0b7c7c84b9713": "Zakończ przegląd",
-  "56d0adc5fede1701": "Zakończ oprowadzanie",
-  "c0d9320a844c6652": "Dalej · {position} z {total}",
-  "9329c64de500d92c": "Koniec przewodnika",
   "0bd195c272af522b": "Przewodniki przeglądu są wyłączone dla tego serwera.",
-  "8752362ce9807391": "Ten przewodnik został przepisany. Wróć, aby rozpocząć nowe oprowadzanie.",
-  "895ce63c150664bc": "Fragmenty są ukryte, dopóki przewodnik nie zostanie przepisany dla bieżącego head.",
-  "00e01016036ec853": "Uwagi o tym punkcie",
   "8a79c29136eccfc5": "Pytania do rozważenia",
-  "c4a6a65e679b4626": "Otwórz {path} w wierszu {line} w pełnym diffie",
-  "7b8ca541db5fd12b": "Ładowanie {path}…",
-  "9ed24d1f8f81317d": "{location} nie znajduje się we wczytanym diffie.",
   "4f086e36b6c792ef": "Przepisywanie przewodnika",
   "7986238b23172045": "Możesz dalej czytać ten przewodnik, podczas gdy agent pisze aktualizację.",
   "6e30e02d7fe355fd": "Agent czyta zmianę i pisze oprowadzanie. Możesz wyjść i wrócić, gdy będzie gotowe.",
@@ -5742,7 +5647,6 @@
   "6b7765835778dc77": "Wszystkie pliki są ukryte",
   "bd2cfcb7be24cd38": "Przejrzane pliki są ukryte w tym przeglądzie.",
   "6ae1484aa5bd2bc8": "Pokaż przejrzane pliki",
-  "15db3431c35d4927": "{count, plural, one {Ukryto {count} przejrzany} few {Ukryto {count} przejrzane} many {Ukryto {count} przejrzanych} other {Ukryto {count} przejrzanego}}",
   "2461bdd8e58e0a72": "Środowisk T3 Connect nie można tutaj zmienić nazwy.",
   "7c0dd5a5a1cd0f95": "Możesz to zmienić dla każdego agenta w wersji webowej lub desktopowej: Ustawienia → Dostawcy.",
   "a5120a92dce4546a": "Nie zezwalaj",

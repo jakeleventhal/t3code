@@ -1777,9 +1777,6 @@
   "7219cf25e7c97171": "{count, plural, one {{count} aktiv} other {{count} aktiva}}",
   "94f538ed9fec5a25": "{count, plural, one {{count} behöver uppmärksamhet} other {{count} behöver uppmärksamhet}}",
   "97884c869683f97f": "{count, plural, one {{count} behöver dig} other {{count} behöver dig}}",
-  "5def882c684f7e63": "Logga in på {product} för att se agenter",
-  "bff51e99c807d911": "Kunde inte nå {product}",
-  "fce1fffd36b99b45": "Läser in agenter…",
   "8870c924e4d9ec32": "Konto",
   "9a4907d3650b1250": "Öppna {app} för att uppdatera",
   "a0b256b49573c479": "Ingen sessionsgräns rapporterades",
@@ -2771,14 +2768,9 @@
   "af0167d0be8f9ac9": "Sök efter personer via namn eller användarnamn hos reponas värdar.",
   "29f93e08de2feffd": "Redigera granskningskommentar",
   "4f63d64b0b8340cb": "Granskningskommentar",
-  "6bdcfa0ee6b26307": "Spara utkast",
   "3353d1e5b2918906": "Granskningskommentar på rad",
-  "f9ec864f5a1edc54": "Skriv feedback på den här raden…",
-  "6a1b5a0fd8c7c367": "Ta bort utkast",
-  "c5487fa4bc0ea022": "Ta bort det här utkastet?",
   "ed900245d417449d": "Dina andra granskningskommentarer behålls.",
   "da49b8271b9dffa0": "Ta bort",
-  "f286c9e7cc8566bc": "Sparade kommentarer är privata tills du skickar din granskning.",
   "6abedddab8d0c2ae": "Grenen har ändrats. Gå tillbaka till den aktuella diffen och välj raden igen.",
   "55f17e3fc10a4c13": "Återanslut för att ändra etiketter.",
   "19ad0e7faa885334": "Leverantören stöder inte ändring av etiketter.",
@@ -2898,8 +2890,6 @@
   "aa9c37471f4c56f8": "Granskningssammanfattning",
   "e5fe05a89d4abb14": "Sammanfattning krävs för att begära ändringar…",
   "cfdea4305706715e": "Sammanfatta din granskning…",
-  "5e700dc3b2baec65": "Skriv en kommentar…",
-  "c16ace18b89854bf": "{count, plural, one {{count} väntande radkommentar} other {{count} väntande radkommentarer}}",
   "21b02822f77e66e7": "Grenen har ändrats · Tryck för att välja en ny rad",
   "50c6e42382b7c19d": "Tryck för att redigera",
   "8dafa7ee82400207": "Du kan inte längre skicka radkommentarer på den här {term, select, mr {merge requesten} cr {ändringsbegäran} other {pull requesten}}. Dina utkast sparas här.",
@@ -2969,7 +2959,6 @@
   ],
   "624da266e73f125b": "Välj en aktuell rad och välj sedan ”Flytta utkastet till den här raden” i dess meny.",
   "8731a3896978fa9f": "Grenen har ändrats. Läs in igen innan du lägger till radkommentarer.",
-  "099f09dc56979b98": "Läser in fler filer…",
   "1f5d2bed0559a4ad": "Stack",
   "c973d06f95b98ca3": "{position} av {total}",
   "4716a4c41240078d": "Stack, {position} av {total}",
@@ -3005,57 +2994,7 @@
   "406bfbc6b51dda02": "Inga kontroller rapporterade.",
   "37a9f9061345c783": "Öppna löst diskussion i översikten",
   "5ba7fc63f4129a81": "Öppna olöst diskussion i översikten",
-  "4ba95157a7b83427": "Öppna löst diskussion i {path}",
-  "9c5dd9f1862f207f": "Öppna olöst diskussion i {path}",
   "0b68aba89ab9ddaa": "Visa commit {sha}, {headline}",
-  "434c5d09b87ac637": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " godkände"
-    }
-  ],
-  "e07dc0fde524c9ad": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " begärde ändringar"
-    }
-  ],
-  "f9d6b1c8a43111e9": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    {
-      "t": "Text",
-      "i": 3,
-      "c": " kommenterade"
-    }
-  ],
   "f7790ab20fcd9015": [
     {
       "t": "Text",
@@ -3135,7 +3074,6 @@
   "754d11d1f210a398": "Starta en ny tråd",
   "84efb81776b1ced6": "Klara trådar",
   "492dea2eceedace9": "Ställ en fråga",
-  "c861eae28025e3f8": "Förklara den här {term, select, mr {MR:en} cr {ändringsbegäran} other {PR:en}}",
   "ab8a2dbe399792fc": "Åtgärda feedback",
   "fa9012d7acfe1205": "Lös konflikter",
   "6e45b380d5850b5c": "Bevaka {term, select, mr {MR} cr {ändringsbegäran} other {PR}}",
@@ -3144,7 +3082,6 @@
   "a5b611e6548652c1": "Gammal rad {line}",
   "e4bc1643eb024e23": "Rad {line}",
   "b29eea552b16d20a": "{count, plural, one {{count} kommentar · Tryck för att öppna} other {{count} kommentarer · Tryck för att öppna}}",
-  "257c271371f41c98": "Väntande granskning · Tryck för att redigera",
   "932f763934216a04": "En del filinnehåll är inte tillgängligt. Öppna {term, select, mr {merge requesten} cr {ändringsbegäran} other {pull requesten}} hos leverantören för att se alla ändringar.",
   "ba6bde7d468fe4b7": "Diffen är för stor för att visas. Tryck för att läsa in den.",
   "b118b4763df3dfd5": "Diffen är för stor för att visas här.",
@@ -5412,42 +5349,10 @@
   "a3bd0ffad2733714": "Granskningsguide",
   "399447461c149bb1": "Återanslut eller be någon med skrivåtkomst att försöka igen.",
   "86aab6c0ecd07aa7": "Att skriva en guide kräver en anslutning och skrivåtkomst.",
-  "969be78e142d48d8": [
-    "Startad",
-    " ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "e093a6c02ff2c19f": "{count, plural, one {{count} stopp} other {{count} stopp}}",
-  "9830004326e7d8c0": "{count, plural, one {genom {count} fil} other {genom {count} filer}}",
-  "e6035bad35419efa": "Guidealternativ",
   "4d7635a2bf1f5816": "Skriv om guide",
-  "4f0b997e45492c68": "Stopp {position}: {title}",
-  "d10b69f46501340f": "Kontext",
-  "cd519b984167d660": "Starta rundturen",
-  "b9dba35bf970552b": "En avvägning att väga",
-  "9173eff07b57c792": "Ett kontrakt att kontrollera",
-  "5ac20fc98e4c786d": "Ett produktbeslut",
-  "bde8657632282d3c": "En risk att bedöma",
-  "63a512eaa88bae11": "Ett tillgänglighetsbeslut",
-  "44e78011a2e25445": "Stopp {position} av {total}",
-  "d5ccca72c6ba1578": "Läser in stopp…",
-  "61c0ffead5474039": "Nästa stopp",
-  "cef0b7c7c84b9713": "Avsluta granskningen",
-  "56d0adc5fede1701": "Avsluta rundturen",
-  "c0d9320a844c6652": "Nästa · {position} av {total}",
-  "9329c64de500d92c": "Slut på guiden",
   "0bd195c272af522b": "Granskningsguider är inaktiverade för den här servern.",
-  "8752362ce9807391": "Guiden har skrivits om. Gå tillbaka för att starta den nya rundturen.",
-  "895ce63c150664bc": "Utdrag är dolda tills guiden har skrivits om för det aktuella huvudet.",
-  "00e01016036ec853": "Anteckningar för det här stoppet",
   "8a79c29136eccfc5": "Frågor att fundera på",
-  "c4a6a65e679b4626": "Öppna {path} på rad {line} i hela diffen",
-  "7b8ca541db5fd12b": "Läser in {path}…",
-  "9ed24d1f8f81317d": "{location} finns inte i den inlästa diffen.",
   "4f086e36b6c792ef": "Skriver om guiden",
   "7986238b23172045": "Du kan fortsätta läsa guiden medan agenten skriver uppdateringen.",
   "6e30e02d7fe355fd": "En agent läser ändringen och skriver rundturen. Du kan lämna och komma tillbaka när den är klar.",
@@ -5740,7 +5645,6 @@
   "6b7765835778dc77": "Alla filer är dolda",
   "bd2cfcb7be24cd38": "Visade filer är dolda i den här granskningen.",
   "6ae1484aa5bd2bc8": "Visa visade filer",
-  "15db3431c35d4927": "{count, plural, one {{count} visad dold} other {{count} visade dolda}}",
   "2461bdd8e58e0a72": "T3 Connect-miljöer kan inte byta namn här.",
   "7c0dd5a5a1cd0f95": "Du kan ändra detta för varje agent under Inställningar → Leverantörer på webben eller i skrivbordsappen.",
   "a5120a92dce4546a": "Tillåt inte",
