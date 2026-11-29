@@ -6130,5 +6130,15 @@
   "2efaec893e55ca24": "Carregando capítulo…",
   "3dd5a8b6dc5aef43": "Recolher descrição do capítulo",
   "5ae2eb6b5fb0214b": "Expandir descrição do capítulo",
-  "a3ffd9bf1b480423": "Gerando guia"
+  "a3ffd9bf1b480423": "Gerando guia",
+  "0721ed8a2426ce0e": "Servidores de desenvolvimento",
+  "ad245971fcfcd440": "Servidor de desenvolvimento inacessível",
+  "a314f5a0b7f4389b": "Este dispositivo não consegue acessar o servidor de desenvolvimento pela conexão atual.",
+  "5904f39ef89bddc0": "Não foi possível abrir o servidor de desenvolvimento",
+  "f5b73841b8880dd7": "Não foi possível abrir a URL do servidor de desenvolvimento.",
+  "3d04211257b78900": "Inacessível por esta conexão",
+  "6368bd0219c78ce6": "Servidor de desenvolvimento vinculado",
+  "a5052e6bc00e260b": "{server} está inacessível por esta conexão",
+  "b530a00f5e87c55d": "Abrir {server} (+{count})",
+  "baa7bf2353ba21c6": "Abrir {server}"
 }

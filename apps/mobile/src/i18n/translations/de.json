@@ -6136,5 +6136,15 @@
   "2efaec893e55ca24": "Kapitel wird geladen…",
   "3dd5a8b6dc5aef43": "Kapitelbeschreibung einklappen",
   "5ae2eb6b5fb0214b": "Kapitelbeschreibung ausklappen",
-  "a3ffd9bf1b480423": "Leitfaden wird erstellt"
+  "a3ffd9bf1b480423": "Leitfaden wird erstellt",
+  "0721ed8a2426ce0e": "Entwicklungsserver",
+  "ad245971fcfcd440": "Entwicklungsserver nicht erreichbar",
+  "a314f5a0b7f4389b": "Dieser Entwicklungsserver ist von diesem Gerät über die aktuelle Verbindung nicht erreichbar.",
+  "5904f39ef89bddc0": "Entwicklungsserver konnte nicht geöffnet werden",
+  "f5b73841b8880dd7": "Die URL des Entwicklungsservers konnte nicht geöffnet werden.",
+  "3d04211257b78900": "Über diese Verbindung nicht erreichbar",
+  "6368bd0219c78ce6": "Verknüpfter Entwicklungsserver",
+  "a5052e6bc00e260b": "{server} ist über diese Verbindung nicht erreichbar",
+  "b530a00f5e87c55d": "{server} öffnen (+{count} weitere)",
+  "baa7bf2353ba21c6": "{server} öffnen"
 }

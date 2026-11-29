@@ -6136,5 +6136,15 @@
   "2efaec893e55ca24": "Läser in kapitel…",
   "3dd5a8b6dc5aef43": "Fäll ihop kapitelbeskrivningen",
   "5ae2eb6b5fb0214b": "Fäll ut kapitelbeskrivningen",
-  "a3ffd9bf1b480423": "Genererar guide"
+  "a3ffd9bf1b480423": "Genererar guide",
+  "0721ed8a2426ce0e": "Utvecklingsservrar",
+  "ad245971fcfcd440": "Utvecklingsservern kan inte nås",
+  "a314f5a0b7f4389b": "Det går inte att nå utvecklingsservern från den här enheten via den aktuella anslutningen.",
+  "5904f39ef89bddc0": "Det gick inte att öppna utvecklingsservern",
+  "f5b73841b8880dd7": "Det gick inte att öppna utvecklingsserverns URL.",
+  "3d04211257b78900": "Kan inte nås via den här anslutningen",
+  "6368bd0219c78ce6": "Länkad utvecklingsserver",
+  "a5052e6bc00e260b": "{server} kan inte nås via den här anslutningen",
+  "b530a00f5e87c55d": "Öppna {server} (+{count} till)",
+  "baa7bf2353ba21c6": "Öppna {server}"
 }

@@ -6130,5 +6130,15 @@
   "2efaec893e55ca24": "Chargement du chapitre…",
   "3dd5a8b6dc5aef43": "Réduire la description du chapitre",
   "5ae2eb6b5fb0214b": "Développer la description du chapitre",
-  "a3ffd9bf1b480423": "Génération du guide"
+  "a3ffd9bf1b480423": "Génération du guide",
+  "0721ed8a2426ce0e": "Serveurs de développement",
+  "ad245971fcfcd440": "Serveur de développement inaccessible",
+  "a314f5a0b7f4389b": "Ce serveur de développement est inaccessible depuis cet appareil avec la connexion actuelle.",
+  "5904f39ef89bddc0": "Impossible d’ouvrir le serveur de développement",
+  "f5b73841b8880dd7": "L’URL du serveur de développement n’a pas pu être ouverte.",
+  "3d04211257b78900": "Inaccessible avec cette connexion",
+  "6368bd0219c78ce6": "Serveur de développement lié",
+  "a5052e6bc00e260b": "{server} est inaccessible avec cette connexion",
+  "b530a00f5e87c55d": "Ouvrir {server} (+{count} autres)",
+  "baa7bf2353ba21c6": "Ouvrir {server}"
 }
