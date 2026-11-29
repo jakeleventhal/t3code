@@ -2294,30 +2294,30 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           : null
       }
       topTrailing={
-          <>
-            <ThreadDevServerIndicator environmentId={thread.environmentId} threadId={thread.id} />
-            {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
-            {pinnedRow ? (
-              <SymbolView
-                name="pin"
-                size={11}
-                tintColorClassName={
-                  selected
-                    ? selectedThreadRowColors.mutedIconTintClassName
-                    : rowAppearance.mutedIconTintClassName
-                }
-                type="monochrome"
-              />
-            ) : null}
-            {hostPressure ? (
-              <ThreadHostPressureIcon
-                note={hostPressure}
-                tintColorClassName={
-                  selected ? selectedThreadRowColors.iconTintClassName : "accent-warning-foreground"
-                }
-              />
-            ) : null}
-          </>
+        <>
+          <ThreadDevServerIndicator environmentId={thread.environmentId} threadId={thread.id} />
+          {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
+          {pinnedRow ? (
+            <SymbolView
+              name="pin"
+              size={11}
+              tintColorClassName={
+                selected
+                  ? selectedThreadRowColors.mutedIconTintClassName
+                  : rowAppearance.mutedIconTintClassName
+              }
+              type="monochrome"
+            />
+          ) : null}
+          {hostPressure ? (
+            <ThreadHostPressureIcon
+              note={hostPressure}
+              tintColorClassName={
+                selected ? selectedThreadRowColors.iconTintClassName : "accent-warning-foreground"
+              }
+            />
+          ) : null}
+        </>
       }
       status={statusNode}
       belowTitle={

@@ -14180,5 +14180,15 @@
     "”."
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
-  "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill."
+  "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill.",
+  "a78f06059d5dd85b": "Not reachable over this connection",
+  "ea1caf2d9828736a": "Linked dev server",
+  "60c7507efe7b9156": "Dev servers",
+  "1aeffeee05a0a74c": "Dev server unreachable",
+  "42bee5fa6aef120c": "This dev server cannot be reached from this device over the current connection.",
+  "f756ac03d6514a72": "Unable to open dev server",
+  "a976cc158da23852": "The dev server URL could not be opened.",
+  "315266197e6a97ed": [["server"], " is not reachable over this connection"],
+  "545a3f811227cfd8": ["Open ", ["server"], " (+", ["count"], " more)"],
+  "9d97218b116d68ae": ["Open ", ["server"]]
 }
