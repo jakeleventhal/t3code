@@ -46,15 +46,14 @@ export function embedStandaloneMediaLinks(tree: Root, options: StandaloneMediaOp
         continue;
       }
       const source = classifyMarkdownImageSource(href, options.workspaceRoot);
-      if (source._tag === "Blocked" || (source._tag === "WorkspaceFile" && !options.embedLocalPaths)) {
+      if (
+        source._tag === "Blocked" ||
+        (source._tag === "WorkspaceFile" && !options.embedLocalPaths)
+      ) {
         children.push(child);
         continue;
       }
 
-      if (before?.type === "text") {
-        before.value = before.value.replace(TRAILING_NEWLINE, "");
-        children.push({ type: "element", tagName: "br", properties: {}, children: [] });
-      }
       const label = plainText(child);
       children.push({
         type: "element",
@@ -68,11 +67,8 @@ export function embedStandaloneMediaLinks(tree: Root, options: StandaloneMediaOp
           dataMarkdownLink: true,
         },
         children: [],
+        ...(child.position ? { position: child.position } : {}),
       });
-      if (after?.type === "text") {
-        after.value = after.value.replace(LEADING_NEWLINE, "");
-        children.push({ type: "element", tagName: "br", properties: {}, children: [] });
-      }
     }
     block.children = children;
   }

@@ -78,8 +78,7 @@ import { HostImageUrlContext } from "./chat/hostImageUrl";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom   useMemo,
-} from "effect/reactivity";
+import { AsyncResult, Atom } from "effect/reactivity";
 import React, {
   Suspense,
   type ComponentProps,

@@ -1287,8 +1287,8 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
     mathKey: `t3-math-${Math.random().toString(36).slice(2)}`,
     insightMarker: insights?.marker ?? null,
   };
-  transform(tree, walk, false, false);
   if (extensions.standaloneMedia) embedStandaloneMediaLinks(tree, extensions.standaloneMedia);
+  transform(tree, walk, false, false);
   preserveImageSourceMeta(tree as never);
   normalizeLocalFileLinks(tree as never);
   const hast = sanitizeChatHast(tree);
