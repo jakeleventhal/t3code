@@ -927,6 +927,22 @@ function PullRequestCodeTab({
       })
     : loadedFiles;
   const hiddenTestFileCount = loadedFiles.length - files.length;
+  // Offered under a commit scope as well as from the whole change, because reading a change one
+  // commit at a time is what the scope is for. The tick is kept against the change request rather
+  // than the scope it was made in, so clearing a file here clears it everywhere.
+  const viewedFilesStore = detail.capabilities.viewedFiles;
+  const filesViewed = usePullRequestFilesViewed({
+    environmentId,
+    reference,
+    enabled: viewedFilesStore !== undefined,
+  });
+  const {
+    setViewed,
+    refresh: refreshFilesViewed,
+    enabled: filesViewedEnabled,
+    isViewed: isFileViewed,
+    isStale: isFileViewedStale,
+  } = filesViewed;
   const foldsAsViewed = (path: string) =>
     filesViewedEnabled && isFileViewed(path) && !isFileViewedStale(path);
   const nextCursor = loadedSlices.at(-1)?.nextCursor ?? null;
@@ -970,22 +986,6 @@ function PullRequestCodeTab({
     setSelectedLines(null);
   }
   const filePaths = files.map((file) => resolveFileDiffPath(file));
-  // Offered under a commit scope as well as from the whole change, because reading a change one
-  // commit at a time is what the scope is for. The tick is kept against the change request rather
-  // than the scope it was made in, so clearing a file here clears it everywhere.
-  const viewedFilesStore = detail.capabilities.viewedFiles;
-  const filesViewed = usePullRequestFilesViewed({
-    environmentId,
-    reference,
-    enabled: viewedFilesStore !== undefined,
-  });
-  const {
-    setViewed,
-    refresh: refreshFilesViewed,
-    enabled: filesViewedEnabled,
-    isViewed: isFileViewed,
-    isStale: isFileViewedStale,
-  } = filesViewed;
   const appliedRefresh = useRef({ refreshToken, backgroundRefreshToken });
   const startingRefreshFrom = useRef<typeof sliceState | null>(null);
   const markRefreshStarting = useEffectEvent(() => {
