@@ -1,6 +1,5 @@
 import {
   RelayAgentActivityAggregateState,
-  RelayAgentActivityState,
   RelayAgentAwarenessPhase,
 } from "@t3tools/contracts/relay";
 import { stableStringify } from "@t3tools/shared/relaySigning";
