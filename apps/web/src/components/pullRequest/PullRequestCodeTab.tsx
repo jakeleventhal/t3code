@@ -236,8 +236,13 @@ interface DiffSlice {
   readonly omittedFileStats: ReadonlyArray<PullRequestOmittedFileStat>;
 }
 
-// Show host counts outside the shadow root; hunk totals are zero when hosts withhold hunks.
-const REPLACE_FILE_COUNTS_CSS = `
+const PULL_REQUEST_CODE_CSS = `
+/* Virtualized files mount during scrolling, so a mount fade hides code already in view. */
+[data-diff] {
+  transition: none;
+}
+
+/* Host counts are rendered outside the shadow root, even when the host withholds the hunks. */
 [data-diffs-header] [data-additions-count],
 [data-diffs-header] [data-deletions-count] {
   display: none !important;
@@ -1363,13 +1368,14 @@ function PullRequestCodeTab({
     },
   );
   const sentinelRef = (node: HTMLDivElement | null) => {
-    if (node === null || !canLoadNextSlice) return;
+    const root = scrollElement.current;
+    if (node === null || root === null || !canLoadNextSlice) return;
     return observeIntersection(
       node,
       (entry) => {
         if (entry.isIntersecting) loadNextSlice();
       },
-      { rootMargin: "240px" },
+      { root, rootMargin: "0px 0px 240px" },
     );
   };
 
@@ -2786,7 +2792,7 @@ function PullRequestCodeTab({
                 renderHeaderMetadata={renderHeaderMetadata}
                 renderAnnotation={renderAnnotation}
                 // Find can ask again before the unfolded file arrives, so this unfolds and never folds.
-                unsafeCSSExtra={`${REPLACE_FILE_COUNTS_CSS}\n${CUT_LINES_CSS}`}
+                unsafeCSSExtra={`${PULL_REQUEST_CODE_CSS}\n${CUT_LINES_CSS}`}
               />
             </FileViewedToggleContext>
           </div>

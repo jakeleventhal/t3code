@@ -425,6 +425,27 @@ it.each([false, true])("marks single and multiple tree files while paging: %s", 
   await screen.getByRole("button", { name: "Hide file tree" }).click();
 });
 
+it("loads the next diff page before reaching the bottom of the code scroller", async () => {
+  const { tab } = setup({ paged: true });
+  mocks.deferNextPage = true;
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    diffFilesCollapsed: false,
+    pullRequestViewing: { ...DEFAULT_CLIENT_SETTINGS.pullRequestViewing, groupByType: false },
+  });
+  const container = pagedContainer();
+  await using screen = await render(tab(0), { container });
+  await expect.element(screen.getByText("early-0.ts", { exact: true }).first()).toBeVisible();
+  expect(mocks.diffCursors).not.toContain("page-2");
+
+  const scroller = container.querySelector<HTMLElement>(".diff-render-surface")!;
+  await act(() => {
+    scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - 120;
+  });
+  await vi.waitFor(() => expect(mocks.diffCursors).toContain("page-2"));
+  expect(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop).toBeGreaterThan(0);
+});
+
 it("restarts a refresh without advancing the cursor of the replaced page walk", async () => {
   const { tab } = setup({ paged: true });
   __setClientSettingsForTests({
