@@ -2821,16 +2821,9 @@ function PullRequestCodeTab({
                   : folderReviewEntries
               }
               onSelectFile={revealFile}
+              canReviewFolders={diffComplete}
               onReviewFiles={
-                filesViewed.enabled && canSetChapterViewed && nextCursor === null
-                  ? (paths, reviewed) => {
-                      const selectedPaths = new Set(paths);
-                      for (const item of annotatedFiles) {
-                        if (selectedPaths.has(item.path))
-                          setFileViewed(item.fileKey, reviewed, false);
-                      }
-                    }
-                  : undefined
+                filesViewed.enabled && canSetChapterViewed ? setChapterViewed : undefined
               }
               // The tree lists only what has arrived; a footer says so while the diff is still
               // paging, and lets the reader pull the rest in without scrolling for it.

@@ -1,5 +1,5 @@
 import { RegistryContext } from "@effect/atom-react";
-import { AsyncResult, AtomRegistry } from "effect/reactivity";
+import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 import { sha256 } from "@noble/hashes/sha2";
 import { bytesToHex } from "@noble/hashes/utils";
 import {
@@ -197,10 +197,15 @@ vi.mock(import("./usePullRequestFilesViewed"), async () => {
 });
 vi.mock(import("~/state/pullRequests"), async (original) => {
   const actual = await original();
+  const canMarkViewed = Atom.make(true);
   return {
     ...actual,
     pullRequestEnvironment: {
       ...actual.pullRequestEnvironment,
+      setFilesViewed: {
+        ...actual.pullRequestEnvironment.setFilesViewed,
+        permissionAtom: () => canMarkViewed,
+      },
       diff: (({ input }: { input: { cursor?: string; commit?: string } }) => {
         mocks.diffCommits.push(input.commit);
         mocks.diffCursors.push(input.cursor);
@@ -271,6 +276,7 @@ const detail: PullRequestDetailView = {
 
 function setup({ paged }: { paged: boolean }) {
   window.localStorage.removeItem("t3code.diffHideTestFiles");
+  window.localStorage.removeItem("t3code.pullRequestFileTreeOpen");
   __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
   mocks.paged = paged;
   mocks.shortPages = false;
@@ -385,6 +391,36 @@ it("restores saved Viewed folds, follows cleared marks, and allows explicit expa
   await expect
     .element(screen.getByRole("button", { name: "Collapse diff", exact: true }))
     .toHaveAttribute("aria-expanded", "true");
+});
+
+it.each([false, true])("marks single and multiple tree files while paging: %s", async (paged) => {
+  const { tab } = setup({ paged });
+  mocks.withTestFile = !paged;
+  mocks.deferNextPage = paged;
+  mocks.viewedPaths = new Set();
+  await using screen = await render(tab(0), { container: pagedContainer() });
+  await screen.getByRole("button", { name: "Show file tree" }).click();
+  const treeFile = (name: string) => screen.getByRole("treeitem", { name, exact: true });
+  const first = treeFile("early-0.ts");
+  const secondPath = paged ? "early-2.ts" : "early-1.test.ts";
+  const second = treeFile(secondPath);
+  const markReviewed = () => page.getByRole("menuitem", { name: "Mark as reviewed", exact: true });
+  await first.click({ button: "right" });
+  await markReviewed().click();
+  expect(mocks.viewedPaths).toEqual(new Set(["early-0.ts"]));
+
+  await first.click();
+  await second.click({ modifiers: ["ControlOrMeta"] });
+  await expect.element(first).toHaveAttribute("aria-selected", "true");
+  await expect.element(second).toHaveAttribute("aria-selected", "true");
+  await second.click({ button: "right" });
+  await markReviewed().click();
+  expect(mocks.viewedPaths).toEqual(new Set(["early-0.ts", secondPath]));
+
+  await second.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Mark as unreviewed", exact: true }).click();
+  expect(mocks.viewedPaths).toEqual(new Set());
+  await screen.getByRole("button", { name: "Hide file tree" }).click();
 });
 
 it("restarts a refresh without advancing the cursor of the replaced page walk", async () => {
@@ -751,6 +787,7 @@ it.each([false, true])(
     using _preferences = {
       [Symbol.dispose]() {
         window.localStorage.removeItem("t3code.diffHideTestFiles");
+        window.localStorage.removeItem("t3code.pullRequestFileTreeOpen");
         __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
       },
     };

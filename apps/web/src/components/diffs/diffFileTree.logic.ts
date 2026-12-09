@@ -21,14 +21,17 @@ export function diffFileTreeReviewEntries(
   entries: ReadonlyArray<DiffFileTreeEntry>,
   selectedPaths: ReadonlyArray<string>,
   clickedPath: string,
+  canReviewFolders = true,
 ): ReadonlyArray<DiffFileTreeEntry> {
   const contains = (target: string, path: string) =>
     target.endsWith("/") ? path.startsWith(target) : path === target;
   const targets = selectedPaths.some((path) => contains(path, clickedPath))
     ? selectedPaths
     : [clickedPath];
-  const exact = new Set(targets);
   const folders = targets.filter((path) => path.endsWith("/"));
+  // A folder selection may include descendants on unloaded diff pages.
+  if (!canReviewFolders && folders.length > 0) return [];
+  const exact = new Set(targets);
   return entries.filter(
     (entry) => exact.has(entry.path) || folders.some((path) => entry.path.startsWith(path)),
   );

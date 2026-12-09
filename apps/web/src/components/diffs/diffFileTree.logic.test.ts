@@ -4,6 +4,7 @@ import {
   buildDiffFileTreeUpdates,
   collectDirectoryPaths,
   diffFileTreeModel,
+  diffFileTreeReviewEntries,
 } from "./diffFileTree.logic";
 
 describe("buildDiffFileTreeUpdates", () => {
@@ -45,4 +46,14 @@ describe("diffFileTreeModel", () => {
     expect(model.paths[0]).toBe("docs\u200b\u200b");
     expect(model.selectionPath("docs\u200b\u200b")).toBe("docs");
   });
+});
+
+it("waits for the full diff before marking selected folders", () => {
+  const files = [
+    { path: "src/one.ts", status: "modified" },
+    { path: "src/two.ts", status: "modified" },
+  ] as const;
+  expect(diffFileTreeReviewEntries(files, ["src/"], "src/", false)).toEqual([]);
+  expect(diffFileTreeReviewEntries(files, ["src/"], "src/one.ts", false)).toEqual([]);
+  expect(diffFileTreeReviewEntries(files, ["src/"], "src/", true)).toEqual(files);
 });

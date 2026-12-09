@@ -50,6 +50,7 @@ interface DiffFileTreeProps {
   readonly footer?: ReactNode;
   readonly className?: string;
   readonly headerLabel?: string;
+  readonly canReviewFolders?: boolean;
   readonly onReviewFiles?: ((paths: ReadonlyArray<string>, reviewed: boolean) => void) | undefined;
 }
 
@@ -65,6 +66,7 @@ export function DiffFileTree({
   footer,
   className,
   headerLabel,
+  canReviewFolders = true,
   onReviewFiles,
 }: DiffFileTreeProps) {
   const gt = useGT();
@@ -360,6 +362,7 @@ export function DiffFileTree({
                   reviewEntries,
                   model.getSelectedPaths().map(presented.selectionPath),
                   presented.selectionPath(item.path),
+                  canReviewFolders,
                 );
                 if (matches.length === 0) return null;
                 const paths = matches.map((entry) => entry.path);
