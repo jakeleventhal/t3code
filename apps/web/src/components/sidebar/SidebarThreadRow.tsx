@@ -1210,9 +1210,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Unable to open preview"),
+          title: gt`Unable to open preview`,
           description:
-            error instanceof Error ? error.message : gt("The preview could not be opened."),
+            error instanceof Error ? error.message : gt`The preview could not be opened.`,
         }),
       );
     })();
@@ -1429,14 +1429,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       render={
         <button
           type="button"
-          aria-label={gt("Open {host}", {
-            host: formatDiscoveredServerHost(preferredDiscoveredPort),
-          })}
+          aria-label={gt`Open ${{ host: formatDiscoveredServerHost(preferredDiscoveredPort) }}`}
           onClick={handleOpenDiscoveredPort}
           className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-success-foreground outline-none hover:text-success-foreground/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       }
-      label={gt("Open {host}", { host: formatDiscoveredServerHost(preferredDiscoveredPort) })}
+      label={gt`Open ${{ host: formatDiscoveredServerHost(preferredDiscoveredPort) }}`}
       side="top"
     >
       <Globe2Icon aria-hidden className="size-3.5" />

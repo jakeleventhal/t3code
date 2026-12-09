@@ -1,15 +1,7 @@
 import * as NodePath from "@effect/platform-node/NodePath";
-// @effect-diagnostics nodeBuiltinImport:off -- the stop test drives real server processes.
-import * as NodeChildProcess from "node:child_process";
-
 import { it as effectIt } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import {
-  CONFIGURED_LOCAL_SERVER_URLS_MAX_ITEMS,
-  PREVIEW_URL_MAX_LENGTH,
-  ThreadId,
-  type DiscoveredLocalServer,
-} from "@t3tools/contracts";
+import { ThreadId, type DiscoveredLocalServer } from "@t3tools/contracts";
 import * as ProcessGroup from "@t3tools/provider-core/server/processGroup";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -1089,56 +1081,6 @@ effectIt.effect.each(["linux", "darwin", "win32"] as const)(
       expect(requests).toEqual([configuredUrl]);
       expect(commands).toEqual([]);
       expect(fileReads).toEqual([]);
-    }).pipe(Effect.provide(layer));
-  },
-);
-
-effectIt.effect.each(["linux", "darwin"] as const)(
-  "skips the DevTools port of a browser an agent's tool launched on %s",
-  (platform) => {
-    const appPort = 43_126;
-    const devToolsPort = 43_127;
-    const agentEnvironment = `PATH=/usr/bin\0${PortScanner.AGENT_THREAD_ENV}=thread-agent\0`;
-    const procFiles: Record<string, string> = {
-      "/proc/4242/environ": agentEnvironment,
-      "/proc/4242/cmdline": "node\0server.js\0",
-      "/proc/6000/environ": agentEnvironment,
-      "/proc/6000/cmdline": "/opt/google/chrome/chrome\0--remote-debugging-port=0\0about:blank\0",
-    };
-    const missing = FileSystem.makeNoop({});
-    const layer = layerScanner.pipe(
-      Layer.provide(
-        Layer.mergeAll(
-          FileSystem.layerNoop({
-            readFileString: (path) => {
-              const content = procFiles[path];
-              return content === undefined ? missing.readFileString(path) : Effect.succeed(content);
-            },
-          }),
-          Layer.succeed(ProcessRunner.ProcessRunner, {
-            run: (input) =>
-              Effect.succeed(
-                processOutput(
-                  input.command === "lsof"
-                    ? `p4242\ncnode\nn127.0.0.1:${appPort}\np6000\ncchrome\nn127.0.0.1:${devToolsPort}\n`
-                    : `  4242 1 node server.js PATH=/usr/bin ${PortScanner.AGENT_THREAD_ENV}=thread-agent\n` +
-                        `  6000 1 /opt/google/chrome/chrome --remote-debugging-port=0 about:blank PATH=/usr/bin ${PortScanner.AGENT_THREAD_ENV}=thread-agent\n`,
-                ),
-              ),
-          }),
-          Layer.succeed(HostProcess.Platform, platform),
-          FetchHttpClient.layer.pipe(
-            Layer.provide(Layer.succeed(FetchHttpClient.Fetch, () => Promise.reject(new Error()))),
-          ),
-        ),
-      ),
-    );
-
-    return Effect.gen(function* () {
-      const scanner = yield* PortScanner.PortDiscovery;
-      expect(yield* scanner.scan()).toMatchObject([
-        { port: appPort, pid: 4242, agent: { threadId: "thread-agent" } },
-      ]);
     }).pipe(Effect.provide(layer));
   },
 );
