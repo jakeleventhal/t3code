@@ -387,6 +387,10 @@ it("restores saved Viewed folds, follows cleared marks, and allows explicit expa
 
 it("restarts a refresh without advancing the cursor of the replaced page walk", async () => {
   const { tab } = setup({ paged: true });
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    pullRequestViewing: { ...DEFAULT_CLIENT_SETTINGS.pullRequestViewing, groupByType: false },
+  });
   const registry = AtomRegistry.make();
   using _registry = { [Symbol.dispose]: () => registry.dispose() };
   using _firstPage = { [Symbol.dispose]: registry.mount(pageResults("first")) };
