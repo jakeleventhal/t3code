@@ -134,3 +134,11 @@ Ask a quick side question about a thread without polluting its history. A side c
 - **Find later**: Listed under **Side chats** in thread details (web/desktop) or above the composer (mobile); hidden from the main sidebar.
 - **Bring results back**: Click **Add to chat** in the side chat, or `@`-mention its title in the parent composer (not readable by external OpenCode servers).
 - **Lifecycle**: Closing an unused side chat deletes it. Deleting or archiving the parent thread deletes or archives its side chats.
+
+## Dev server shortcuts
+
+When a terminal starts a local dev server, a globe appears on its thread. Select it to open the
+server in T3 Code's browser. T3 Code recognizes Portless routes, Tailscale Serve routes, and active
+ngrok HTTP tunnels. It opens their named or public URL when supported; for Portless routes in remote
+environments, it opens the underlying listener's port instead. When several are available, the
+shortcut prefers ngrok, then Tailscale Serve, then Portless, then the underlying local address.
