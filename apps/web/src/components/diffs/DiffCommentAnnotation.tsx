@@ -163,6 +163,7 @@ export function DiffCommentAnnotation({
       <TextFieldDictationCover speech={speech}>
         <PullRequestMarkdownTextarea
           ref={setTextarea}
+          data-diff-comment-submit={secondaryAction ? "both" : "primary"}
           completionScope={completionScope}
           readOnly={speech?.freezesEditor}
           autoFocus={focusOnMount}
@@ -183,12 +184,16 @@ export function DiffCommentAnnotation({
               event.stopPropagation();
               return;
             }
-            if (isCommentSubmitShortcut(event, trimmedText, blocked, speech?.blocksSubmission)) {
+            const action = event.shiftKey ? secondaryAction : undefined;
+            if (
+              isCommentSubmitShortcut(event, trimmedText, blocked, {
+                allowEmpty: speech?.blocksSubmission || action?.allowEmpty,
+                shiftKey: action !== undefined,
+              })
+            ) {
               event.preventDefault();
-              submit(
-                speech,
-                event.shiftKey && secondaryAction ? secondaryAction.onAction : onComment,
-              );
+              event.stopPropagation();
+              submit(speech, action?.onAction ?? onComment, action?.allowEmpty);
             }
           }}
         />

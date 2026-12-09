@@ -9,6 +9,7 @@ import {
   type PullRequestDetailView,
   type PullRequestDiffResult,
 } from "@t3tools/contracts";
+import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -220,6 +221,7 @@ vi.mock(import("~/state/pullRequests"), async (original) => {
   };
 });
 import { act, render } from "../../../test/render";
+import { useChatShortcuts } from "../chat/useChatShortcuts";
 import PullRequestCodeTab from "./PullRequestCodeTab";
 
 const detail: PullRequestDetailView = {
@@ -945,6 +947,85 @@ it("sends a selected line to an agent when the host cannot accept inline comment
     expect.objectContaining({ request: "Explain this line" }),
   );
 });
+
+it.each([
+  { modifier: "Meta", keybinding: "meta", queued: false },
+  { modifier: "Meta", keybinding: "meta", queued: true },
+  { modifier: "Control", keybinding: "ctrl", queued: true },
+])(
+  "routes $modifier+Shift+Enter to Add to agent (queued: $queued)",
+  async ({ modifier, keybinding, queued }) => {
+    const { environmentId } = setup({ paged: false });
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, diffFilesCollapsed: false });
+    const addToAgent = vi.fn();
+    const steerQueued = vi.fn(() => queued);
+    function ReviewWithChatShortcuts() {
+      useChatShortcuts({
+        enabled: true,
+        keybindings: compileResolvedKeybindingsConfig([
+          { key: `${keybinding}+shift+enter`, command: "thread.steerQueuedMessage" },
+        ]),
+        scriptKeybindings: [],
+        getShortcutContext: () => ({
+          terminalFocus: false,
+          terminalOpen: false,
+          previewFocus: false,
+          previewOpen: false,
+          isWeb: true,
+          isDesktop: false,
+          modelPickerOpen: false,
+        }),
+        threadFindActive: false,
+        composerRef: { current: null },
+        branchToolbarRef: { current: null },
+        closeThreadFind: () => {},
+        commands: { "thread.steerQueuedMessage": steerQueued },
+        fallback: () => undefined,
+      });
+      return (
+        <PullRequestCodeTab
+          scrollerRef={() => {}}
+          environmentId={environmentId}
+          reference={detail}
+          detail={{
+            ...detail,
+            capabilities: {
+              ...detail.capabilities,
+              review: { ...detail.capabilities.review, inlineComment: true },
+            },
+            viewerPermissions: { ...detail.viewerPermissions, comment: true },
+          }}
+          selectedCommitOid={null}
+          onSelectedCommitChange={() => {}}
+          onRefresh={() => {}}
+          onAddToAgentSelection={addToAgent}
+        />
+      );
+    }
+
+    await using screen = await render(<ReviewWithChatShortcuts />, { container: pagedContainer() });
+    const line = screen.getByText("three()", { exact: true });
+    await expect.element(line).toBeVisible();
+    const root = line.element().getRootNode() as ShadowRoot;
+    const gutter = page.elementLocator(
+      root.querySelector<HTMLElement>('[data-column-number="4"]')!,
+    );
+    await userEvent.click(gutter);
+    const input = screen.getByRole("textbox", { name: /Comment on lines a\.ts/ });
+    await input.fill("Explain this line");
+    await userEvent.keyboard(`{${modifier}>}{Shift>}{Enter}{/Shift}{/${modifier}}`);
+    expect(addToAgent).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ request: "Explain this line" }),
+    );
+    expect(steerQueued).not.toHaveBeenCalled();
+
+    await userEvent.click(gutter);
+    await input.fill("Review this line");
+    await userEvent.keyboard(`{${modifier}>}{Enter}{/${modifier}}`);
+    await expect.element(screen.getByText("Review this line", { exact: true })).toBeVisible();
+    expect(addToAgent).toHaveBeenCalledOnce();
+  },
+);
 
 it("closes a mounted inline draft when its acting account changes", async () => {
   setup({ paged: false });

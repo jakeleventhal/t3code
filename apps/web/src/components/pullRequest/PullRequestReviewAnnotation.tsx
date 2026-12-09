@@ -113,7 +113,9 @@ function submitKeys(input: {
       event.stopPropagation();
       input.onCancel();
     }
-    if (isCommentSubmitShortcut(event, input.value, input.pending, input.allowEmpty)) {
+    if (
+      isCommentSubmitShortcut(event, input.value, input.pending, { allowEmpty: input.allowEmpty })
+    ) {
       event.preventDefault();
       input.onSubmit();
     }

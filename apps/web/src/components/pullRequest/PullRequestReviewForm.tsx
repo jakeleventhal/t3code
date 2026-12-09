@@ -265,7 +265,9 @@ export function PullRequestReviewForm({
             if (event.nativeEvent.isComposing || event.keyCode === 229 || event.repeat) return;
             if (
               selectedVerdict !== undefined &&
-              isCommentSubmitShortcut(event, body, pending || speech.preparing, true)
+              isCommentSubmitShortcut(event, body, pending || speech.preparing, {
+                allowEmpty: true,
+              })
             ) {
               event.preventDefault();
               event.stopPropagation();

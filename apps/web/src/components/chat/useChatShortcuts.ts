@@ -17,6 +17,7 @@ import { getTerminalFocusOwner, type TerminalFocusOwner } from "../../lib/termin
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import { isRightPanelShortcutBlockedByContextMenu } from "../../shortcuts/rightPanelShortcuts";
 import type { BranchToolbarHandle } from "../BranchToolbar";
+import { isDiffCommentSubmitChord } from "../diffs/commentSubmitShortcut";
 import { isInsideComposerFloatingLayer } from "./composerEventScope";
 import {
   ESCAPE_LAYER_SELECTOR,
@@ -310,8 +311,11 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       embeddedPanes.add(pane);
       trackPopupOwner(paneWindow.document.activeElement);
     }
-    const onKeyDownCapture = (event: KeyboardEvent) =>
-      pane ? handleSideChatShortcut(event, pane) : handleShortcut(event);
+    const onKeyDownCapture = (event: KeyboardEvent) => {
+      if (isDiffCommentSubmitChord(event)) return;
+      if (pane) handleSideChatShortcut(event, pane);
+      else handleShortcut(event);
+    };
     const onKeyDown = (event: KeyboardEvent) => handleEscape(event);
     paneWindow.addEventListener("keydown", onKeyDownCapture, true);
     target.addEventListener("keydown", onKeyDown);
