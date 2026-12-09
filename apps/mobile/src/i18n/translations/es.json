@@ -14393,5 +14393,15 @@
   "0a5645e7d24a4aea": "Cargando capítulo…",
   "891446b313bd798d": "Contraer la descripción del capítulo",
   "fdaf39275431fc28": "Expandir la descripción del capítulo",
-  "b0d48050e9c73d85": "Generando la guía"
+  "b0d48050e9c73d85": "Generando la guía",
+  "a78f06059d5dd85b": "Inaccesible con esta conexión",
+  "ea1caf2d9828736a": "Servidor de desarrollo vinculado",
+  "60c7507efe7b9156": "Servidores de desarrollo",
+  "1aeffeee05a0a74c": "Servidor de desarrollo inaccesible",
+  "42bee5fa6aef120c": "No se puede acceder a este servidor de desarrollo desde este dispositivo con la conexión actual.",
+  "f756ac03d6514a72": "No se pudo abrir el servidor de desarrollo",
+  "a976cc158da23852": "No se pudo abrir la URL del servidor de desarrollo.",
+  "315266197e6a97ed": ["No se puede acceder a ", ["server"], " con esta conexión"],
+  "545a3f811227cfd8": ["Abrir ", ["server"], " (+", ["count"], " más)"],
+  "9d97218b116d68ae": ["Abrir ", ["server"]]
 }

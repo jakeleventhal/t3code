@@ -15464,5 +15464,15 @@
   "0a5645e7d24a4aea": "Loading chapter…",
   "891446b313bd798d": "Collapse chapter description",
   "fdaf39275431fc28": "Expand chapter description",
-  "b0d48050e9c73d85": "Generating guide"
+  "b0d48050e9c73d85": "Generating guide",
+  "a78f06059d5dd85b": "Niedostępny przez to połączenie",
+  "ea1caf2d9828736a": "Powiązany serwer deweloperski",
+  "60c7507efe7b9156": "Serwery deweloperskie",
+  "1aeffeee05a0a74c": "Serwer deweloperski jest niedostępny",
+  "42bee5fa6aef120c": "To urządzenie nie może uzyskać dostępu do serwera deweloperskiego przez bieżące połączenie.",
+  "f756ac03d6514a72": "Nie można otworzyć serwera deweloperskiego",
+  "a976cc158da23852": "Nie można otworzyć adresu URL serwera deweloperskiego.",
+  "315266197e6a97ed": [["server"], " jest niedostępny przez to połączenie"],
+  "545a3f811227cfd8": ["Otwórz ", ["server"], " (+", ["count"], " innych)"],
+  "9d97218b116d68ae": ["Otwórz ", ["server"]]
 }
