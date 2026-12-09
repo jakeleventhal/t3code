@@ -10,6 +10,7 @@ import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as Undici from "@effect/platform-node/Undici";
 import * as PgClient from "@effect/sql-pg/PgClient";
 import * as Drizzle from "drizzle-orm/effect-postgres";
+import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -120,7 +121,26 @@ const dispatcher = new Undici.Agent({ allowH2: true });
 const http = NodeHttpClient.layerUndiciNoDispatcher.pipe(
   Layer.provide(Layer.succeed(NodeHttpClient.Dispatcher, dispatcher)),
 );
+const publishRateLimiter = Layer.sync(Publisher.AgentActivityPublishRateLimiter, () => {
+  const { limit, periodSeconds } = Publisher.AGENT_ACTIVITY_PUBLISH_RATE_LIMIT;
+  const counts = new Map<string, number>();
+  let windowStart = 0;
+  return {
+    allow: Effect.fn("PersonalAgentActivityPublishRateLimiter.allow")(function* (environmentId) {
+      const now = yield* Clock.currentTimeMillis;
+      if (now - windowStart >= periodSeconds * 1_000) {
+        windowStart = now;
+        counts.clear();
+      }
+      const count = counts.get(environmentId) ?? 0;
+      if (count >= limit) return false;
+      counts.set(environmentId, count + 1);
+      return true;
+    }),
+  };
+});
 const services = Layer.empty.pipe(
+  Layer.provideMerge(publishRateLimiter),
   Layer.provideMerge(Mobile.layer),
   Layer.provideMerge(Publisher.layer),
   Layer.provideMerge(

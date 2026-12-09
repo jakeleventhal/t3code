@@ -450,7 +450,16 @@ export function AnnotatableCodeView({
       if (!api) return;
       event.preventDefault();
       event.stopPropagation();
-      setSelectedLines({ id: file.fileKey, range });
+      setSelectedLines({
+        id: file.fileKey,
+        range,
+        anchor: {
+          fileKey: file.fileKey,
+          fileVersion: file.fileVersion,
+          filePath: file.filePath,
+          previousFilePath: resolveFileDiffPreviousPath(file.fileDiff),
+        },
+      });
       const label = stageLinesAction === "stage" ? "Stage" : "Unstage";
       const singleLine = range.start === range.end && (range.endSide ?? range.side) === range.side;
       void api.contextMenu
