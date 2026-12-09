@@ -21,12 +21,14 @@ import {
   sanitizeChatHast,
 } from "@t3tools/shared/markdownHast";
 
+import { embedStandaloneMediaLinks, type StandaloneMediaOptions } from "../markdown-media-links";
 import { rehypeChipPunctuation } from "../components/chat/markdownChipPunctuation";
 import { rehypeHeadingIds } from "../components/chat/markdownFragments";
 import { rehypeTextDirection } from "../components/chat/markdownTextDirection";
 
 /** What a kind of message adds to chat Markdown. Pass a stable object: renderers cache by it. */
 export interface MarkdownExtensions {
+  readonly standaloneMedia?: StandaloneMediaOptions;
   /**
    * A sent user message: a single `~` stays text, and a written list number that breaks the
    * sequence stays, so the bubble shows what the composer showed.
@@ -1411,6 +1413,7 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
     insightMarker: insights?.marker ?? null,
     breakHeadings: options.breaks && !hasRawHeading(source, renderOptions),
   };
+  if (extensions.standaloneMedia) embedStandaloneMediaLinks(tree, extensions.standaloneMedia);
   transform(tree, walk, false, false);
   preserveImageSourceMeta(tree as never);
   normalizeLocalFileLinks(tree as never);
