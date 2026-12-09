@@ -15100,5 +15100,9 @@
   "1ab119761e56e578": "Ustawia zarówno jasny, jak i ciemny wygląd",
   "24acaf6376f08666": ["Motyw ", ["theme"]],
   "fc81bc22e1922b68": ["Wygląd ", ["mode"]],
-  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne."
+  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne.",
+  "03e2a1a563e63bdd": ["Otwórz ", ["product"], ", aby odświeżyć"],
+  "411b7bb1f166a143": ["Jeszcze ", ["count"], " wątków · Otwórz ", ["product"]],
+  "6364778bdff4867d": "Zaloguj się, aby zobaczyć aktywność agentów",
+  "4dd477a63fc7e647": "Liczba aktywności jest niedostępna"
 }

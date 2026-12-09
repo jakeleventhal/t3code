@@ -175,6 +175,7 @@ export const makeAgentAwarenessPublishWorker = Effect.fnUntraced(function* <R>(
 function agentAwarenessPublishIdentity(
   state: RelayAgentActivityState | null,
   subagentRequest: SubagentRequestAwareness | null = null,
+  completedAt?: number,
 ): string {
   if (state === null) {
     return "null";
@@ -183,7 +184,11 @@ function agentAwarenessPublishIdentity(
   // A child's next request reads the same as its last one, but it is a new
   // wait and must reach the phone.
   return JSON.stringify(
-    subagentRequest === null ? meaningfulState : [meaningfulState, subagentRequest.requestId],
+    subagentRequest !== null
+      ? [meaningfulState, subagentRequest.requestId]
+      : state.phase === "completed" || state.phase === "failed"
+        ? [meaningfulState, completedAt]
+        : meaningfulState,
   );
 }
 
@@ -710,7 +715,12 @@ export const make = Effect.gen(function* () {
       pendingSubagentRequest: yield* currentSubagentRequestFor(threadId),
       now: (yield* DateTime.now).epochMilliseconds,
     });
-    const publishIdentity = agentAwarenessPublishIdentity(snapshot.state, snapshot.subagentWait);
+    const completedAt = threadShell?.latestRunCompletedAt?.epochMilliseconds;
+    const publishIdentity = agentAwarenessPublishIdentity(
+      snapshot.state,
+      snapshot.subagentWait,
+      completedAt,
+    );
     const publishedStateByThread = yield* Ref.get(publishedStateByThreadRef);
     const previous = publishedStateByThread.get(threadId);
     const previousCompletion = publishedCompletions.get(threadId);
@@ -801,7 +811,7 @@ export const make = Effect.gen(function* () {
         publishConfirmDeadlines.set(threadId, nowMs + 5_000);
         yield* Ref.update(publishedStateByThreadRef, (publishedStates) =>
           new Map(publishedStates).set(threadId, {
-            identity: agentAwarenessPublishIdentity(completion),
+            identity: agentAwarenessPublishIdentity(completion, null, completedAt),
             state: completion,
           }),
         );

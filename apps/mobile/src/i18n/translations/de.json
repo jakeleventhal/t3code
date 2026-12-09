@@ -14055,5 +14055,9 @@
   "1ab119761e56e578": "Legt helle und dunkle Darstellung fest",
   "24acaf6376f08666": ["Design ", ["theme"]],
   "fc81bc22e1922b68": ["Darstellung ", ["mode"]],
-  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt."
+  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt.",
+  "03e2a1a563e63bdd": [["product"], " zum Aktualisieren öffnen"],
+  "411b7bb1f166a143": [["count"], " weitere Threads · ", ["product"], " öffnen"],
+  "6364778bdff4867d": "Anmelden, um die Agentenaktivität zu sehen",
+  "4dd477a63fc7e647": "Aktivitätsanzahl nicht verfügbar"
 }

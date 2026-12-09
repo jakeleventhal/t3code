@@ -13863,5 +13863,9 @@
   "1ab119761e56e578": "Anger både ljust och mörkt utseende",
   "24acaf6376f08666": ["Temat ", ["theme"]],
   "fc81bc22e1922b68": ["Utseende ", ["mode"]],
-  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid."
+  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
+  "03e2a1a563e63bdd": ["Öppna ", ["product"], " för att uppdatera"],
+  "411b7bb1f166a143": [["count"], " fler trådar · Öppna ", ["product"]],
+  "6364778bdff4867d": "Logga in för att se agentaktivitet",
+  "4dd477a63fc7e647": "Antalet aktiviteter är inte tillgängligt"
 }

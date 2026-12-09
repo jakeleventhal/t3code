@@ -14062,5 +14062,9 @@
   "1ab119761e56e578": "Définit les apparences claire et sombre",
   "24acaf6376f08666": ["Thème ", ["theme"]],
   "fc81bc22e1922b68": ["Apparence ", ["mode"]],
-  "8d545d54c0a9e950": "Masque les commandes, modifications et recherches lancées par les agents. Masquer les réussis garde les échecs. Zen n’affiche que les réponses finales. Les approbations, questions et erreurs s’affichent toujours."
+  "8d545d54c0a9e950": "Masque les commandes, modifications et recherches lancées par les agents. Masquer les réussis garde les échecs. Zen n’affiche que les réponses finales. Les approbations, questions et erreurs s’affichent toujours.",
+  "03e2a1a563e63bdd": ["Ouvrir ", ["product"], " pour actualiser"],
+  "411b7bb1f166a143": [["count"], " fils de plus · Ouvrir ", ["product"]],
+  "6364778bdff4867d": "Connectez-vous pour voir l’activité des agents",
+  "4dd477a63fc7e647": "Nombre d’activités indisponible"
 }

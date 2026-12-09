@@ -14021,5 +14021,9 @@
   "1ab119761e56e578": "Define las apariencias clara y oscura",
   "24acaf6376f08666": ["Tema ", ["theme"]],
   "fc81bc22e1922b68": ["Apariencia ", ["mode"]],
-  "8d545d54c0a9e950": "Oculta los comandos, ediciones y búsquedas que ejecutan los agentes. Ocultar las correctas mantiene los fallos. Zen solo muestra las respuestas finales. Las aprobaciones, preguntas y errores siempre se muestran."
+  "8d545d54c0a9e950": "Oculta los comandos, ediciones y búsquedas que ejecutan los agentes. Ocultar las correctas mantiene los fallos. Zen solo muestra las respuestas finales. Las aprobaciones, preguntas y errores siempre se muestran.",
+  "03e2a1a563e63bdd": ["Abre ", ["product"], " para actualizar"],
+  "411b7bb1f166a143": [["count"], " hilos más · Abre ", ["product"]],
+  "6364778bdff4867d": "Inicia sesión para ver la actividad de los agentes",
+  "4dd477a63fc7e647": "Recuento de actividad no disponible"
 }
