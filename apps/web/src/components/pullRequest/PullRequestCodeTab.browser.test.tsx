@@ -418,7 +418,9 @@ it("restarts a refresh without advancing the cursor of the replaced page walk", 
   await screen.rerender(content(3));
   await expect.element(screen.getByText("41 files", { exact: true })).toBeVisible();
   await screen.getByRole("button", { name: "Show file tree" }).click();
-  await expect.element(screen.getByText("early-0.ts", { exact: true }).first()).toBeVisible();
+  await expect
+    .element(screen.getByRole("treeitem", { name: "early-0.ts", exact: true }))
+    .toBeVisible();
   await screen.getByRole("button", { name: "Hide file tree" }).click();
 });
 
