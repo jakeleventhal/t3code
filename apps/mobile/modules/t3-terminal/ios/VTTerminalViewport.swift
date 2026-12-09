@@ -299,6 +299,60 @@ final class VTTerminalViewport: UIView {
     return rows.joined(separator: "\n")
   }
 
+  func linkTap(at location: CGPoint) -> (lineText: String, tapIndex: Int)? {
+    guard let terminal, location.x >= 0, location.y >= 0,
+      location.x < grid.width * cellSize.width, location.y < grid.height * cellSize.height
+    else { return nil }
+
+    let point = GhosttyPoint(
+      tag: GHOSTTY_POINT_TAG_VIEWPORT,
+      value: GhosttyPointValue(coordinate: GhosttyPointCoordinate(
+        x: UInt16(location.x / cellSize.width), y: UInt32(location.y / cellSize.height))))
+    var tapped = GhosttyGridRef()
+    guard ghostty_terminal_grid_ref(terminal, point, &tapped) == GHOSTTY_SUCCESS else { return nil }
+
+    var options = GhosttyTerminalSelectLineOptions()
+    options.size = MemoryLayout<GhosttyTerminalSelectLineOptions>.size
+    options.ref = tapped
+    var line = GhosttySelection()
+    var containsTap = false
+    // The terminal resolves the complete soft-wrapped line, including its offscreen rows.
+    guard ghostty_terminal_select_line(terminal, &options, &line) == GHOSTTY_SUCCESS,
+      ghostty_terminal_selection_contains(terminal, &line, point, &containsTap) == GHOSTTY_SUCCESS,
+      containsTap
+    else { return nil }
+
+    var formatter: GhosttyFormatter?
+    guard ghostty_formatter_terminal_new(nil, &formatter, terminal) == GHOSTTY_SUCCESS,
+      let formatter
+    else { return nil }
+    defer { ghostty_formatter_free(formatter) }
+    var unwrap = true
+    guard ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_UNWRAP, &unwrap) == GHOSTTY_SUCCESS,
+      let tappedText = linkText(formatter, selection: GhosttySelection(start: tapped, end: tapped, rectangle: false)),
+      !tappedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      let lineText = linkText(formatter, selection: line),
+      let prefix = linkText(formatter, selection: GhosttySelection(start: line.start, end: tapped, rectangle: false))
+    else { return nil }
+
+    let tapIndex = prefix.utf16.count - 1
+    guard tapIndex >= 0, tapIndex < lineText.utf16.count else { return nil }
+    return (lineText, tapIndex)
+  }
+
+  private func linkText(_ formatter: GhosttyFormatter, selection: GhosttySelection) -> String? {
+    var selection = selection
+    guard ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_SELECTION, &selection) == GHOSTTY_SUCCESS
+    else { return nil }
+    var bytes: UnsafeMutablePointer<UInt8>?
+    var count = 0
+    guard ghostty_formatter_format_alloc(formatter, nil, &bytes, &count) == GHOSTTY_SUCCESS
+    else { return nil }
+    guard let bytes else { return "" }
+    defer { ghostty_free(nil, bytes, count) }
+    return String(bytes: UnsafeBufferPointer(start: bytes, count: count), encoding: .utf8)
+  }
+
   private struct Glyph {
     var text: String
     var rect: CGRect
