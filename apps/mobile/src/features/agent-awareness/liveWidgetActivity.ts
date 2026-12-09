@@ -28,6 +28,7 @@ const statusByPhase = {
   completed: "Done",
   failed: "Failed",
   stale: "Waiting",
+  woke: "Woke",
 } satisfies Record<AgentActivityRowProps["phase"], string>;
 
 function isActive(row: AgentActivityRowProps): boolean {
@@ -93,6 +94,8 @@ export function createLiveWidgetActivitiesAtom(input: {
           threadTitle: state.threadTitle,
           modelTitle: state.modelTitle,
           phase: state.phase,
+          ...(state.unread === undefined ? {} : { unread: state.unread }),
+          ...(state.completedAt === undefined ? {} : { completedAt: state.completedAt }),
           status: statusByPhase[state.phase],
           updatedAt: state.updatedAt,
           deepLink: state.deepLink,
@@ -108,9 +111,15 @@ export function createLiveWidgetActivitiesAtom(input: {
 }
 
 function rowPriority(row: AgentActivityRowProps): number {
-  if (row.phase === "waiting_for_approval" || row.phase === "waiting_for_input") return 0;
+  if (
+    row.phase === "waiting_for_approval" ||
+    row.phase === "waiting_for_input" ||
+    row.phase === "woke"
+  )
+    return 0;
   if (row.phase === "failed") return 1;
-  return isActive(row) ? 2 : 3;
+  if (row.phase === "completed" && row.unread !== false) return 2;
+  return isActive(row) ? 3 : 4;
 }
 
 export function sameWidgetEnvironmentScope(
@@ -214,7 +223,10 @@ export function reconcileWidgetActivity(
   );
   const attentionCount = mergedCount(
     "attentionCount",
-    (row) => row.phase === "waiting_for_input" || row.phase === "waiting_for_approval",
+    (row) =>
+      row.phase === "waiting_for_input" ||
+      row.phase === "waiting_for_approval" ||
+      row.phase === "woke",
   );
   const totalCount = mergedCount("totalCount", () => true);
   const activities = allRows
