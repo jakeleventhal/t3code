@@ -723,6 +723,7 @@ export function WorkingChangesReview(props: WorkingReviewProps) {
               ) : (
                 <AnnotatableCodeView
                   pendingFiles={[]}
+                  isRefreshingDiff={pending || data.query.isPending || data.patches.isPending}
                   codeViewKey={`${cwd}:${view}:${view === "git" ? `${scope}:${selectedPath ?? "all"}` : "all"}`}
                   sectionId={view === "git" ? scope : "working-tree"}
                   // oxlint-disable-next-line t3code/no-untranslated-copy -- Context title stored in review comments and sent to the agent.

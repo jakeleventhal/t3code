@@ -219,14 +219,6 @@ export function useReviewFilePatches({
       ] as const;
     }),
   );
-  const readyFilePaths = new Set(
-    files
-      .filter((_, index) => {
-        const patch = patches.get(index);
-        return patch && patch._tag !== "Initial";
-      })
-      .map((file) => file.path),
-  );
   const rawPatches = [...patches.values()].flatMap((result) =>
     result._tag === "Success" ? [result.value.source.diff] : [],
   );

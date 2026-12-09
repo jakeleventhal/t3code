@@ -831,6 +831,7 @@ describe("makeAggregateState", () => {
       "completed",
       "completed",
       "completed",
+      "completed",
     ]);
   });
 

@@ -579,6 +579,8 @@ function widgetPropsFromAggregate(
     workingCount: aggregate.workingCount,
     attentionCount: aggregate.attentionCount,
     totalCount: aggregate.totalCount,
+    ...(aggregate.unreadCount === undefined ? {} : { unreadCount: aggregate.unreadCount }),
+    ...(aggregate.pendingCount === undefined ? {} : { pendingCount: aggregate.pendingCount }),
     updatedAt: aggregate.updatedAt,
     activities: aggregate.activities,
   };
@@ -601,6 +603,8 @@ function publishRegularWidget(props: AgentActivityProps): void {
     workingCount: props.workingCount,
     attentionCount: props.attentionCount,
     totalCount: props.totalCount,
+    unreadCount: props.unreadCount,
+    pendingCount: props.pendingCount,
     isSignedOut: props.isSignedOut,
     observedActivities: props.observedActivities,
     observedEnvironmentIds: props.observedEnvironmentIds

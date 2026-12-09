@@ -67,7 +67,7 @@ describe("AgentActivityRows", () => {
           modelTitle: "Model",
           phase: "running",
           headline: "Working",
-          updatedAt: "1970-01-01T00:00:00.000Z",
+          updatedAt: "2026-05-31T23:00:00.000Z",
           deepLink: "/threads/env/thread",
         };
         yield* Effect.gen(function* () {

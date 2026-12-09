@@ -1039,7 +1039,7 @@ describe("AgentAwarenessRelay", () => {
         yield* relay.drain;
         assert.deepEqual(
           publications.map((publication) => publication.state?.phase ?? null),
-          ["running", null],
+          ["running", null, "woke"],
         );
       }),
   );
@@ -1286,8 +1286,8 @@ describe("AgentAwarenessRelay", () => {
       assert.equal(publications.length, 0);
       yield* TestClock.adjust("59 seconds");
       yield* relay.drain;
-      assert.equal(publications.at(-1)?.state?.phase, "completed");
-      assert.equal(publications.at(-1)?.replay, true);
+      assert.equal(publications.at(-1)?.state?.phase, "woke");
+      assert.equal(publications.at(-1)?.replay, false);
     }).pipe(Effect.scoped),
   );
 
@@ -1309,7 +1309,7 @@ describe("AgentAwarenessRelay", () => {
       assert.equal(publications.length, before);
       yield* TestClock.adjust("60 seconds");
       yield* relay.drain;
-      assert.equal(publications.at(-1)?.state?.phase, "completed");
+      assert.equal(publications.at(-1)?.state?.phase, "woke");
     }),
   );
 
@@ -1381,8 +1381,8 @@ describe("AgentAwarenessRelay", () => {
       assert.equal(publications.at(-1)?.state, null);
       yield* TestClock.adjust("55 seconds");
       yield* relay.drain;
-      assert.equal(publications.at(-1)?.state?.phase, "completed");
-      assert.equal(publications.at(-1)?.replay, true);
+      assert.equal(publications.at(-1)?.state?.phase, "woke");
+      assert.equal(publications.at(-1)?.replay, false);
       yield* Ref.set(currentShell, shell());
       yield* relay.publishThread(THREAD_ID);
       yield* TestClock.adjust("10 seconds");
