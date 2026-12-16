@@ -1,25 +1,7 @@
 import { sql } from "drizzle-orm";
-import type {
-  RelayAgentActivityAggregateState,
-  RelayAgentActivityState,
-  RelayAgentAwarenessPreferences,
-  RelayHostRequestObserved,
-  RelayHostRequestReported,
-  RelayHostRequestStatus,
-  RelayManagedEndpointOrigin,
-} from "@t3tools/contracts/relay";
-import {
-  bigint,
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  primaryKey,
-  text,
-  uniqueIndex,
-  varchar,
-} from "drizzle-orm/pg-core";
+import type { RelayAgentActivityAggregateState, RelayAgentActivityState, RelayAgentAwarenessPreferences, RelayHostRequestObserved, RelayHostRequestReported, RelayHostRequestStatus, RelayManagedEndpointOrigin } from "@t3tools/contracts/relay";
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+
 
 export const relayMobileDevices = pgTable(
   "relay_mobile_devices",
@@ -35,16 +17,25 @@ export const relayMobileDevices = pgTable(
     apsEnvironment: varchar("aps_environment", { length: 16 }).$type<"sandbox" | "production">(),
     pushToken: text("push_token"),
     pushToStartToken: text("push_to_start_token"),
+    widgetAccessTokenHash: text("widget_access_token_hash"),
+    widgetPushToken: text("widget_push_token"),
     preferencesJson: jsonb("preferences_json").notNull().$type<RelayAgentAwarenessPreferences>(),
     createdAt: varchar("created_at", { length: 64 }).notNull(),
     updatedAt: varchar("updated_at", { length: 64 }).notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.deviceId] }),
+    uniqueIndex("idx_relay_mobile_devices_widget_access_token").on(table.widgetAccessTokenHash),
+    uniqueIndex("idx_relay_mobile_devices_widget_push_token").on(table.widgetPushToken),
     uniqueIndex("idx_relay_mobile_devices_push_token").on(table.pushToken),
     uniqueIndex("idx_relay_mobile_devices_push_to_start_token").on(table.pushToStartToken),
   ],
 );
+
+// Revocation must survive a registration that arrives after sign-out's DELETE.
+export const relayWidgetRevocations = pgTable("relay_widget_revocations", {
+  tokenHash: text("token_hash").primaryKey(),
+});
 
 export const relayLiveActivities = pgTable(
   "relay_live_activities",
@@ -161,6 +152,7 @@ export const relayAgentActivityRows = pgTable(
     threadId: varchar("thread_id", { length: 512 }).notNull(),
     // JSON null is a tombstone, kept so a replayed older publish cannot recreate the thread.
     stateJson: jsonb("state_json").notNull().$type<RelayAgentActivityState | null>(),
+    deliveryPending: boolean("delivery_pending").notNull().default(true),
     updatedAt: varchar("updated_at", { length: 64 }).notNull(),
     createdAt: varchar("created_at", { length: 64 }).notNull(),
     // Every publish proof `jti` applied in the current and previous window, by the relay's clock.

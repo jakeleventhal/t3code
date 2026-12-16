@@ -7788,5 +7788,23 @@
   "bb1270b2126e33f3": ["On ", ["count"], " environments"],
   "7411bdeb7cecff5d": ["Sign out all other clients on ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Sign out all other clients on ", ["count"], " environments?"],
-  "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."]
+  "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."],
+  "03e2a1a563e63bdd": [
+    "Open ",
+    [
+      "product"
+    ],
+    " to refresh"
+  ],
+  "411b7bb1f166a143": [
+    [
+      "count"
+    ],
+    " more threads · Open ",
+    [
+      "product"
+    ]
+  ],
+  "6364778bdff4867d": "Sign in to see agent activity",
+  "4dd477a63fc7e647": "Activity count unavailable"
 }

@@ -8440,5 +8440,23 @@
   "bb1270b2126e33f3": ["Auf ", ["count"], " Umgebungen"],
   "7411bdeb7cecff5d": ["Alle anderen Clients auf ", ["environment"], " abmelden?"],
   "a3ba97233cdeb61c": ["Alle anderen Clients auf ", ["count"], " Umgebungen abmelden?"],
-  "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."]
+  "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
+  "03e2a1a563e63bdd": [
+    [
+      "product"
+    ],
+    " zum Aktualisieren öffnen"
+  ],
+  "411b7bb1f166a143": [
+    [
+      "count"
+    ],
+    " weitere Threads · ",
+    [
+      "product"
+    ],
+    " öffnen"
+  ],
+  "6364778bdff4867d": "Anmelden, um die Agentenaktivität zu sehen",
+  "4dd477a63fc7e647": "Aktivitätsanzahl nicht verfügbar"
 }

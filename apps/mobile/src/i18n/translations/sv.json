@@ -8040,5 +8040,23 @@
   "bb1270b2126e33f3": ["På ", ["count"], " miljöer"],
   "7411bdeb7cecff5d": ["Logga ut alla andra klienter på ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Logga ut alla andra klienter på ", ["count"], " miljöer?"],
-  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."]
+  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
+  "03e2a1a563e63bdd": [
+    "Öppna ",
+    [
+      "product"
+    ],
+    " för att uppdatera"
+  ],
+  "411b7bb1f166a143": [
+    [
+      "count"
+    ],
+    " fler trådar · Öppna ",
+    [
+      "product"
+    ]
+  ],
+  "6364778bdff4867d": "Logga in för att se agentaktivitet",
+  "4dd477a63fc7e647": "Antalet aktiviteter är inte tillgängligt"
 }

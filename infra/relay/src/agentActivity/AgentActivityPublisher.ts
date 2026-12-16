@@ -22,8 +22,12 @@ import * as EnvironmentLinks from "../environments/EnvironmentLinks.ts";
 import * as LiveActivities from "./LiveActivities.ts";
 import * as ApnsDeliveries from "./ApnsDeliveries.ts";
 import * as FcmDeliveries from "./FcmDeliveries.ts";
+import type * as ApnsDeliveryQueue from "./ApnsDeliveryQueue.ts";
+import * as AgentWidgetRefresh from "./AgentWidgetRefresh.ts";
 
 export type AgentActivityPublishError =
+  | AgentWidgetRefresh.WidgetRefreshPersistenceError
+  | ApnsDeliveryQueue.ApnsDeliveryQueueError
   | FcmDeliveries.FcmDeliveryError
   | AgentActivityRows.AgentActivityRowUpsertPersistenceError
   | AgentActivityPublishReplayed
@@ -69,6 +73,7 @@ export class AgentActivityPublisher extends Context.Service<
       readonly threadId: string;
       readonly state: RelayAgentActivityState | null;
       readonly proofJti: string;
+      readonly replay?: boolean;
     }) => Effect.Effect<RelayPublishResponse, AgentActivityPublishError>;
     readonly replayForLiveActivityRegistration: (input: {
       readonly userId: string;
@@ -86,14 +91,18 @@ const make = Effect.gen(function* () {
   const liveActivities = yield* LiveActivities.LiveActivities;
   const apnsDeliveries = yield* ApnsDeliveries.ApnsDeliveries;
   const fcmDeliveries = yield* FcmDeliveries.FcmDeliveries;
+  const widgets = yield* AgentWidgetRefresh.AgentWidgetRefresh;
 
   const publishForDeliveryUser = Effect.fnUntraced(function* (input: {
     readonly deliveryUser: EnvironmentLinks.AgentAwarenessDeliveryUserRecord;
     readonly targets: ReadonlyArray<LiveActivities.TargetRow>;
     readonly state: RelayAgentActivityState | null;
     readonly nowMs: number;
+    readonly replay?: boolean;
   }) {
     const { targets } = input;
+    if (!input.deliveryUser.notificationsEnabled && !input.deliveryUser.liveActivitiesEnabled)
+      return [];
     // Only iOS targets with a running Live Activity read the aggregate, and few users have one,
     // so skip the per-user activity query otherwise.
     const liveActivityAggregate =
@@ -109,13 +118,18 @@ const make = Effect.gen(function* () {
       targets,
       Effect.fnUntraced(function* (target) {
         if (target.platform === "android") {
-          return yield* fcmDeliveries.enqueue({ target, state: input.state });
+          return yield* fcmDeliveries.enqueue({
+            target,
+            state: input.state,
+            replay: input.replay ?? false,
+          });
         }
         return yield* apnsDeliveries.sendForTarget({
           target,
           aggregate: liveActivityAggregate,
           state: input.deliveryUser.notificationsEnabled ? input.state : null,
           nowMs: input.nowMs,
+          replay: input.replay ?? false,
         });
       }),
       { concurrency: 4 },
@@ -218,17 +232,25 @@ const make = Effect.gen(function* () {
       });
       // Retain terminal rows until cron pruning so completed threads remain visible alongside active ones.
       const applied = yield* rows.write(input);
-      if (!applied) {
+      if (applied === null) {
         return yield* new AgentActivityPublishReplayed({
           environmentId: input.environmentId,
           threadId: input.threadId,
         });
       }
 
+      if (input.state && input.replay && !applied.needsDelivery) return { ok: true, deliveries: [] };
+
       const deliveryTargets = yield* liveActivities.listDeliveryTargetsForEnvironment({
         environmentId: input.environmentId,
         environmentPublicKey: input.environmentPublicKey,
+        includeDisabled: true,
       });
+      const widgetDeliveries = yield* Effect.forEach(
+        deliveryTargets,
+        ({ deliveryUser }) => widgets.notify({ userId: deliveryUser.userId }),
+        { concurrency: 4 },
+      );
       const now = yield* DateTime.now;
       const deliveriesByUser = yield* Effect.forEach(
         deliveryTargets,
@@ -237,11 +259,17 @@ const make = Effect.gen(function* () {
             deliveryUser,
             targets,
             state: input.state,
+            replay: input.replay ?? false,
             nowMs: now.epochMilliseconds,
           }),
         { concurrency: 4 },
       );
-      const deliveries = deliveriesByUser.flat();
+      const deliveries = [...deliveriesByUser.flat(), ...widgetDeliveries.flat()];
+      if (input.state && deliveries.every((delivery) => delivery === null || delivery.ok))
+        yield* rows.acknowledgeDelivery({
+          environmentPublicKey: input.environmentPublicKey,
+          state: input.state,
+        });
       return {
         ok: true,
         deliveries: deliveries.filter(

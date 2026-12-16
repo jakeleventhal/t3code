@@ -8920,5 +8920,24 @@
   "bb1270b2126e33f3": ["W środowiskach: ", ["count"]],
   "7411bdeb7cecff5d": ["Wylogować wszystkich pozostałych klientów na ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Wylogować wszystkich pozostałych klientów w środowiskach (", ["count"], ")?"],
-  "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."]
+  "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
+  "03e2a1a563e63bdd": [
+    "Otwórz ",
+    [
+      "product"
+    ],
+    ", aby odświeżyć"
+  ],
+  "411b7bb1f166a143": [
+    "Jeszcze ",
+    [
+      "count"
+    ],
+    " wątków · Otwórz ",
+    [
+      "product"
+    ]
+  ],
+  "6364778bdff4867d": "Zaloguj się, aby zobaczyć aktywność agentów",
+  "4dd477a63fc7e647": "Liczba aktywności jest niedostępna"
 }

@@ -8280,5 +8280,23 @@
   "bb1270b2126e33f3": ["En ", ["count"], " entornos"],
   "7411bdeb7cecff5d": ["¿Cerrar la sesión de los demás clientes en ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["¿Cerrar la sesión de los demás clientes en ", ["count"], " entornos?"],
-  "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."]
+  "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
+  "03e2a1a563e63bdd": [
+    "Abre ",
+    [
+      "product"
+    ],
+    " para actualizar"
+  ],
+  "411b7bb1f166a143": [
+    [
+      "count"
+    ],
+    " hilos más · Abre ",
+    [
+      "product"
+    ]
+  ],
+  "6364778bdff4867d": "Inicia sesión para ver la actividad de los agentes",
+  "4dd477a63fc7e647": "Recuento de actividad no disponible"
 }

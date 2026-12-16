@@ -1,4 +1,3 @@
-import { sql as drizzleSql } from "drizzle-orm";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -19,51 +18,7 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpTraceContext from "effect/http/HttpTraceContext";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as HttpApiError from "effect/http-api/HttpApiError";
-import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
 import * as HttpObservability from "@t3tools/shared/httpObservability";
-
-import {
-  RelayApi,
-  RelayAgentActivityPublishProofExpiredError,
-  RelayAgentActivityPublishProofInvalidError,
-  RelayAgentActivityPublishRateLimitedError,
-  RelayClientAuth,
-  RelayClientPrincipal,
-  RelayAccessTokenType,
-  RelayDpopClientAuth,
-  RelayEnvironmentConnectScope,
-  RelayEnvironmentStatusScope,
-  RelayMobileRegistrationScope,
-  RelayAuthInvalidError,
-  type RelayAuthInvalidReason,
-  type RelayDpopFailureReason,
-  RelayEnvironmentAuth,
-  RelayEnvironmentConnectNotAuthorizedError,
-  RelayEnvironmentEndpointTimedOutError,
-  RelayEnvironmentEndpointUnavailableError,
-  RelayEnvironmentLinkFailedError,
-  RelayEnvironmentLinkProofExpiredError,
-  RelayEnvironmentLinkProofInvalidError,
-  RelayEnvironmentLinkUnavailableError,
-  RelayEnvironmentLinkLimitExceededError,
-  RelayEnvironmentPrincipal,
-  type RelayEnvironmentConnectRequest,
-  type RelayManagedEndpointOrigin,
-  RelayManagedEndpointRecoveryProofPayload,
-  type RelayDpopAccessTokenScope,
-  RelayInternalError,
-  RelayHostRequestConflictError,
-  RelayHostRequestInvalidError,
-  RelayHostRequestNotFoundError,
-  RelayHostRequestRateLimitedError,
-  RelayMobileDeviceNotRegisteredError,
-} from "@t3tools/contracts/relay";
-import {
-  normalizeRelayIssuer,
-  RELAY_MANAGED_TUNNEL_RECOVERY_TYP,
-  verifyRelayJwt,
-} from "@t3tools/shared/relayJwt";
-
 import * as DeliveryAttempts from "../agentActivity/DeliveryAttempts.ts";
 import * as AgentActivityRows from "../agentActivity/AgentActivityRows.ts";
 import * as Devices from "../agentActivity/Devices.ts";
@@ -87,9 +42,15 @@ import * as ManagedEndpointAllocations from "../environments/ManagedEndpointAllo
 import * as EnvironmentPublishSignatures from "../environments/EnvironmentPublishSignatures.ts";
 import * as MobileRegistrations from "../agentActivity/MobileRegistrations.ts";
 import * as T3ChatAccounts from "../t3chat/T3ChatAccounts.ts";
+import * as RelayDb from "../db.ts";
+import * as AgentWidgetRefresh from "../agentActivity/AgentWidgetRefresh.ts";
+import { sql as drizzleSql } from "drizzle-orm";
+import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
+import { RelayApi, RelayAgentActivityPublishProofExpiredError, RelayAgentActivityPublishProofInvalidError, RelayAgentActivityPublishRateLimitedError, RelayClientAuth, RelayClientPrincipal, RelayAccessTokenType, RelayDpopClientAuth, RelayEnvironmentConnectScope, RelayEnvironmentStatusScope, RelayMobileRegistrationScope, RelayAuthInvalidError, type RelayAuthInvalidReason, type RelayDpopFailureReason, RelayEnvironmentAuth, RelayEnvironmentConnectNotAuthorizedError, RelayEnvironmentEndpointTimedOutError, RelayEnvironmentEndpointUnavailableError, RelayEnvironmentLinkFailedError, RelayEnvironmentLinkProofExpiredError, RelayEnvironmentLinkProofInvalidError, RelayEnvironmentLinkUnavailableError, RelayEnvironmentLinkLimitExceededError, RelayEnvironmentPrincipal, type RelayEnvironmentConnectRequest, type RelayManagedEndpointOrigin, RelayManagedEndpointRecoveryProofPayload, type RelayDpopAccessTokenScope, RelayInternalError, RelayHostRequestConflictError, RelayHostRequestInvalidError, RelayHostRequestNotFoundError, RelayHostRequestRateLimitedError, RelayMobileDeviceNotRegisteredError, RelayWidgetRateLimitedError } from "@t3tools/contracts/relay";
+import { normalizeRelayIssuer, RELAY_MANAGED_TUNNEL_RECOVERY_TYP, verifyRelayJwt } from "@t3tools/shared/relayJwt";
 import { withSpanAttributes } from "../observability.ts";
 import { isRelayHookPath, redactRelayHookUrl } from "../hooks/HookForwarder.ts";
-import * as RelayDb from "../db.ts";
+
 
 // Delegated IDs exceed the router's default 100-character limit; match the environment server.
 export const RELAY_HTTP_ROUTER_CONFIG = {
@@ -773,6 +734,77 @@ export const recoverEnvironmentTunnelRecord = Effect.fn(
   };
 });
 
+export const layerWidgetApi = HttpApiBuilder.group(
+  RelayApi,
+  "widget",
+  Effect.fnUntraced(function* (handlers) {
+    const widgets = yield* AgentWidgetRefresh.AgentWidgetRefresh;
+    return handlers
+      .handle(
+        "refresh",
+        Effect.fn("relay.api.widget.refresh")(
+          function* ({ headers, query }) {
+            const token = headers.authorization.replace(/^Bearer /i, "");
+            yield* appendRelayCredentialResponseHeaders;
+            return yield* widgets.refresh({
+              token,
+              ...(query.pushToken !== undefined ? { pushToken: query.pushToken } : {}),
+            });
+          },
+          mapErrorTags({
+            WidgetRefreshUnauthorized: (_error, traceId) =>
+              new RelayAuthInvalidError({
+                code: "auth_invalid",
+                reason: "not_authorized",
+                traceId,
+              }),
+            WidgetRefreshPersistenceError: (_error, traceId) =>
+              new RelayInternalError({
+                code: "internal_error",
+                reason: "persistence_failed",
+                traceId,
+              }),
+            AgentActivityRowListPersistenceError: (_error, traceId) =>
+              new RelayInternalError({
+                code: "internal_error",
+                reason: "persistence_failed",
+                traceId,
+              }),
+          }),
+        ),
+      )
+      .handle(
+        "revoke",
+        Effect.fn("relay.api.widget.revoke")(
+          function* ({ headers }) {
+            yield* appendRelayCredentialResponseHeaders;
+            yield* widgets.revoke({ token: headers.authorization.replace(/^Bearer /i, "") });
+            return { ok: true as const };
+          },
+          mapErrorTags({
+            WidgetRefreshRateLimited: (_error, traceId) =>
+              new RelayWidgetRateLimitedError({
+                code: "widget_rate_limited",
+                traceId,
+              }),
+            WidgetRefreshUnauthorized: (_error, traceId) =>
+              new RelayAuthInvalidError({
+                code: "auth_invalid",
+                reason: "not_authorized",
+                traceId,
+              }),
+            WidgetRefreshPersistenceError: (_error, traceId) =>
+              new RelayInternalError({
+                code: "internal_error",
+                reason: "persistence_failed",
+                traceId,
+              }),
+          }),
+        ),
+      );
+  }),
+);
+
 export const layerMobileApi = HttpApiBuilder.group(
   RelayApi,
   "mobile",
@@ -816,13 +848,16 @@ export const layerMobileApi = HttpApiBuilder.group(
       )
       .handle(
         "getAgentActivitySnapshot",
-        Effect.fn("relay.api.mobile.getAgentActivitySnapshot")(function* () {
+        Effect.fn("relay.api.mobile.getAgentActivitySnapshot")(function* ({ query }) {
           const { userId, token } = yield* RelayClientPrincipal;
           const proofKeyThumbprint = yield* requireDpopPrincipalScope("mobile:registration");
           yield* requireDpopThumbprint(proofKeyThumbprint, {
             expectedAccessToken: token,
           }).pipe(Effect.provideService(DpopProofs.DpopProofReplay, dpopProofs));
-          return yield* registrations.getAgentActivitySnapshot({ userId });
+          return yield* registrations.getAgentActivitySnapshot({
+            userId,
+            excludedEnvironmentIds: query.excludedEnvironmentIds ?? [],
+          });
         }, mapRelayCommonApiErrors("invalid_dpop")),
       )
       .handle(
@@ -1497,6 +1532,7 @@ export const layerServerApi = HttpApiBuilder.group(
             threadId: params.threadId,
             state: payload.state,
             proofJti: proof.jti,
+            replay: payload.replay ?? false,
           });
         },
         mapErrorTags({
@@ -1597,6 +1633,12 @@ export const layerServerApi = HttpApiBuilder.group(
               traceId,
             }),
           ApnsDeliveryQueueSendError: (_error, traceId) =>
+            new RelayInternalError({
+              code: "internal_error",
+              reason: "upstream_unavailable",
+              traceId,
+            }),
+          WidgetRefreshDeliveryError: (_error, traceId) =>
             new RelayInternalError({
               code: "internal_error",
               reason: "upstream_unavailable",
@@ -1783,6 +1825,7 @@ const RelayCommonPersistenceError = Schema.Union([
   LiveActivities.LiveActivityTargetListPersistenceError,
   LiveActivities.LiveActivityEnvironmentTargetListPersistenceError,
   AgentActivityRows.AgentActivityRowUpsertPersistenceError,
+  AgentWidgetRefresh.WidgetRefreshPersistenceError,
   AgentActivityRows.AgentActivityRowListPersistenceError,
   LiveActivities.LiveActivityDeliveryMarkPersistenceError,
   DeliveryAttempts.DeliveryAttemptRecordPersistenceError,
