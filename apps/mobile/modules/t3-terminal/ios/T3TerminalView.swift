@@ -199,6 +199,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
   let onResize = EventDispatcher()
   let onCapture = EventDispatcher()
   let onPaste = EventDispatcher()
+  let onLinkTap = EventDispatcher()
   var captureRequest: Double = 0 {
     didSet {
       guard captureRequest > 0, captureRequest != oldValue else { return }
@@ -363,7 +364,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
       self?.emitPaste()
     }
 
-    focusTapGesture.addTarget(self, action: #selector(handleViewportTap))
+    focusTapGesture.addTarget(self, action: #selector(handleViewportTap(_:)))
     terminalViewport.addGestureRecognizer(focusTapGesture)
     scrollPanGesture.addTarget(self, action: #selector(handleViewportPan(_:)))
     scrollPanGesture.maximumNumberOfTouches = 1
@@ -442,7 +443,8 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
   }
 
   @objc
-  private func handleViewportTap() {
+  private func handleViewportTap(_ gesture: UITapGestureRecognizer) {
+    emitLinkTap(at: gesture.location(in: terminalViewport))
     requestKeyboardFocus()
   }
 
@@ -594,6 +596,11 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
   private func handleInputEditingDidBegin() {
     // A composition abandoned by losing focus must not reach the PTY with the next keystroke.
     resetInputField()
+  }
+
+  private func emitLinkTap(at location: CGPoint) {
+    guard let hit = terminalViewport.linkTap(at: location) else { return }
+    onLinkTap(["lineText": hit.lineText, "tapIndex": hit.tapIndex])
   }
 
   func resetInputField() {
