@@ -1,3 +1,4 @@
+import type { DiscoveredLocalServerUrlKind } from "@t3tools/contracts/preview";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
@@ -394,12 +395,16 @@ export function PreviewView({
     }
   };
 
-  const handleOpenServerUrl = async (next: string) => {
+  const handleOpenServerUrl = async (
+    next: string,
+    targetPort?: number,
+    urlKind?: DiscoveredLocalServerUrlKind,
+  ) => {
     try {
       const resolved =
         isServerTab || !previewBridge
           ? normalizePreviewUrl(next)
-          : resolveDiscoveredServerUrl(threadRef.environmentId, next);
+          : resolveDiscoveredServerUrl(threadRef.environmentId, next, targetPort, urlKind);
       if (isHistoryProfile(await navigateToResolvedUrl(resolved))) {
         recordVisitForThread(threadRef, next);
       }
@@ -1215,7 +1220,9 @@ export function PreviewView({
             configuredUrls={configuredUrls}
             recentEntries={recentHistoryEntries}
             onRemoveRecent={(url) => removeUrlForThread(threadRef, url)}
-            onOpenUrl={(next) => void handleOpenServerUrl(next)}
+            onOpenUrl={(next, targetPort, urlKind) =>
+              void handleOpenServerUrl(next, targetPort, urlKind)
+            }
           />
         ) : null}
         {snapshot && desktopOverlay ? (

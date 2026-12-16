@@ -52,6 +52,7 @@ import {
   ClockIcon,
   FolderGit2Icon,
   GitBranchIcon,
+  Globe2Icon,
   PinIcon,
   PinOffIcon,
   SquarePenIcon,
@@ -149,6 +150,19 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../providerInstances";
 import { useThreadRunningTerminalIds } from "../../state/terminalSessions";
+import {
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import { useThreadDiscoveredPorts } from "../../portDiscoveryState";
+import { previewEnvironment } from "../../state/preview";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { openDiscoveredPort } from "../preview/openDiscoveredPort";
+import {
+  formatDiscoveredServerHost,
+  selectPreferredDiscoveredServer,
+} from "../preview/useDiscoveredLocalServers";
+import { stackedThreadToast, toastManager } from "../ui/toast";
 import { InlineButton } from "../ui/button";
 import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
@@ -1078,6 +1092,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     environmentId: thread.environmentId,
     threadId: thread.id,
   });
+  const discoveredPorts = useThreadDiscoveredPorts({
+    environmentId: thread.environmentId,
+    threadId: thread.id,
+  });
+  const preferredDiscoveredPort = selectPreferredDiscoveredServer(discoveredPorts);
+  const openPreview = useAtomCommand(previewEnvironment.open, {
+    reportFailure: false,
+  });
   const terminalStatus = terminalStatusFromRunningIds(runningTerminalIds, messages);
   const terminalProcessCount = runningTerminalIds.length;
   const hasUnsentDraft = useThreadHasUnsentDraft(props.isRouteThread ? null : threadRef);
@@ -1301,6 +1323,29 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       onThreadActivate(threadRef);
     }
   };
+  const handleOpenDiscoveredPort = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (!preferredDiscoveredPort) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onThreadActivate(threadRef);
+    void (async () => {
+      const result = await openDiscoveredPort({
+        threadRef,
+        port: preferredDiscoveredPort,
+        openPreview,
+      });
+      if (result._tag === "Success" || isAtomCommandInterrupted(result)) return;
+      const error = squashAtomCommandFailure(result);
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Unable to open preview`,
+          description:
+            error instanceof Error ? error.message : gt`The preview could not be opened.`,
+        }),
+      );
+    })();
+  };
 
   // A thread dragged on its own can land in another group, so it drops its tint.
   const groupTint =
@@ -1487,12 +1532,31 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         }}
       />
     ) : null;
+  const discoveredPortButton = preferredDiscoveredPort ? (
+    <SharedTooltipTrigger
+      render={
+        <button
+          type="button"
+          aria-label={gt`Open ${{ host: formatDiscoveredServerHost(preferredDiscoveredPort) }}`}
+          onClick={handleOpenDiscoveredPort}
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-success-foreground outline-none hover:text-success-foreground/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        />
+      }
+      label={gt`Open ${{ host: formatDiscoveredServerHost(preferredDiscoveredPort) }}`}
+      side="top"
+    >
+      <Globe2Icon aria-hidden className="size-3.5" />
+    </SharedTooltipTrigger>
+  ) : null;
   const terminalStatusIcon = (
-    <ThreadTerminalStatusButton
-      threadRef={threadRef}
-      terminalIds={runningTerminalIds}
-      onThreadActivate={onThreadActivate}
-    />
+    <>
+      {discoveredPortButton}
+      <ThreadTerminalStatusButton
+        threadRef={threadRef}
+        terminalIds={runningTerminalIds}
+        onThreadActivate={onThreadActivate}
+      />
+    </>
   );
   const draftIndicator = hasUnsentDraft ? (
     <SharedTooltipTrigger
@@ -1710,7 +1774,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           </span>
         );
       case "terminals":
-        return runningTerminalIds.length > 0 ? terminalStatusIcon : null;
+        return runningTerminalIds.length > 0 || discoveredPortButton !== null
+          ? terminalStatusIcon
+          : null;
       case "subagents":
         return subagentsBadge;
       case "pullRequest":
