@@ -14546,5 +14546,15 @@
   "109dfcc6f424f33b": "View all staged changes",
   "b18b35406b584385": "View all unstaged changes",
   "bf07d2125e14f953": ["staged: ", ["path"]],
-  "3e2f2164e9fbd352": ["unstaged: ", ["path"]]
+  "3e2f2164e9fbd352": ["unstaged: ", ["path"]],
+  "a78f06059d5dd85b": "Kan inte nås via den här anslutningen",
+  "ea1caf2d9828736a": "Länkad utvecklingsserver",
+  "60c7507efe7b9156": "Utvecklingsservrar",
+  "1aeffeee05a0a74c": "Utvecklingsservern kan inte nås",
+  "42bee5fa6aef120c": "Det går inte att nå utvecklingsservern från den här enheten via den aktuella anslutningen.",
+  "f756ac03d6514a72": "Det gick inte att öppna utvecklingsservern",
+  "a976cc158da23852": "Det gick inte att öppna utvecklingsserverns URL.",
+  "315266197e6a97ed": [["server"], " kan inte nås via den här anslutningen"],
+  "545a3f811227cfd8": ["Öppna ", ["server"], " (+", ["count"], " till)"],
+  "9d97218b116d68ae": ["Öppna ", ["server"]]
 }

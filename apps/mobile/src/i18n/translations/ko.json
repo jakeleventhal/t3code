@@ -13840,5 +13840,15 @@
   "109dfcc6f424f33b": "View all staged changes",
   "b18b35406b584385": "View all unstaged changes",
   "bf07d2125e14f953": ["staged: ", ["path"]],
-  "3e2f2164e9fbd352": ["unstaged: ", ["path"]]
+  "3e2f2164e9fbd352": ["unstaged: ", ["path"]],
+  "a78f06059d5dd85b": "이 연결에서는 접근할 수 없음",
+  "ea1caf2d9828736a": "연결된 개발 서버",
+  "60c7507efe7b9156": "개발 서버",
+  "1aeffeee05a0a74c": "개발 서버에 연결할 수 없음",
+  "42bee5fa6aef120c": "현재 연결에서는 이 기기에서 개발 서버에 접근할 수 없습니다.",
+  "f756ac03d6514a72": "개발 서버를 열 수 없음",
+  "a976cc158da23852": "개발 서버 URL을 열 수 없습니다.",
+  "315266197e6a97ed": ["이 연결에서는 ", ["server"], "에 접근할 수 없음"],
+  "545a3f811227cfd8": [["server"], " 열기(외 ", ["count"], "개)"],
+  "9d97218b116d68ae": [["server"], " 열기"]
 }

@@ -14460,5 +14460,15 @@
   "109dfcc6f424f33b": "View all staged changes",
   "b18b35406b584385": "View all unstaged changes",
   "bf07d2125e14f953": ["staged: ", ["path"]],
-  "3e2f2164e9fbd352": ["unstaged: ", ["path"]]
+  "3e2f2164e9fbd352": ["unstaged: ", ["path"]],
+  "a78f06059d5dd85b": "Not reachable over this connection",
+  "ea1caf2d9828736a": "Linked dev server",
+  "60c7507efe7b9156": "Dev servers",
+  "1aeffeee05a0a74c": "Dev server unreachable",
+  "42bee5fa6aef120c": "This dev server cannot be reached from this device over the current connection.",
+  "f756ac03d6514a72": "Unable to open dev server",
+  "a976cc158da23852": "The dev server URL could not be opened.",
+  "315266197e6a97ed": [["server"], " is not reachable over this connection"],
+  "545a3f811227cfd8": ["Open ", ["server"], " (+", ["count"], " more)"],
+  "9d97218b116d68ae": ["Open ", ["server"]]
 }
