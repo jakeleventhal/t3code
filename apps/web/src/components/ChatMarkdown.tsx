@@ -2071,7 +2071,13 @@ const CHAT_MARKDOWN_COMPONENTS = {
     const standalone = node?.properties?.dataStandalone === true;
     const authoredTitle = typeof markdownTitle === "string" ? markdownTitle : title;
     const altText = alt ?? "";
-    const copyMarkdown = markdownImageCopy(altText, srcString, authoredTitle);
+    const copyMarkdown = markdownImageCopy(
+      altText,
+      srcString,
+      authoredTitle,
+      // Checked for presence: rehype-raw may turn the boolean flag into a string.
+      node?.properties?.dataMarkdownLink !== undefined,
+    );
     const { className, style: _style, width, height, ...imageProps } = props;
     const authoredSizeStyle = authoredImageSizeStyle(width, height);
     const imageSource = classifyMarkdownImageSource(classifiedSrc, imageBaseDir ?? cwd);
@@ -2156,6 +2162,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
           alt={altText}
           kind={kind}
           copyMarkdown={copyMarkdown}
+          title={authoredTitle}
           standalone={standalone}
           className={className}
           style={authoredSizeStyle}
@@ -2182,6 +2189,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       if (kind === "video") {
         return (
           <ChatMarkdownVideo
+            title={authoredTitle}
             src={mediaSrc}
             alt={altText}
             copyMarkdown={copyMarkdown}
@@ -2194,6 +2202,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       return (
         <ChatMarkdownImage
           key={mediaSrc}
+          title={authoredTitle}
           src={mediaSrc}
           alt={altText}
           copyMarkdown={copyMarkdown}
@@ -2238,6 +2247,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
           alt={altText}
           kind={kind}
           copyMarkdown={copyMarkdown}
+          title={authoredTitle}
           srcFragment={markdownImageSourceFragment(classifiedSrc)}
           standalone={standalone}
           style={authoredSizeStyle}
@@ -2412,6 +2422,25 @@ function PreviewableMarkdownFence({
       )}
     </MarkdownCodeBlock>
   );
+}
+
+const standaloneMediaOptions = new WeakMap<MarkdownExtensions, Map<string, MarkdownExtensions>>();
+
+function withStandaloneMedia(
+  extensions: MarkdownExtensions,
+  workspaceRoot: string | undefined,
+  embedLocalPaths: boolean,
+): MarkdownExtensions {
+  let configurations = standaloneMediaOptions.get(extensions);
+  if (!configurations) standaloneMediaOptions.set(extensions, (configurations = new Map()));
+  const key = JSON.stringify([workspaceRoot ?? null, embedLocalPaths]);
+  const cached = configurations.get(key);
+  if (cached) return cached;
+  const oldest = configurations.keys().next().value;
+  if (configurations.size >= 64 && oldest !== undefined) configurations.delete(oldest);
+  const configured = { ...extensions, standaloneMedia: { workspaceRoot, embedLocalPaths } };
+  configurations.set(key, configured);
+  return configured;
 }
 
 const markdownOptions = new WeakMap<MarkdownExtensions, Map<string, MarkdownParseOptions>>();
@@ -2665,7 +2694,13 @@ function ChatMarkdown({
   const bindMarkdownRef = (node: HTMLElement | null) => {
     markdownRef.current = node;
   };
-  const markdown = parseOptions(extensions, {
+  const workspaceRoot = componentState.imageBaseDir ?? componentState.cwd;
+  const embedLocalPaths = componentState.threadRef !== undefined;
+  const mediaExtensions =
+    inline || extensions.inert || extensions.preview
+      ? extensions
+      : withStandaloneMedia(extensions, workspaceRoot, embedLocalPaths);
+  const markdown = parseOptions(mediaExtensions, {
     math: componentState.mathEnabled,
     mathSearch: searching && componentState.mathEnabled && /[$\\]/.test(text),
     localFileLinks: !componentState.sourceControlContent,

@@ -1505,6 +1505,7 @@ function useFileLinkCheckpoints(
 
 const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
   readonly markdown: string;
+  readonly workspaceRoot?: string | null;
   readonly environmentId: EnvironmentId;
   readonly citationSource?: Pick<AssistantCitation, "threadId" | "messageId">;
   readonly onCopyThought?: () => void;
@@ -1568,6 +1569,7 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
       <AssistantMarkdownBlocks
         markdown={liveMarkdown}
         onCopyThought={props.onCopyThought}
+        workspaceRoot={props.workspaceRoot}
         onCiteText={
           props.onCiteAssistantText && props.citationSource
             ? (text, path) => {
@@ -1641,6 +1643,7 @@ function AssistantMarkdownBlocks(props: {
   readonly onCopyThought?: () => void;
   /** The reply's reference definitions, passed down by the enclosing fold. */
   readonly definitions?: ReadonlyArray<string> | undefined;
+  readonly workspaceRoot?: string | null;
   readonly markdownStyles: MarkdownStyleSet;
   readonly linkHandlers: MarkdownLinkHandlers;
   readonly onUseArtifactTemplate?: ((template: CodexArtifactTemplate) => void) | undefined;
@@ -1696,6 +1699,7 @@ function AssistantMarkdownBlocks(props: {
       }
       if (segment.markdown.trim().length === 0) return null;
       const markdownProps = {
+        workspaceRoot: props.workspaceRoot,
         markdown: renderCodexInlineDirectivesAsMarkdown(
           withReferenceDefinitions(segment.markdown, definitions),
         ),
@@ -2267,6 +2271,7 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       {renderedText.trim().length > 0 ? (
         <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
           <AssistantMarkdownContent
+            workspaceRoot={props.workspaceRoot}
             markdown={shownMarkdown}
             environmentId={props.environmentId}
             citationSource={{ threadId: props.threadId, messageId: message.id }}
@@ -3107,6 +3112,7 @@ function renderFeedEntry(
                       >
                         <UserMessageContent
                           text={renderedText}
+                          workspaceRoot={props.workspaceRoot}
                           environmentId={props.environmentId}
                           context={message.context}
                           markdownStyles={styles}
@@ -3260,6 +3266,7 @@ function renderFeedEntry(
 
 type UserMessageContentProps = {
   readonly text: string;
+  readonly workspaceRoot?: string | null;
   readonly environmentId: EnvironmentId;
   readonly context?: OrchestrationMessageContext;
   readonly markdownStyles: MarkdownStyleSet;
@@ -3491,6 +3498,7 @@ function UserMessageMarkdownContent(props: UserMessageContentProps) {
       <SelectableMarkdownText
         markdown={text}
         userMessage
+        workspaceRoot={props.workspaceRoot}
         contextClipboardFragment={contextClipboardFragment}
         skills={props.skills}
         models={models}
@@ -3525,6 +3533,7 @@ function UserMessageMarkdownContent(props: UserMessageContentProps) {
             key={segment.id}
             markdown={text}
             userMessage
+            workspaceRoot={props.workspaceRoot}
             contextClipboardFragment={contextClipboardFragment}
             skills={props.skills}
             models={models}
