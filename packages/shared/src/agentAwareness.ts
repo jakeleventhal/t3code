@@ -20,7 +20,8 @@ export type AgentAwarenessPhase =
   | "waiting_for_input"
   | "completed"
   | "failed"
-  | "stale";
+  | "stale"
+  | "woke";
 
 export interface SubagentRequestAwareness {
   /** Stable for one wait, so each wait alerts once. */
@@ -108,6 +109,9 @@ export interface AgentAwarenessState {
   readonly threadTitle: string;
   readonly phase: AgentAwarenessPhase;
   readonly headline: string;
+  readonly retained?: boolean;
+  readonly unread?: boolean;
+  readonly completedAt?: string;
   readonly detail?: string;
   readonly modelTitle: string;
   readonly updatedAt: string;
@@ -124,23 +128,30 @@ function buildAgentAwarenessDeepLink(input: {
 export interface ProjectThreadAwarenessV2Input {
   readonly environmentId: EnvironmentId;
   readonly project: Pick<Project, "title">;
-  readonly thread: Pick<
-    OrchestrationV2ThreadShell,
-    | "activityRunStatus"
-    | "delegatedFrom"
-    | "id"
-    | "lineage"
-    | "latestRunBackgroundWake"
-    | "latestRunQuiet"
-    | "latestRunStopRequested"
-    | "modelSelection"
-    | "pendingBackgroundTasks"
-    | "pendingRuntimeRequest"
-    | "settledOverride"
-    | "status"
-    | "title"
-    | "updatedAt"
-  >;
+  readonly now?: number;
+  readonly thread: Partial<
+    Pick<
+      OrchestrationV2ThreadShell,
+      "archivedAt" | "snoozedUntil" | "snoozedAt" | "latestRunCompletedAt" | "lastVisitedAt"
+    >
+  > &
+    Pick<
+      OrchestrationV2ThreadShell,
+      | "activityRunStatus"
+      | "delegatedFrom"
+      | "id"
+      | "lineage"
+      | "latestRunBackgroundWake"
+      | "latestRunQuiet"
+      | "latestRunStopRequested"
+      | "modelSelection"
+      | "pendingBackgroundTasks"
+      | "pendingRuntimeRequest"
+      | "settledOverride"
+      | "status"
+      | "title"
+      | "updatedAt"
+    >;
   /** What a live subagent below this thread is waiting on the user for. */
   readonly pendingSubagentRequest?: SubagentRequestAwareness | null;
 }
@@ -151,8 +162,39 @@ export function projectThreadAwarenessV2(
   const { environmentId, project, thread } = input;
   const sideChat = thread.lineage.sideChat === true;
   if (!sideChat && !isListedThreadLineage(thread.lineage)) return null;
+  if (thread.archivedAt != null) return null;
   const subagentRequest = input.pendingSubagentRequest ?? null;
-  const phase = resolveThreadAwarenessPhaseV2(thread, subagentRequest);
+  if (
+    input.now !== undefined &&
+    thread.snoozedUntil != null &&
+    DateTime.toEpochMillis(thread.snoozedUntil) > input.now
+  ) {
+    const failedAfterSnooze =
+      (thread.activityRunStatus ?? thread.status) === "failed" &&
+      (thread.snoozedAt == null ||
+        (thread.latestRunCompletedAt != null &&
+          DateTime.toEpochMillis(thread.latestRunCompletedAt) >
+            DateTime.toEpochMillis(thread.snoozedAt)));
+    // Like the inbox, snoozing an existing question defers it; new questions and approvals wake.
+    const request = thread.pendingRuntimeRequest;
+    const requestWakes =
+      request != null &&
+      (request.kind !== "user_input" ||
+        thread.snoozedAt == null ||
+        DateTime.toEpochMillis(request.createdAt) > DateTime.toEpochMillis(thread.snoozedAt));
+    if (!requestWakes && subagentRequest === null && !failedAfterSnooze) return null;
+  }
+  const snoozeWakeAt = thread.snoozedUntil;
+  const woke =
+    input.now !== undefined &&
+    snoozeWakeAt != null &&
+    DateTime.toEpochMillis(snoozeWakeAt) <= input.now &&
+    (thread.lastVisitedAt == null ||
+      DateTime.toEpochMillis(thread.lastVisitedAt) < DateTime.toEpochMillis(snoozeWakeAt)) &&
+    (thread.latestRunCompletedAt == null ||
+      DateTime.toEpochMillis(thread.latestRunCompletedAt) < DateTime.toEpochMillis(snoozeWakeAt));
+  const runPhase = resolveThreadAwarenessPhaseV2(thread, subagentRequest);
+  const phase = woke && (runPhase === null || runPhase === "completed") ? "woke" : runPhase;
   if (phase === null) {
     return null;
   }
@@ -175,11 +217,20 @@ export function projectThreadAwarenessV2(
     thread.settledOverride === "settled" &&
     (phase === "completed" ||
       phase === "failed" ||
+      phase === "woke" ||
       (phase === "running" && runStatus === "completed")) &&
     !backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? [])
   ) {
     return null;
   }
+  const completedAt =
+    phase === "completed" || phase === "failed" ? thread.latestRunCompletedAt : null;
+  const unread =
+    (phase === "completed" || phase === "failed") &&
+    (thread.lastVisitedAt == null
+      ? phase === "failed"
+      : completedAt != null &&
+        DateTime.toEpochMillis(completedAt) > DateTime.toEpochMillis(thread.lastVisitedAt));
   const detail =
     phase === "completed"
       ? "Review the completed task."
@@ -193,14 +244,19 @@ export function projectThreadAwarenessV2(
     threadTitle: thread.title,
     phase,
     headline: headlineForPhase(phase),
+    retained: true,
+    unread,
+    ...(completedAt == null ? {} : { completedAt: DateTime.formatIso(completedAt) }),
     ...(detail === undefined ? {} : { detail }),
     modelTitle: thread.modelSelection.model,
     // A child's request leaves the parent's own timestamp alone. Alerts are
     // keyed by phase and time, so a second wait needs the child's time.
     updatedAt: DateTime.formatIso(
-      subagentRequest === null
-        ? thread.updatedAt
-        : DateTime.max(thread.updatedAt, subagentRequest.updatedAt),
+      phase === "woke" && snoozeWakeAt != null
+        ? snoozeWakeAt
+        : subagentRequest === null
+          ? thread.updatedAt
+          : DateTime.max(thread.updatedAt, subagentRequest.updatedAt),
     ),
     deepLink: buildAgentAwarenessDeepLink({ environmentId, threadId: thread.id }),
   };
@@ -264,5 +320,7 @@ function headlineForPhase(phase: AgentAwarenessPhase): string {
       return "Agent failed";
     case "stale":
       return "Update delayed";
+    case "woke":
+      return "Snooze ended";
   }
 }

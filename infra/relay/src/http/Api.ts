@@ -1497,6 +1497,7 @@ export const layerServerApi = HttpApiBuilder.group(
             threadId: params.threadId,
             state: payload.state,
             proofJti: proof.jti,
+            replay: payload.replay ?? false,
           });
         },
         mapErrorTags({
