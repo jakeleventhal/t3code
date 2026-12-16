@@ -77,6 +77,16 @@ const diffAtoms = await vi.hoisted(async () => {
     ),
 
     diffAtom: Atom.make(() => AsyncResult.success(firstPage)),
+    withheldDiffAtom: Atom.make(
+      AsyncResult.success({
+        patch: ["diff --git a/large.ts b/large.ts", "--- a/large.ts", "+++ b/large.ts", ""].join(
+          "\n",
+        ),
+        truncated: true,
+        nextCursor: null,
+        omittedFileStats: [{ path: "large.ts", additions: 1000, deletions: 1000 }],
+      }),
+    ),
     whitespaceOnlyDiffAtom: Atom.make(
       AsyncResult.success({ ...firstPage, patch: filePatch("a.ts", "  before()") }),
     ),
@@ -119,6 +129,7 @@ const diffAtoms = await vi.hoisted(async () => {
 });
 const {
   diffAtom,
+  withheldDiffAtom,
   latePage,
   pendingLatePage,
   whitespaceOnlyDiffAtom,
@@ -132,6 +143,7 @@ const {
 
 const mocks = vi.hoisted(() => ({
   paged: false,
+  withheld: false,
   shortPages: false,
   deferNextPage: false,
   withTestFile: false,
@@ -210,6 +222,7 @@ vi.mock(import("~/state/pullRequests"), async (original) => {
       diff: (({ input }: { input: { cursor?: string; commit?: string } }) => {
         mocks.diffCommits.push(input.commit);
         mocks.diffCursors.push(input.cursor);
+        if (mocks.withheld) return withheldDiffAtom;
         if (mocks.deferNextPage && input.cursor === "page-2") return pendingLatePage;
         if (mocks.paged) return pagedDiffAtom(mocks.shortPages)(input.cursor ?? "first");
         if (mocks.onlyTestFiles) return onlyTestFilesDiffAtom;
@@ -281,6 +294,7 @@ function setup({ paged }: { paged: boolean }) {
   window.localStorage.removeItem("t3code.pullRequestFileTreeOpen");
   __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
   mocks.paged = paged;
+  mocks.withheld = false;
   mocks.shortPages = false;
   mocks.deferNextPage = false;
   mocks.withTestFile = false;
@@ -346,6 +360,17 @@ it("keeps the diff after a refresh that brings back the same page", async () => 
     .element(screen.getByText("This pull request has no file changes."))
     .not.toBeInTheDocument();
   await expect.element(screen.getByText("1 file", { exact: true })).toBeVisible();
+});
+
+it("shows the notice when the host omits a file's diff hunks", async () => {
+  const { tab } = setup({ paged: false });
+  mocks.withheld = true;
+  const container = document.createElement("div");
+  container.className = "flex h-[700px] w-[900px]";
+  await using screen = await render(tab(0), { container });
+
+  await screen.getByRole("button", { name: "Expand diff", exact: true }).click();
+  await expect.element(screen.getByText("Diff too large to display.")).toBeVisible();
 });
 
 it("restores saved Viewed folds, follows cleared marks, and allows explicit expansion", async () => {
