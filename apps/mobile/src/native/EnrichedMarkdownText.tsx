@@ -1,8 +1,9 @@
+import { markdownWithStandaloneMediaLinks } from "../lib/standaloneMediaLinks";
 import { decodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
 import {
-  markdownForNativeRendering,
   markdownWithFileEmbeds,
   markdownForNativeParsing,
+  markdownForNativeRendering,
   markdownWithInlineFileLinks,
   markdownWithTableBreaks,
   markdownWithTextDirection,
@@ -272,23 +273,24 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
   );
   const { windowsDrivePaths } = props;
   const { markdown, fileHrefs } = useMemo(() => {
+    const source = markdownWithStandaloneMediaLinks(props.markdown, props.workspaceRoot);
     const fileLink = inlineCodeFileLinkRegexFor(windowsDrivePaths);
     if (!fileEmbedLabel) {
       return {
         markdown: markdownWithTextDirection(
-          markdownForNativeRendering(props.markdown, fileLink),
+          markdownForNativeRendering(source, fileLink),
           mathEnabled,
         ),
         fileHrefs: new Set<string>(),
       };
     }
-    const content = markdownWithInlineFileLinks(markdownForNativeParsing(props.markdown), fileLink);
+    const content = markdownWithInlineFileLinks(markdownForNativeParsing(source), fileLink);
     const files = markdownWithFileEmbeds(content, fileEmbedLabel);
     return {
       ...files,
       markdown: markdownWithTextDirection(markdownWithTableBreaks(files.markdown), mathEnabled),
     };
-  }, [props.markdown, fileEmbedLabel, mathEnabled, windowsDrivePaths]);
+  }, [props.markdown, props.workspaceRoot, fileEmbedLabel, mathEnabled, windowsDrivePaths]);
   const [parsedLinkUrls, setParsedLinkUrls] = useState<ReadonlyArray<string>>([]);
   const onLinksChange = (links: MarkdownLinkOccurrence[]) => {
     const urls = [...new Set(links.map((link) => link.url))];

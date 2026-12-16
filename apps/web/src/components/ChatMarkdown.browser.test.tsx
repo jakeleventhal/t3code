@@ -847,7 +847,8 @@ describe("ChatMarkdown media previews", () => {
         entries: input.paths.map((path) => (path === "/agent/shot.png" ? { kind: "file" } : null)),
       }),
     );
-    await using screen = await renderText("[Shot](shot.png)", {
+    // Inside a sentence, so the link is not embedded as standalone media.
+    await using screen = await renderText("See [Shot](shot.png) here.", {
       cwd: "/repo",
       threadRef,
       agentDirectories: () => [() => ["/agent"]],
