@@ -96,9 +96,7 @@ function shouldPublishAgentAwarenessEvent(
     case "thread.unsnoozed":
     case "thread.settled":
     case "thread.unsettled":
-    case "thread.snoozed":
     case "thread.pinned":
-    case "thread.unsnoozed":
     case "thread.visited":
     case "thread.marked-unread":
     case "thread.model-selection-updated":
@@ -779,7 +777,6 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       environmentId,
       thread,
       project,
-      now: (yield* DateTime.now).epochMilliseconds,
       pendingSubagentRequest: yield* currentSubagentRequestFor(threadId),
       now: (yield* DateTime.now).epochMilliseconds,
     });
@@ -801,9 +798,7 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
         (completedAt !== undefined &&
           previousTerminal?.completedAt === completedAt &&
           previousTerminal.phase === snapshot.state.phase) ||
-        (!publishedStateByThread.has(threadId) &&
-          Option.isSome(thread) &&
-          !terminalWorkSinceStart(thread.value, startedAt)));
+        (!relayMayHoldRow && Option.isSome(thread) && !terminalWorkSinceStart(thread.value, startedAt)));
     if (
       (snapshot.state?.phase === "completed" || snapshot.state?.phase === "failed") &&
       !replay &&

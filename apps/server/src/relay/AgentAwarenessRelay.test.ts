@@ -725,6 +725,7 @@ describe("AgentAwarenessRelay", () => {
       yield* relay.drain;
       assert.equal(publications.at(-1)?.state?.phase, "completed");
     }),
+  );
 
   it.effect("uses the personal publisher without changing public relay credentials", () =>
     Effect.gen(function* () {
@@ -1223,7 +1224,7 @@ describe("AgentAwarenessRelay", () => {
         yield* relay.drain;
         assert.deepEqual(
           publications.map((publication) => publication.state?.phase ?? null),
-          ["running", null, "woke"],
+          ["running", "woke"],
         );
       }),
   );
