@@ -15,7 +15,7 @@ const decodePublisherConfig = Schema.decodeEffect(Schema.fromJsonString(Publishe
 
 export class PersonalBackgroundConfigInvalid extends Schema.TaggedError<PersonalBackgroundConfigInvalid>()(
   "PersonalBackgroundConfigInvalid",
-  {},
+  { cause: Schema.Defect() },
 ) {}
 
 // Separate from the T3 Connect link: personal APNs delivery must not replace
@@ -31,7 +31,7 @@ const make = Effect.gen(function* () {
   const path = paths.join(NodeOS.homedir(), ".config", "t3-personal-relay", "publisher.json");
   if (!(yield* fs.exists(path))) return null;
   const config = yield* decodePublisherConfig(yield* fs.readFileString(path)).pipe(
-    Effect.mapError(() => new PersonalBackgroundConfigInvalid()),
+    Effect.mapError((cause) => new PersonalBackgroundConfigInvalid({ cause })),
   );
   return { ...config, url: config.url.replace(/\/$/, "") };
 });

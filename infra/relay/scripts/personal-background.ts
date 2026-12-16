@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off preferSchemaOverJson:off globalConsole:off globalTimers:off - Standalone Node transport, disk queue and process lifecycle boundary.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-timers -- Standalone Node transport, disk queue and process lifecycle boundary.
 /** Private background delivery; T3 Connect discovery and tunnels stay on their existing relay. */
 import * as NodeHttp from "node:http";
 import * as NodeFSP from "node:fs/promises";
@@ -43,6 +43,7 @@ import * as Signatures from "../src/environments/EnvironmentPublishSignatures.ts
 import * as Dpop from "../src/auth/DpopProofs.ts";
 import * as CloudMintSigner from "../src/auth/CloudMintSigner.ts";
 import { SignedApnsDeliveryJob } from "../src/agentActivity/apnsDeliveryJobs.ts";
+import * as IdentityProvider from "../src/auth/IdentityProvider.ts";
 import * as RelayTokens from "../src/auth/RelayTokens.ts";
 import * as HeldHooks from "../src/hooks/HeldHooks.ts";
 import * as Schema from "effect/Schema";
@@ -157,7 +158,7 @@ const services = Layer.empty.pipe(
       ),
       process: Effect.fn("Fcm.FcmDeliveries.process")(() =>
         Effect.fail(
-          new Fcm.FcmDeliveryError({ operation: "decode-job", cause: "iOS-only personal relay" }),
+          new Fcm.FcmDeliveryError({ operation: "enqueue", cause: "iOS-only personal relay" }),
         ),
       ),
     }),
@@ -233,6 +234,7 @@ const api = HttpApiBuilder.layer(backgroundApi).pipe(
   ),
   Layer.provide(Api.layerDpopClientAuth),
   Layer.provide(Api.layerEnvironmentAuth),
+  Layer.provide(IdentityProvider.layerClerk),
   // This deployment exposes no managed tunnels or held webhook functionality.
   Layer.provide(
     Layer.succeed(HeldHooks.HeldHooks, {

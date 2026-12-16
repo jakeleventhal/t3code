@@ -151,6 +151,7 @@ function useWorkingChanges(
   const parsed = source ? getRenderablePatch(source.diff, `${scope}:${source.diffHash}`) : null;
   const patches = useReviewFilePatches({
     enabled: visible,
+    reviewKey: `working-changes:${scope ?? "all"}`,
     environmentId,
     cwd,
     source: source?.files ? source : null,

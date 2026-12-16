@@ -345,7 +345,6 @@ function resolveAgentAwarenessRelayPublishSnapshot(input: {
   readonly environmentId: EnvironmentId;
   readonly thread: Option.Option<AgentAwarenessThread>;
   readonly project: Option.Option<Project>;
-  readonly now: number;
   readonly pendingSubagentRequest: SubagentWait | null;
   readonly now: number;
 }): {
