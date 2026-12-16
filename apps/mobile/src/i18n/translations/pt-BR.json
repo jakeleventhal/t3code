@@ -14428,5 +14428,9 @@
   "1f743ee23a0ec5ed": "Falando",
   "ef84de1d6d09d9da": "Silenciado",
   "28b6d58a3047819c": "Falha na conversa por voz",
-  "04d009b65d979dc5": "Conversa por voz encerrada"
+  "04d009b65d979dc5": "Conversa por voz encerrada",
+  "03e2a1a563e63bdd": ["Abra ", ["product"], " para atualizar"],
+  "411b7bb1f166a143": ["Mais ", ["count"], " conversas · Abrir ", ["product"]],
+  "6364778bdff4867d": "Entre para ver a atividade dos agentes",
+  "4dd477a63fc7e647": "Contagem de atividades indisponível"
 }

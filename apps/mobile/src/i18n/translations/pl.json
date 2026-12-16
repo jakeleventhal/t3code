@@ -15558,5 +15558,9 @@
   "1f743ee23a0ec5ed": "Mówi",
   "ef84de1d6d09d9da": "Wyciszono",
   "28b6d58a3047819c": "Rozmowa głosowa nie powiodła się",
-  "04d009b65d979dc5": "Rozmowa głosowa została zakończona"
+  "04d009b65d979dc5": "Rozmowa głosowa została zakończona",
+  "03e2a1a563e63bdd": ["Otwórz ", ["product"], ", aby odświeżyć"],
+  "411b7bb1f166a143": ["Jeszcze ", ["count"], " wątków · Otwórz ", ["product"]],
+  "6364778bdff4867d": "Zaloguj się, aby zobaczyć aktywność agentów",
+  "4dd477a63fc7e647": "Liczba aktywności jest niedostępna"
 }

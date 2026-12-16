@@ -14297,5 +14297,9 @@
   "1f743ee23a0ec5ed": "Talar",
   "ef84de1d6d09d9da": "Mikrofonen avstängd",
   "28b6d58a3047819c": "Röstsamtalet misslyckades",
-  "04d009b65d979dc5": "Röstsamtalet avslutades"
+  "04d009b65d979dc5": "Röstsamtalet avslutades",
+  "03e2a1a563e63bdd": ["Öppna ", ["product"], " för att uppdatera"],
+  "411b7bb1f166a143": [["count"], " fler trådar · Öppna ", ["product"]],
+  "6364778bdff4867d": "Logga in för att se agentaktivitet",
+  "4dd477a63fc7e647": "Antalet aktiviteter är inte tillgängligt"
 }

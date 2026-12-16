@@ -14481,5 +14481,9 @@
   "1f743ee23a0ec5ed": "Spricht",
   "ef84de1d6d09d9da": "Stummgeschaltet",
   "28b6d58a3047819c": "Sprachgespräch fehlgeschlagen",
-  "04d009b65d979dc5": "Sprachgespräch beendet"
+  "04d009b65d979dc5": "Sprachgespräch beendet",
+  "03e2a1a563e63bdd": [["product"], " zum Aktualisieren öffnen"],
+  "411b7bb1f166a143": [["count"], " weitere Threads · ", ["product"], " öffnen"],
+  "6364778bdff4867d": "Anmelden, um die Agentenaktivität zu sehen",
+  "4dd477a63fc7e647": "Aktivitätsanzahl nicht verfügbar"
 }
