@@ -125,6 +125,18 @@ vi.mock("expo-constants", () => ({
   },
 }));
 
+vi.mock("gt-react-native", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("gt-react-native")>();
+  const resolver = await actual.getMessages();
+  return {
+    ...actual,
+    getMessages: () => ({
+      // oxlint-disable-next-line unicorn/no-thenable -- settles widget copy in the same tick so assertions can follow actions.
+      then: (resolve: (value: typeof resolver) => unknown) => resolve(resolver),
+    }),
+  };
+});
+
 vi.mock("expo-widgets", () => ({
   addPushToStartTokenListener: vi.fn(() => ({ remove: vi.fn() })),
 }));
@@ -751,7 +763,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
         environment: { capabilities: { agentActivityPublishing: true } },
       });
 
-      armAgentAwarenessLiveActivityForLocalWork({
+      const localArm = armAgentAwarenessLiveActivityForLocalWork({
         environmentId: "env-1" as EnvironmentId,
         threadTitle: "Previous account thread",
         projectTitle: "Previous account project",
@@ -760,7 +772,7 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       // Register the same catch/then depth after the production continuation.
       // Its receipt settles after the already-registered preference callback,
       // without a timer, polling, or executing queued relay operations.
-      const preferenceCallbackDrained = preferences.catch(() => null).then(() => undefined);
+      const preferenceCallbackDrained = localArm;
 
       setAgentAwarenessRelayTokenProvider(null);
       if (transition === "account switch") {
@@ -796,12 +808,12 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       environment: { capabilities: { agentActivityPublishing: true } },
     });
 
-    armAgentAwarenessLiveActivityForLocalWork({
+    const localArm = armAgentAwarenessLiveActivityForLocalWork({
       environmentId: "env-1" as EnvironmentId,
       threadTitle: "Current account thread",
       projectTitle: "Current account project",
     });
-    const preferenceCallbackDrained = preferences.catch(() => null).then(() => undefined);
+    const preferenceCallbackDrained = localArm;
     setAgentAwarenessRelayTokenProvider(() => Promise.resolve("refreshed-token-user-a"), "user-a");
     finishPreferences({ liveActivitiesEnabled: true } as Preferences);
     await preferenceCallbackDrained;
@@ -1371,12 +1383,12 @@ describe("makeRelayDeviceRegistrationRequest", () => {
     } as Preferences);
     vi.mocked(loadPreferences).mockReturnValueOnce(preferences);
 
-    armAgentAwarenessLiveActivityForLocalWork({
+    const localArm = armAgentAwarenessLiveActivityForLocalWork({
       environmentId: "env-1" as EnvironmentId,
       threadTitle: "Fix the flaky test",
       projectTitle: "t3code",
     });
-    const preferenceCallbackDrained = preferences.catch(() => null).then(() => undefined);
+    const preferenceCallbackDrained = localArm;
 
     return Effect.gen(function* () {
       yield* Effect.promise(() => preferenceCallbackDrained);
@@ -1403,12 +1415,12 @@ describe("makeRelayDeviceRegistrationRequest", () => {
     } as Preferences);
     vi.mocked(loadPreferences).mockReturnValueOnce(preferences);
 
-    armAgentAwarenessLiveActivityForLocalWork({
+    const localArm = armAgentAwarenessLiveActivityForLocalWork({
       environmentId: "env-1" as EnvironmentId,
       threadTitle: "Fix the flaky test",
       projectTitle: "t3code",
     });
-    const preferenceCallbackDrained = preferences.catch(() => null).then(() => undefined);
+    const preferenceCallbackDrained = localArm;
 
     return Effect.gen(function* () {
       yield* Effect.promise(() => preferenceCallbackDrained);
@@ -1437,12 +1449,12 @@ describe("makeRelayDeviceRegistrationRequest", () => {
     } as Preferences);
     vi.mocked(loadPreferences).mockReturnValueOnce(preferences);
 
-    armAgentAwarenessLiveActivityForLocalWork({
+    const localArm = armAgentAwarenessLiveActivityForLocalWork({
       environmentId: "env-1" as EnvironmentId,
       threadTitle: "Fix the flaky test",
       projectTitle: "t3code",
     });
-    const preferenceCallbackDrained = preferences.catch(() => null).then(() => undefined);
+    const preferenceCallbackDrained = localArm;
 
     return Effect.gen(function* () {
       yield* Effect.promise(() => preferenceCallbackDrained);
@@ -1472,13 +1484,14 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       liveActivitiesEnabled: true,
     } as Preferences);
 
-    armAgentAwarenessLiveActivityForLocalWork({
+    const localArm = armAgentAwarenessLiveActivityForLocalWork({
       environmentId: "env-1" as EnvironmentId,
       threadTitle: "Fix the flaky test",
       projectTitle: "t3code",
     });
 
     return Effect.gen(function* () {
+      yield* Effect.promise(() => localArm);
       yield* runBackgroundOperations();
 
       expect(publishAgentActivityWidget).toHaveBeenLastCalledWith(
@@ -1607,12 +1620,12 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       );
       yield* Deferred.await(readStarted);
 
-      armAgentAwarenessLiveActivityForLocalWork({
+      const localArm = armAgentAwarenessLiveActivityForLocalWork({
         environmentId: "env-1" as EnvironmentId,
         threadTitle: "Fix the flaky test",
         projectTitle: "t3code",
       });
-      const preferenceCallbackDrained = preferences.catch(() => null).then(() => undefined);
+      const preferenceCallbackDrained = localArm;
       yield* Effect.promise(() => preferenceCallbackDrained);
 
       yield* Deferred.succeed(finishRead, undefined);
@@ -1694,12 +1707,12 @@ describe("makeRelayDeviceRegistrationRequest", () => {
           Effect.forkChild,
         );
         yield* Deferred.await(readStarted);
-        armAgentAwarenessLiveActivityForLocalWork({
+        const localArm = armAgentAwarenessLiveActivityForLocalWork({
           environmentId: liveEnvironmentId,
           projectTitle: "Live project",
           threadTitle: "Local task",
         });
-        yield* Effect.promise(() => preferences.catch(() => null).then(() => undefined));
+        yield* Effect.promise(() => localArm);
         expect(widgetMocks.start).toHaveBeenCalledTimes(1);
         const pending = backgroundRuntime.pending.shift();
         if (!pending) throw new Error("Expected local token registration");
@@ -1812,12 +1825,11 @@ describe("makeRelayDeviceRegistrationRequest", () => {
       widgetMocks.start.mockReturnValueOnce(activity);
       const preferences = Promise.resolve({ liveActivitiesEnabled } as Preferences);
       vi.mocked(loadPreferences).mockReturnValue(preferences);
-      armAgentAwarenessLiveActivityForLocalWork({
+      const preferencesDrained = armAgentAwarenessLiveActivityForLocalWork({
         environmentId: liveEnvironmentId,
         threadTitle: "Live task",
         projectTitle: "Live project",
       });
-      const preferencesDrained = preferences.catch(() => null).then(() => undefined);
 
       return Effect.gen(function* () {
         yield* Effect.promise(() => preferencesDrained);
@@ -1879,12 +1891,12 @@ describe("makeRelayDeviceRegistrationRequest", () => {
           finishPreferences = resolve;
         });
         vi.mocked(loadPreferences).mockReturnValueOnce(preferences);
-        armAgentAwarenessLiveActivityForLocalWork({
+        const localArm = armAgentAwarenessLiveActivityForLocalWork({
           environmentId: liveEnvironmentId,
           threadTitle: "Live task",
           projectTitle: "Live project",
         });
-        const preferenceCallbackDrained = preferences.catch(() => null).then(() => undefined);
+        const preferenceCallbackDrained = localArm;
         expect(widgetMocks.start).not.toHaveBeenCalled();
 
         if (state === "completed") {
