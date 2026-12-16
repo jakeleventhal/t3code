@@ -11572,7 +11572,6 @@
   "f3722f25e8b86480": "댓글 삭제",
   "af7899e312a4e8a6": "댓글 추가…",
   "2460963f1dc69e20": [["rangeLabel"], "행에 댓글 달기"],
-  "be7ff035ead03fdb": [["shortcut"], "로 보내기"],
   "e0148ba13fb4142d": "댓글",
   "fb7f161a96a63695": "변경 사항을 불러오는 중…",
   "b69b7d542a6b90d3": "변경 사항 다시 불러오기",
@@ -13190,17 +13189,6 @@
   "d01be46a5dda7091": "호스트에서 이 변경 사항의 일부를 제공하지 않았습니다. 바이너리 파일이거나 인라인으로 표시하기에 너무 큰 변경입니다.",
   "0af8911d9ea884e3": "댓글은 전체 변경 사항에 연결되므로 작성하려면 모든 커밋으로 전환하세요.",
   "41997756eb5309f0": "변경 사항 옵션",
-  "d9bb5198dee0cfb9": "공백 변경 숨기기",
-  "c6f9bb1c747cc0f0": "줄 바꿈",
-  "cc988b75573bfe24": "위아래",
-  "1ca9279177fc7377": "좌우 분할",
-  "17767b6a57f72117": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "행"
-  ],
   "4f6e53e33e923a3f": "전체 댓글 표시",
   "909ecbe2bc11a886": "댓글을 게시할 수 없습니다",
   "236c1bc899ab6267": [
@@ -13288,7 +13276,6 @@
   "29fb3b6df867952f": "댓글",
   "ea920c951eb5d3d8": "충돌 해결",
   "d5c847f276c0b2f0": [["label"], ": 요구 사항이 충족되면 호스트가 자동으로 병합합니다"],
-  "4e4c2216dece760d": "켜는 중...",
   "5bfd2fec5d870931": "승인하는 중...",
   "b581e95321046024": "승인할까요?",
   "4126e9ffcc03ecca": "워크플로 실행 승인",
@@ -13709,7 +13696,6 @@
   "c4974782e5c2b1d0": "검토자 불러오는 중",
   "34ea35ca806412e8": "레이블 불러오는 중",
   "f812675493d85e09": "사용자 불러오는 중",
-  "98f7a2942157b827": "타임라인 불러오는 중",
   "e1798c659ab01581": [
     [
       "term",
@@ -13871,7 +13857,6 @@
   "a56008a20d8b5b26": "댓글 더 불러오기",
   "6437de1d2ec3e1ec": "답글",
   "e5cfa2ed817ba430": "이 대화에 답글 달기",
-  "8fa405d27bb3180a": "대기 중. 검토를 제출할 때 전송됨",
   "2bc15e77eb0c700f": "오래됨",
   "9dde74668b73ad29": "답글",
   "0bfeccb3889fefd7": "댓글",
@@ -14283,7 +14268,6 @@
     " ",
     "스레드에 연결"
   ],
-  "7b3d7ebcc289c3e4": "호스트에서 활동 열기",
   "14ed940d36adb12d": [
     [
       "count",
@@ -21799,45 +21783,17 @@
       }
     ]
   ],
-  "00e01016036ec853": "이 단계의 메모",
   "21f01eabc7b5096e": "검토 둘러보기",
-  "16d94435a8c5fa70": [
-    [
-      "total",
-      "plural",
-      {
-        "other": [["total"], "개 중 ", ["reviewed"], "개 읽음"]
-      }
-    ]
-  ],
-  "a4d53f024fc1fa78": [["number"], "단계, 읽음"],
   "3c1b7cb5b0ae0669": "자세히 보기",
   "b4c1ea2f33787ddd": "따져 볼 장단점",
   "77e43456845c79a6": "확인할 계약",
   "3e2bfa1bf4ad5551": "제품 결정",
   "639eca5ec1a73f26": "판단할 위험",
   "391039d1a7a1a337": "접근성 결정",
-  "4b13408f82da728d": "이전 단계",
-  "8c1c30d4693ca746": "다음 단계",
-  "e939b82d11ab1f54": "이 단계의 다른 항목",
-  "9dcb18a39ba4ef62": "이 단계의 파일",
   "82e38af285845cd4": "변경 사항 불러오는 중...",
   "834913554fc51dd1": "이 파일은 불러온 변경 사항에 없습니다.",
   "272aeef8deaa6a25": "에이전트에게 질문: ",
-  "d288c7daac339ced": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "/",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    "단계"
-  ],
   "8a79c29136eccfc5": "생각해 볼 질문",
-  "ece7c08d198323df": "이 단계에 대해 질문",
   "ebca1b949acd0b6f": [
     "다음: ",
     {
@@ -22544,9 +22500,39 @@
   "70b409fc8a76952f": ["Lines ", ["start"], "–", ["line"]],
   "6e5af6a492d5dfa5": ["Old line ", ["start"], " → line ", ["line"]],
   "84ea1138ebe5570f": ["Line ", ["start"], " → old line ", ["line"]],
-  "475f4b1dfb2c4000": ["Open · ", ["count", "plural", {"one": [["count"], " comment"], "other": [["count"], " comments"]}]],
-  "8b49a761d77ea2a9": [["count", "plural", {"one": [["count"], " resolved comment"], "other": [["count"], " resolved comments"]}], " from ", ["authors"]],
-  "d04e81dba4da8984": [["count", "plural", {"one": [["count"], " resolved comment"], "other": [["count"], " resolved comments"]}]],
+  "475f4b1dfb2c4000": [
+    "Open · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ]
+  ],
+  "8b49a761d77ea2a9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " resolved comment"],
+        "other": [["count"], " resolved comments"]
+      }
+    ],
+    " from ",
+    ["authors"]
+  ],
+  "d04e81dba4da8984": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " resolved comment"],
+        "other": [["count"], " resolved comments"]
+      }
+    ]
+  ],
   "27dea943c4bda8f4": "Revert line",
   "2b1d06ae42f931f7": "Revert selected lines",
   "83d60c8ab47ee740": [["modifier"], "+Enter to ", ["action"]],
@@ -22564,12 +22550,34 @@
   "da4a76d6715fa005": "Refresh the diff and try again.",
   "503e8bb1219c5c6c": "Could not update changes",
   "499d2a2bb103a9e9": "The failed action was rolled back. Your other changes have been kept.",
-  "d2dc4f194f31406f": ["This reverts only the selected line in ", ["path"], ". Staged changes are kept."],
-  "3c6705b282c2ebdb": ["This reverts only the selected lines in ", ["path"], ". Staged changes are kept."],
-  "0ceeacd9a6663379": ["This reverts only hunk ", ["number"], " in ", ["path"], ". Staged changes are kept."],
+  "d2dc4f194f31406f": [
+    "This reverts only the selected line in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
+  "3c6705b282c2ebdb": [
+    "This reverts only the selected lines in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
+  "0ceeacd9a6663379": [
+    "This reverts only hunk ",
+    ["number"],
+    " in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
   "bd3dea9ff3032ac8": "This reverts unstaged edits in all unstaged changes. Staged changes are kept. Selected new, untracked files will be deleted.",
-  "04e19ca7b4a19962": ["This reverts unstaged edits in ", ["path"], ". Staged changes are kept. Selected new, untracked files will be deleted."],
-  "2d884765154bf108": ["This reverts unstaged edits in ", ["count"], " selected files. Staged changes are kept. Selected new, untracked files will be deleted."],
+  "04e19ca7b4a19962": [
+    "This reverts unstaged edits in ",
+    ["path"],
+    ". Staged changes are kept. Selected new, untracked files will be deleted."
+  ],
+  "2d884765154bf108": [
+    "This reverts unstaged edits in ",
+    ["count"],
+    " selected files. Staged changes are kept. Selected new, untracked files will be deleted."
+  ],
   "ed226b0462374cd9": ["Stage ", ["path"]],
   "023b82e641ba4951": ["Unstage ", ["path"]],
   "fc8e76148c65eeee": "Stage file",
@@ -22602,8 +22610,26 @@
   "48d4d0679ecb2f74": "Resolve thread",
   "7ebcdadae56d3dcc": "File counts unavailable",
   "386665b07bfd1985": "Loading file counts…",
-  "0ebcd3c560c5f846": [["total", "plural", {"one": [["reviewed"], " of ", ["total"], " files reviewed"], "other": [["reviewed"], " of ", ["total"], " files reviewed"]}]],
-  "c7a5ce82a5328a00": [["count", "plural", {"one": [["count"], " commit"], "other": [["count"], " commits"]}]],
+  "0ebcd3c560c5f846": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["reviewed"], " of ", ["total"], " files reviewed"],
+        "other": [["reviewed"], " of ", ["total"], " files reviewed"]
+      }
+    ]
+  ],
+  "c7a5ce82a5328a00": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit"],
+        "other": [["count"], " commits"]
+      }
+    ]
+  ],
   "1906e3e5b058839f": "Hide reviewed",
   "155e63f2ff4c42fb": "Hide without unresolved comments",
   "a29f81315b1e9732": "Group by file type",
@@ -22612,9 +22638,55 @@
   "6422606bf9189e2c": "Unified diff view",
   "8e67d61d258a8719": "No files match the viewing options.",
   "b01ab733ba5b1e8a": "Code review chapters",
-  "acb4efc1299f4290": [["side", "select", {"left": "Old line", "other": "Line"}], " ", ["line"]],
-  "045565247cbad41e": [["side", "select", {"left": "Old lines", "other": "Lines"}], " ", ["start"], "–", ["end"]],
-  "3c87e04814ce7308": [["startSide", "select", {"left": "Old line", "other": "Line"}], " ", ["start"], " → ", ["side", "select", {"left": "old line", "other": "line"}], " ", ["end"]],
+  "acb4efc1299f4290": [
+    [
+      "side",
+      "select",
+      {
+        "left": "Old line",
+        "other": "Line"
+      }
+    ],
+    " ",
+    ["line"]
+  ],
+  "045565247cbad41e": [
+    [
+      "side",
+      "select",
+      {
+        "left": "Old lines",
+        "other": "Lines"
+      }
+    ],
+    " ",
+    ["start"],
+    "–",
+    ["end"]
+  ],
+  "3c87e04814ce7308": [
+    [
+      "startSide",
+      "select",
+      {
+        "left": "Old line",
+        "other": "Line"
+      }
+    ],
+    " ",
+    ["start"],
+    " → ",
+    [
+      "side",
+      "select",
+      {
+        "left": "old line",
+        "other": "line"
+      }
+    ],
+    " ",
+    ["end"]
+  ],
   "bdb74a01c58f95b9": "Files in this chapter",
   "7b97cda08d8e9275": ["Comments, ", ["count"], " open"],
   "4d009b78ddb1c203": "Close comments",
@@ -22636,15 +22708,55 @@
   "18bd73747fce5ed3": "Confirm merge",
   "96f4d3294610fb4a": ["Merge #", ["number"], " into ", ["branch"], "."],
   "3cebbc40283921f7": "Loading merge permissions…",
-  "5a6d98363eaf156f": ["Pending review · ", {"i": 1, "v": "v"}],
+  "5a6d98363eaf156f": [
+    "Pending review · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "7337bc94c6dbd66c": "Mark chapter reviewed",
-  "7394b2e038cbda37": ["Chapter ", {"i": 1, "v": "v"}, " of ", {"i": 2, "v": "v"}],
-  "3d1f43fa3cd76533": [{"i": 1, "v": "v"}, " of ", {"i": 2, "v": "v"}, " files reviewed"],
+  "7394b2e038cbda37": [
+    "Chapter ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "3d1f43fa3cd76533": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " files reviewed"
+  ],
   "d38f9d0a7f8abde6": "Mark all as viewed",
   "c9e5cff0cd10a1bd": "Mark all as unviewed",
   "cd0be02268ea0bee": ["Chapter ", ["chapter"], ", reviewed"],
   "977dec98bae99fdc": ["Show ", ["path"]],
-  "972d83ea36f86f72": [{"i": 1, "v": "v"}, " of", " ", {"i": 2, "v": "v"}, " chapters reviewed"],
+  "972d83ea36f86f72": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " chapters reviewed"
+  ],
   "4ff0c4a1f15283ab": "resolved discussion",
   "f6ab92417b7a2ee1": "open discussion",
   "d17c7dcb42ba87ad": "Could not save the pending comment to GitHub",
@@ -22700,7 +22812,19 @@
   "f7a5c1a2716cd9c8": "해결되지 않음",
   "453894637a81520e": "해결됨",
   "e610fe89c116d39f": "요구 사항이 충족되면 자동으로 병합합니다.",
-  "d5684cabfce30405": ["Merge this pull request into", " ", {"t": "span", "i": 1, "c": {"i": 2, "v": "v"}}, "."],
+  "d5684cabfce30405": [
+    "Merge this pull request into",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "."
+  ],
   "17b0142941b6fd5d": "저장 다시 시도",
   "c09186daa4471cab": "대화에 답글 달기",
   "daafcd8343c662a4": "오래됨",

@@ -305,7 +305,8 @@ export function AgentActivity(
     props.isStale && !props.isExpired ? `Last observed: ${countLabel}` : countLabel;
   const attentionSuffix =
     !props.isExpired && !isSystemStale && attentionCount !== null && attentionCount > 0
-      ? (text?.needAttention?.[attentionCount] ?? text?.needYou?.[attentionCount] ??
+      ? (text?.needAttention?.[attentionCount] ??
+        text?.needYou?.[attentionCount] ??
         `${attentionCount} need${attentionCount === 1 ? "s" : ""} you`)
       : "";
   const doneSuffix =

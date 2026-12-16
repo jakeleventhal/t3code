@@ -168,10 +168,9 @@ describe("startup agent activity", () => {
         projects: [{ id: PROJECT_ID, title: "Project" }],
         threads: [shell({ snoozedUntil: DateTime.makeUnsafe(startedAt + 60_000) })],
       };
-      assert.deepEqual(
-        AgentAwarenessRelay.resolveAgentAwarenessRelayActiveThreadIds(input),
-        [THREAD_ID],
-      );
+      assert.deepEqual(AgentAwarenessRelay.resolveAgentAwarenessRelayActiveThreadIds(input), [
+        THREAD_ID,
+      ]);
     },
   );
 

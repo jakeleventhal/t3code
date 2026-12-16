@@ -11313,7 +11313,6 @@
   "f3722f25e8b86480": "删除评论",
   "af7899e312a4e8a6": "添加评论…",
   "2460963f1dc69e20": ["评论第 ", ["rangeLabel"], " 行"],
-  "be7ff035ead03fdb": [["shortcut"], " 发送"],
   "e0148ba13fb4142d": "评论",
   "fb7f161a96a63695": "正在加载差异…",
   "b69b7d542a6b90d3": "重试加载差异",
@@ -12917,18 +12916,6 @@
   "d01be46a5dda7091": "托管平台未提供此差异的一部分：二进制文件，或体积过大无法内联显示的更改。",
   "0af8911d9ea884e3": "评论会锚定到整个更改，请切换到“全部提交”再写评论。",
   "41997756eb5309f0": "差异选项",
-  "d9bb5198dee0cfb9": "隐藏空白字符更改",
-  "c6f9bb1c747cc0f0": "自动换行",
-  "cc988b75573bfe24": "堆叠",
-  "1ca9279177fc7377": "并排",
-  "17767b6a57f72117": [
-    "第 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 行"
-  ],
   "4f6e53e33e923a3f": "显示完整评论",
   "909ecbe2bc11a886": "无法发表评论",
   "236c1bc899ab6267": [
@@ -13016,7 +13003,6 @@
   "29fb3b6df867952f": "评论",
   "ea920c951eb5d3d8": "解决冲突",
   "d5c847f276c0b2f0": [["label"], "：满足要求后，托管平台会自行合并"],
-  "4e4c2216dece760d": "正在启用…",
   "5bfd2fec5d870931": "正在批准…",
   "b581e95321046024": "确认批准？",
   "4126e9ffcc03ecca": "批准待运行的工作流",
@@ -13438,7 +13424,6 @@
   "c4974782e5c2b1d0": "正在加载审查者",
   "34ea35ca806412e8": "正在加载标签",
   "f812675493d85e09": "正在加载人员",
-  "98f7a2942157b827": "正在加载动态",
   "e1798c659ab01581": [
     "正在加载 ",
     [
@@ -13603,7 +13588,6 @@
   "a56008a20d8b5b26": "加载更多评论",
   "6437de1d2ec3e1ec": "回复",
   "e5cfa2ed817ba430": "回复此对话",
-  "8fa405d27bb3180a": "待提交。提交审查时会一并发送",
   "2bc15e77eb0c700f": "已过时",
   "9dde74668b73ad29": "回复",
   "0bfeccb3889fefd7": "评论",
@@ -14015,7 +13999,6 @@
     " ",
     "关联到会话"
   ],
-  "7b3d7ebcc289c3e4": "在托管平台上打开动态",
   "14ed940d36adb12d": [
     [
       "count",
@@ -21420,46 +21403,17 @@
       }
     ]
   ],
-  "00e01016036ec853": "本小节的笔记",
   "21f01eabc7b5096e": "审查导览",
-  "16d94435a8c5fa70": [
-    [
-      "total",
-      "plural",
-      {
-        "other": ["已读 ", ["reviewed"], "/", ["total"]]
-      }
-    ]
-  ],
-  "a4d53f024fc1fa78": ["第 ", ["number"], " 站，已读"],
   "3c1b7cb5b0ae0669": "需要重点看",
   "b4c1ea2f33787ddd": "需要衡量的取舍",
   "77e43456845c79a6": "需要核对的约定",
   "3e2bfa1bf4ad5551": "产品层面的决策",
   "639eca5ec1a73f26": "需要判断的风险",
   "391039d1a7a1a337": "无障碍方面的考量",
-  "4b13408f82da728d": "上一小节",
-  "8c1c30d4693ca746": "下一小节",
-  "e939b82d11ab1f54": "本小节还包括",
-  "9dcb18a39ba4ef62": "本小节的文件",
   "82e38af285845cd4": "正在加载差异…",
   "834913554fc51dd1": "此文件不在已加载的差异中。",
   "272aeef8deaa6a25": "询问智能体： ",
-  "d288c7daac339ced": [
-    "第 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 站，共 ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " 站"
-  ],
   "8a79c29136eccfc5": "值得思考的问题",
-  "ece7c08d198323df": "询问此小节",
   "ebca1b949acd0b6f": [
     "下一站：",
     {
@@ -22168,9 +22122,39 @@
   "70b409fc8a76952f": ["Lines ", ["start"], "–", ["line"]],
   "6e5af6a492d5dfa5": ["Old line ", ["start"], " → line ", ["line"]],
   "84ea1138ebe5570f": ["Line ", ["start"], " → old line ", ["line"]],
-  "475f4b1dfb2c4000": ["Open · ", ["count", "plural", {"one": [["count"], " comment"], "other": [["count"], " comments"]}]],
-  "8b49a761d77ea2a9": [["count", "plural", {"one": [["count"], " resolved comment"], "other": [["count"], " resolved comments"]}], " from ", ["authors"]],
-  "d04e81dba4da8984": [["count", "plural", {"one": [["count"], " resolved comment"], "other": [["count"], " resolved comments"]}]],
+  "475f4b1dfb2c4000": [
+    "Open · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ]
+  ],
+  "8b49a761d77ea2a9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " resolved comment"],
+        "other": [["count"], " resolved comments"]
+      }
+    ],
+    " from ",
+    ["authors"]
+  ],
+  "d04e81dba4da8984": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " resolved comment"],
+        "other": [["count"], " resolved comments"]
+      }
+    ]
+  ],
   "27dea943c4bda8f4": "Revert line",
   "2b1d06ae42f931f7": "Revert selected lines",
   "83d60c8ab47ee740": [["modifier"], "+Enter to ", ["action"]],
@@ -22188,12 +22172,34 @@
   "da4a76d6715fa005": "Refresh the diff and try again.",
   "503e8bb1219c5c6c": "Could not update changes",
   "499d2a2bb103a9e9": "The failed action was rolled back. Your other changes have been kept.",
-  "d2dc4f194f31406f": ["This reverts only the selected line in ", ["path"], ". Staged changes are kept."],
-  "3c6705b282c2ebdb": ["This reverts only the selected lines in ", ["path"], ". Staged changes are kept."],
-  "0ceeacd9a6663379": ["This reverts only hunk ", ["number"], " in ", ["path"], ". Staged changes are kept."],
+  "d2dc4f194f31406f": [
+    "This reverts only the selected line in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
+  "3c6705b282c2ebdb": [
+    "This reverts only the selected lines in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
+  "0ceeacd9a6663379": [
+    "This reverts only hunk ",
+    ["number"],
+    " in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
   "bd3dea9ff3032ac8": "This reverts unstaged edits in all unstaged changes. Staged changes are kept. Selected new, untracked files will be deleted.",
-  "04e19ca7b4a19962": ["This reverts unstaged edits in ", ["path"], ". Staged changes are kept. Selected new, untracked files will be deleted."],
-  "2d884765154bf108": ["This reverts unstaged edits in ", ["count"], " selected files. Staged changes are kept. Selected new, untracked files will be deleted."],
+  "04e19ca7b4a19962": [
+    "This reverts unstaged edits in ",
+    ["path"],
+    ". Staged changes are kept. Selected new, untracked files will be deleted."
+  ],
+  "2d884765154bf108": [
+    "This reverts unstaged edits in ",
+    ["count"],
+    " selected files. Staged changes are kept. Selected new, untracked files will be deleted."
+  ],
   "ed226b0462374cd9": ["Stage ", ["path"]],
   "023b82e641ba4951": ["Unstage ", ["path"]],
   "fc8e76148c65eeee": "Stage file",
@@ -22226,8 +22232,26 @@
   "48d4d0679ecb2f74": "Resolve thread",
   "7ebcdadae56d3dcc": "File counts unavailable",
   "386665b07bfd1985": "Loading file counts…",
-  "0ebcd3c560c5f846": [["total", "plural", {"one": [["reviewed"], " of ", ["total"], " files reviewed"], "other": [["reviewed"], " of ", ["total"], " files reviewed"]}]],
-  "c7a5ce82a5328a00": [["count", "plural", {"one": [["count"], " commit"], "other": [["count"], " commits"]}]],
+  "0ebcd3c560c5f846": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["reviewed"], " of ", ["total"], " files reviewed"],
+        "other": [["reviewed"], " of ", ["total"], " files reviewed"]
+      }
+    ]
+  ],
+  "c7a5ce82a5328a00": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit"],
+        "other": [["count"], " commits"]
+      }
+    ]
+  ],
   "1906e3e5b058839f": "Hide reviewed",
   "155e63f2ff4c42fb": "Hide without unresolved comments",
   "a29f81315b1e9732": "Group by file type",
@@ -22236,9 +22260,55 @@
   "6422606bf9189e2c": "Unified diff view",
   "8e67d61d258a8719": "No files match the viewing options.",
   "b01ab733ba5b1e8a": "Code review chapters",
-  "acb4efc1299f4290": [["side", "select", {"left": "Old line", "other": "Line"}], " ", ["line"]],
-  "045565247cbad41e": [["side", "select", {"left": "Old lines", "other": "Lines"}], " ", ["start"], "–", ["end"]],
-  "3c87e04814ce7308": [["startSide", "select", {"left": "Old line", "other": "Line"}], " ", ["start"], " → ", ["side", "select", {"left": "old line", "other": "line"}], " ", ["end"]],
+  "acb4efc1299f4290": [
+    [
+      "side",
+      "select",
+      {
+        "left": "Old line",
+        "other": "Line"
+      }
+    ],
+    " ",
+    ["line"]
+  ],
+  "045565247cbad41e": [
+    [
+      "side",
+      "select",
+      {
+        "left": "Old lines",
+        "other": "Lines"
+      }
+    ],
+    " ",
+    ["start"],
+    "–",
+    ["end"]
+  ],
+  "3c87e04814ce7308": [
+    [
+      "startSide",
+      "select",
+      {
+        "left": "Old line",
+        "other": "Line"
+      }
+    ],
+    " ",
+    ["start"],
+    " → ",
+    [
+      "side",
+      "select",
+      {
+        "left": "old line",
+        "other": "line"
+      }
+    ],
+    " ",
+    ["end"]
+  ],
   "bdb74a01c58f95b9": "Files in this chapter",
   "7b97cda08d8e9275": ["Comments, ", ["count"], " open"],
   "4d009b78ddb1c203": "Close comments",
@@ -22260,15 +22330,55 @@
   "18bd73747fce5ed3": "Confirm merge",
   "96f4d3294610fb4a": ["Merge #", ["number"], " into ", ["branch"], "."],
   "3cebbc40283921f7": "Loading merge permissions…",
-  "5a6d98363eaf156f": ["Pending review · ", {"i": 1, "v": "v"}],
+  "5a6d98363eaf156f": [
+    "Pending review · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "7337bc94c6dbd66c": "Mark chapter reviewed",
-  "7394b2e038cbda37": ["Chapter ", {"i": 1, "v": "v"}, " of ", {"i": 2, "v": "v"}],
-  "3d1f43fa3cd76533": [{"i": 1, "v": "v"}, " of ", {"i": 2, "v": "v"}, " files reviewed"],
+  "7394b2e038cbda37": [
+    "Chapter ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "3d1f43fa3cd76533": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " files reviewed"
+  ],
   "d38f9d0a7f8abde6": "Mark all as viewed",
   "c9e5cff0cd10a1bd": "Mark all as unviewed",
   "cd0be02268ea0bee": ["Chapter ", ["chapter"], ", reviewed"],
   "977dec98bae99fdc": ["Show ", ["path"]],
-  "972d83ea36f86f72": [{"i": 1, "v": "v"}, " of", " ", {"i": 2, "v": "v"}, " chapters reviewed"],
+  "972d83ea36f86f72": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " chapters reviewed"
+  ],
   "4ff0c4a1f15283ab": "resolved discussion",
   "f6ab92417b7a2ee1": "open discussion",
   "d17c7dcb42ba87ad": "Could not save the pending comment to GitHub",
@@ -22324,7 +22434,19 @@
   "f7a5c1a2716cd9c8": "未解决",
   "453894637a81520e": "已解决",
   "e610fe89c116d39f": "满足要求后自动合并。",
-  "d5684cabfce30405": ["Merge this pull request into", " ", {"t": "span", "i": 1, "c": {"i": 2, "v": "v"}}, "."],
+  "d5684cabfce30405": [
+    "Merge this pull request into",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "."
+  ],
   "17b0142941b6fd5d": "重试保存",
   "c09186daa4471cab": "回复对话",
   "daafcd8343c662a4": "已过时",

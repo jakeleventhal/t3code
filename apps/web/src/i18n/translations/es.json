@@ -12258,7 +12258,6 @@
   "f3722f25e8b86480": "Eliminar comentario",
   "af7899e312a4e8a6": "Añade un comentario…",
   "2460963f1dc69e20": ["Comentar las líneas ", ["rangeLabel"]],
-  "be7ff035ead03fdb": [["shortcut"], " para enviar"],
   "e0148ba13fb4142d": "Comentar",
   "fb7f161a96a63695": "Cargando el diff…",
   "b69b7d542a6b90d3": "Reintentar la carga del diff",
@@ -13924,17 +13923,6 @@
   "d01be46a5dda7091": "El host omitió parte de este diff: un archivo binario o un cambio demasiado grande para mostrarlo en línea.",
   "0af8911d9ea884e3": "Un comentario se ancla al cambio completo, así que cambia a Todos los commits para escribir uno.",
   "41997756eb5309f0": "Opciones del diff",
-  "d9bb5198dee0cfb9": "Ocultar cambios de espacios en blanco",
-  "c6f9bb1c747cc0f0": "Ajustar líneas",
-  "cc988b75573bfe24": "Apilado",
-  "1ca9279177fc7377": "Dividido",
-  "17767b6a57f72117": [
-    "Línea ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "4f6e53e33e923a3f": "Mostrar el comentario completo",
   "909ecbe2bc11a886": "No se pudo publicar el comentario",
   "236c1bc899ab6267": [
@@ -14040,7 +14028,6 @@
     ["label"],
     ": el host la fusionará por su cuenta cuando se cumplan sus requisitos"
   ],
-  "4e4c2216dece760d": "Activando...",
   "5bfd2fec5d870931": "Aprobando...",
   "b581e95321046024": "¿Confirmar la aprobación?",
   "4126e9ffcc03ecca": "Aprobar la ejecución de los flujos de trabajo",
@@ -14468,7 +14455,6 @@
   "c4974782e5c2b1d0": "Cargando revisores",
   "34ea35ca806412e8": "Cargando etiquetas",
   "f812675493d85e09": "Cargando personas",
-  "98f7a2942157b827": "Cargando la cronología",
   "e1798c659ab01581": [
     "Cargando la conversación de la ",
     [
@@ -14634,7 +14620,6 @@
   "a56008a20d8b5b26": "Cargar más comentarios",
   "6437de1d2ec3e1ec": "Responder",
   "e5cfa2ed817ba430": "Responder a esta conversación",
-  "8fa405d27bb3180a": "Pendiente. Se envía cuando envíes la revisión",
   "2bc15e77eb0c700f": "Desactualizada",
   "9dde74668b73ad29": "Responder",
   "0bfeccb3889fefd7": "Comentar",
@@ -15126,7 +15111,6 @@
     " ",
     "a un hilo"
   ],
-  "7b3d7ebcc289c3e4": "Abrir la actividad en el host",
   "14ed940d36adb12d": [
     [
       "count",
@@ -22974,46 +22958,17 @@
       }
     ]
   ],
-  "00e01016036ec853": "Notas de esta parada",
   "21f01eabc7b5096e": "Recorrido de revisión",
-  "16d94435a8c5fa70": [
-    [
-      "total",
-      "plural",
-      {
-        "one": [["reviewed"], " de ", ["total"], " leído"],
-        "other": [["reviewed"], " de ", ["total"], " leídos"]
-      }
-    ]
-  ],
-  "a4d53f024fc1fa78": ["Parada ", ["number"], ", leída"],
   "3c1b7cb5b0ae0669": "Míralo con atención",
   "b4c1ea2f33787ddd": "Una disyuntiva que valorar",
   "77e43456845c79a6": "Un contrato que comprobar",
   "3e2bfa1bf4ad5551": "Una decisión de producto",
   "639eca5ec1a73f26": "Un riesgo que evaluar",
   "391039d1a7a1a337": "Una decisión de accesibilidad",
-  "4b13408f82da728d": "Parada anterior",
-  "8c1c30d4693ca746": "Parada siguiente",
-  "e939b82d11ab1f54": "También en esta parada",
-  "9dcb18a39ba4ef62": "Archivos de esta parada",
   "82e38af285845cd4": "Cargando el diff...",
   "834913554fc51dd1": "Este archivo no está en el diff cargado.",
   "272aeef8deaa6a25": "Pregunta a un agente: ",
-  "d288c7daac339ced": [
-    "Parada ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " de ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "8a79c29136eccfc5": "Preguntas a considerar",
-  "ece7c08d198323df": "Preguntar sobre esta parada",
   "ebca1b949acd0b6f": [
     "Siguiente: ",
     {
@@ -23769,9 +23724,39 @@
   "70b409fc8a76952f": ["Lines ", ["start"], "–", ["line"]],
   "6e5af6a492d5dfa5": ["Old line ", ["start"], " → line ", ["line"]],
   "84ea1138ebe5570f": ["Line ", ["start"], " → old line ", ["line"]],
-  "475f4b1dfb2c4000": ["Open · ", ["count", "plural", {"one": [["count"], " comment"], "other": [["count"], " comments"]}]],
-  "8b49a761d77ea2a9": [["count", "plural", {"one": [["count"], " resolved comment"], "other": [["count"], " resolved comments"]}], " from ", ["authors"]],
-  "d04e81dba4da8984": [["count", "plural", {"one": [["count"], " resolved comment"], "other": [["count"], " resolved comments"]}]],
+  "475f4b1dfb2c4000": [
+    "Open · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ]
+  ],
+  "8b49a761d77ea2a9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " resolved comment"],
+        "other": [["count"], " resolved comments"]
+      }
+    ],
+    " from ",
+    ["authors"]
+  ],
+  "d04e81dba4da8984": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " resolved comment"],
+        "other": [["count"], " resolved comments"]
+      }
+    ]
+  ],
   "27dea943c4bda8f4": "Revert line",
   "2b1d06ae42f931f7": "Revert selected lines",
   "83d60c8ab47ee740": [["modifier"], "+Enter to ", ["action"]],
@@ -23789,12 +23774,34 @@
   "da4a76d6715fa005": "Refresh the diff and try again.",
   "503e8bb1219c5c6c": "Could not update changes",
   "499d2a2bb103a9e9": "The failed action was rolled back. Your other changes have been kept.",
-  "d2dc4f194f31406f": ["This reverts only the selected line in ", ["path"], ". Staged changes are kept."],
-  "3c6705b282c2ebdb": ["This reverts only the selected lines in ", ["path"], ". Staged changes are kept."],
-  "0ceeacd9a6663379": ["This reverts only hunk ", ["number"], " in ", ["path"], ". Staged changes are kept."],
+  "d2dc4f194f31406f": [
+    "This reverts only the selected line in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
+  "3c6705b282c2ebdb": [
+    "This reverts only the selected lines in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
+  "0ceeacd9a6663379": [
+    "This reverts only hunk ",
+    ["number"],
+    " in ",
+    ["path"],
+    ". Staged changes are kept."
+  ],
   "bd3dea9ff3032ac8": "This reverts unstaged edits in all unstaged changes. Staged changes are kept. Selected new, untracked files will be deleted.",
-  "04e19ca7b4a19962": ["This reverts unstaged edits in ", ["path"], ". Staged changes are kept. Selected new, untracked files will be deleted."],
-  "2d884765154bf108": ["This reverts unstaged edits in ", ["count"], " selected files. Staged changes are kept. Selected new, untracked files will be deleted."],
+  "04e19ca7b4a19962": [
+    "This reverts unstaged edits in ",
+    ["path"],
+    ". Staged changes are kept. Selected new, untracked files will be deleted."
+  ],
+  "2d884765154bf108": [
+    "This reverts unstaged edits in ",
+    ["count"],
+    " selected files. Staged changes are kept. Selected new, untracked files will be deleted."
+  ],
   "ed226b0462374cd9": ["Stage ", ["path"]],
   "023b82e641ba4951": ["Unstage ", ["path"]],
   "fc8e76148c65eeee": "Stage file",
@@ -23827,8 +23834,26 @@
   "48d4d0679ecb2f74": "Resolve thread",
   "7ebcdadae56d3dcc": "File counts unavailable",
   "386665b07bfd1985": "Loading file counts…",
-  "0ebcd3c560c5f846": [["total", "plural", {"one": [["reviewed"], " of ", ["total"], " files reviewed"], "other": [["reviewed"], " of ", ["total"], " files reviewed"]}]],
-  "c7a5ce82a5328a00": [["count", "plural", {"one": [["count"], " commit"], "other": [["count"], " commits"]}]],
+  "0ebcd3c560c5f846": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["reviewed"], " of ", ["total"], " files reviewed"],
+        "other": [["reviewed"], " of ", ["total"], " files reviewed"]
+      }
+    ]
+  ],
+  "c7a5ce82a5328a00": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit"],
+        "other": [["count"], " commits"]
+      }
+    ]
+  ],
   "1906e3e5b058839f": "Hide reviewed",
   "155e63f2ff4c42fb": "Hide without unresolved comments",
   "a29f81315b1e9732": "Group by file type",
@@ -23837,9 +23862,55 @@
   "6422606bf9189e2c": "Unified diff view",
   "8e67d61d258a8719": "No files match the viewing options.",
   "b01ab733ba5b1e8a": "Code review chapters",
-  "acb4efc1299f4290": [["side", "select", {"left": "Old line", "other": "Line"}], " ", ["line"]],
-  "045565247cbad41e": [["side", "select", {"left": "Old lines", "other": "Lines"}], " ", ["start"], "–", ["end"]],
-  "3c87e04814ce7308": [["startSide", "select", {"left": "Old line", "other": "Line"}], " ", ["start"], " → ", ["side", "select", {"left": "old line", "other": "line"}], " ", ["end"]],
+  "acb4efc1299f4290": [
+    [
+      "side",
+      "select",
+      {
+        "left": "Old line",
+        "other": "Line"
+      }
+    ],
+    " ",
+    ["line"]
+  ],
+  "045565247cbad41e": [
+    [
+      "side",
+      "select",
+      {
+        "left": "Old lines",
+        "other": "Lines"
+      }
+    ],
+    " ",
+    ["start"],
+    "–",
+    ["end"]
+  ],
+  "3c87e04814ce7308": [
+    [
+      "startSide",
+      "select",
+      {
+        "left": "Old line",
+        "other": "Line"
+      }
+    ],
+    " ",
+    ["start"],
+    " → ",
+    [
+      "side",
+      "select",
+      {
+        "left": "old line",
+        "other": "line"
+      }
+    ],
+    " ",
+    ["end"]
+  ],
   "bdb74a01c58f95b9": "Files in this chapter",
   "7b97cda08d8e9275": ["Comments, ", ["count"], " open"],
   "4d009b78ddb1c203": "Close comments",
@@ -23861,15 +23932,55 @@
   "18bd73747fce5ed3": "Confirm merge",
   "96f4d3294610fb4a": ["Merge #", ["number"], " into ", ["branch"], "."],
   "3cebbc40283921f7": "Loading merge permissions…",
-  "5a6d98363eaf156f": ["Pending review · ", {"i": 1, "v": "v"}],
+  "5a6d98363eaf156f": [
+    "Pending review · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "7337bc94c6dbd66c": "Mark chapter reviewed",
-  "7394b2e038cbda37": ["Chapter ", {"i": 1, "v": "v"}, " of ", {"i": 2, "v": "v"}],
-  "3d1f43fa3cd76533": [{"i": 1, "v": "v"}, " of ", {"i": 2, "v": "v"}, " files reviewed"],
+  "7394b2e038cbda37": [
+    "Chapter ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "3d1f43fa3cd76533": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " files reviewed"
+  ],
   "d38f9d0a7f8abde6": "Mark all as viewed",
   "c9e5cff0cd10a1bd": "Mark all as unviewed",
   "cd0be02268ea0bee": ["Chapter ", ["chapter"], ", reviewed"],
   "977dec98bae99fdc": ["Show ", ["path"]],
-  "972d83ea36f86f72": [{"i": 1, "v": "v"}, " of", " ", {"i": 2, "v": "v"}, " chapters reviewed"],
+  "972d83ea36f86f72": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " chapters reviewed"
+  ],
   "4ff0c4a1f15283ab": "resolved discussion",
   "f6ab92417b7a2ee1": "open discussion",
   "d17c7dcb42ba87ad": "Could not save the pending comment to GitHub",
@@ -23925,7 +24036,19 @@
   "f7a5c1a2716cd9c8": "Sin resolver",
   "453894637a81520e": "Resuelta",
   "e610fe89c116d39f": "Fusionar automáticamente cuando se cumplan los requisitos.",
-  "d5684cabfce30405": ["Merge this pull request into", " ", {"t": "span", "i": 1, "c": {"i": 2, "v": "v"}}, "."],
+  "d5684cabfce30405": [
+    "Merge this pull request into",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "."
+  ],
   "17b0142941b6fd5d": "Reintentar guardado",
   "c09186daa4471cab": "Responder a la conversación",
   "daafcd8343c662a4": "Desactualizada",

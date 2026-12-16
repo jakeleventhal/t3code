@@ -798,7 +798,9 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
         (completedAt !== undefined &&
           previousTerminal?.completedAt === completedAt &&
           previousTerminal.phase === snapshot.state.phase) ||
-        (!relayMayHoldRow && Option.isSome(thread) && !terminalWorkSinceStart(thread.value, startedAt)));
+        (!relayMayHoldRow &&
+          Option.isSome(thread) &&
+          !terminalWorkSinceStart(thread.value, startedAt)));
     if (
       (snapshot.state?.phase === "completed" || snapshot.state?.phase === "failed") &&
       !replay &&
