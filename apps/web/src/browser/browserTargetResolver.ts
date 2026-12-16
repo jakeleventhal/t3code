@@ -1,5 +1,6 @@
 import type {
   BrowserNavigationTarget,
+  DiscoveredLocalServerUrlKind,
   EnvironmentId,
   PreviewUrlResolution,
 } from "@t3tools/contracts";
@@ -111,8 +112,42 @@ const resolveLoopbackUrl = (
 };
 
 /** The URL an in-app tab loads. A desktop webview keeps localhost; its partition reaches the environment. */
-export const resolveDiscoveredServerUrl = (environmentId: EnvironmentId, rawUrl: string): string =>
-  resolveLoopbackUrl(environmentId, rawUrl, isElectron);
+export function resolveDiscoveredServerUrl(
+  environmentId: EnvironmentId,
+  rawUrl: string,
+  targetPort?: number,
+  urlKind?: DiscoveredLocalServerUrlKind,
+): string {
+  try {
+    const normalizedUrl = normalizePreviewUrl(rawUrl);
+    const parsed = new URL(normalizedUrl);
+    const isLocalProxy =
+      urlKind === "local-proxy" ||
+      (urlKind === undefined &&
+        parsed.hostname !== "localhost" &&
+        parsed.hostname.endsWith(".localhost"));
+    if (targetPort !== undefined && isLocalProxy) {
+      const environmentUrl = readEnvironmentUrl(environmentId);
+      if (!isLocalLoopbackHost(environmentUrl.hostname)) {
+        return resolveEnvironmentPortTarget(
+          environmentId,
+          {
+            kind: "environment-port",
+            port: targetPort,
+            protocol: "http",
+            path: `${parsed.pathname}${parsed.search}${parsed.hash}`,
+          },
+          environmentUrl,
+          normalizedUrl,
+        ).resolvedUrl;
+      }
+      return normalizedUrl;
+    }
+    return resolveLoopbackUrl(environmentId, rawUrl, isElectron);
+  } catch {
+    return rawUrl;
+  }
+}
 
 /** The URL for the system browser, which has no tunnel and needs an address it can reach itself. */
 export const resolveExternalServerUrl = (environmentId: EnvironmentId, rawUrl: string): string =>
