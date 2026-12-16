@@ -11862,11 +11862,15 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             readonly rootThreadId: ThreadId;
             readonly sideChat?: boolean;
           },
+          overrides: {
+            readonly lastVisitedAt?: DateTime.Utc;
+            readonly settledOverride?: "settled";
+          } = {},
         ) =>
           store.apply(
             threadCreatedEvent(
               `event:awareness-catchup:thread:${id}`,
-              makeThread(id, at, { projectId, title: id, lineage }),
+              makeThread(id, at, { projectId, title: id, lineage, ...overrides }),
             ),
           );
 
@@ -12075,6 +12079,30 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             WHERE thread_id = ${id}
           `;
         }
+        const visitedId = ThreadId.make("thread:awareness-catchup:visited-unsettled");
+        yield* createThread(
+          visitedId,
+          beforeCutoff,
+          { parentThreadId: null, relationshipToParent: null, rootThreadId: visitedId },
+          { lastVisitedAt: cutoff },
+        );
+        yield* createRun(visitedId, "completed", beforeCutoff);
+        const settledId = ThreadId.make("thread:awareness-catchup:settled");
+        yield* createThread(
+          settledId,
+          beforeCutoff,
+          { parentThreadId: null, relationshipToParent: null, rootThreadId: settledId },
+          { settledOverride: "settled" },
+        );
+        yield* createRun(settledId, "completed", beforeCutoff);
+        const tooOldId = ThreadId.make("thread:awareness-catchup:too-old");
+        const beforeRetention = DateTime.makeUnsafe("2026-09-29T12:00:00.000Z");
+        yield* createThread(tooOldId, beforeRetention, {
+          parentThreadId: null,
+          relationshipToParent: null,
+          rootThreadId: tooOldId,
+        });
+        yield* createRun(tooOldId, "completed", beforeRetention);
 
         const awarenessStatements: Array<readonly [string, ReadonlyArray<unknown>]> = [];
         const filtered = yield* store
@@ -12100,6 +12128,17 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             liveChildId,
           ],
         );
+        const retained = yield* store.getAgentAwarenessSnapshot(undefined, {
+          completedAfter: DateTime.formatIso(cutoff),
+          retainedResultsAfter: "2026-09-29T13:00:00.000Z",
+        });
+        const retainedIds = new Set(retained.threads.map((thread) => thread.id));
+        // Visiting a result does not settle it, so the relay must still be able to restore it.
+        assert.isTrue(retainedIds.has(visitedId));
+        assert.isTrue(retainedIds.has(idleOldId));
+        assert.isFalse(retainedIds.has(settledId));
+        assert.isFalse(retainedIds.has(tooOldId));
+
         const delegatedParent = matched.find((thread) => thread.id === delegatedDeliveryParentId);
         assert.isNotEmpty(delegatedParent?.pendingBackgroundTasks ?? []);
 
