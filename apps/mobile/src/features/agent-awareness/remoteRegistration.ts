@@ -579,9 +579,11 @@ function idleWidgetProps(m: MessageResolver): AgentActivityProps {
 }
 
 let regularWidgetPublishGeneration = 0;
+let lastRegularWidgetBuild: ((m: MessageResolver) => AgentActivityProps) | null = null;
 
 // Widget copy resolves in the language on screen; only the newest publish may land.
 function publishRegularWidget(build: (m: MessageResolver) => AgentActivityProps): void {
+  lastRegularWidgetBuild = build;
   const generation = ++regularWidgetPublishGeneration;
   void getMessages().then(
     (m) => {
@@ -589,6 +591,15 @@ function publishRegularWidget(build: (m: MessageResolver) => AgentActivityProps)
     },
     (error: unknown) => logRegistrationError("widget message catalog load failed", error),
   );
+}
+
+/** Rebuilds the last widget in a new UI language; the build keeps its original expiry. */
+export function republishRegularAgentWidget(m: MessageResolver): void {
+  if (lastRegularWidgetBuild === null) return;
+  ++regularWidgetPublishGeneration;
+  // The dedupe key omits copy, so a language change must bypass it.
+  publishedWidgetContent = null;
+  publishResolvedRegularWidget(lastRegularWidgetBuild(m), m);
 }
 
 function publishResolvedRegularWidget(props: AgentActivityProps, m: MessageResolver): void {
@@ -1179,6 +1190,7 @@ export function updateAgentAwarenessRegistrationPreferences(
 
 export function __resetAgentAwarenessRemoteRegistrationForTest(): void {
   stopLiveWidgetObserver();
+  lastRegularWidgetBuild = null;
   relayWidgetSnapshot = null;
   acceptedPrimingSnapshot = null;
   relayWidgetConfirmedAt = null;
