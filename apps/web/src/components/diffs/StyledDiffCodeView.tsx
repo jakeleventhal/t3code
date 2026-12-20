@@ -17,6 +17,7 @@ import styledDiffCodeViewCss from "./styledDiffCodeView.css?inline";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import { isScopedSelectAllEvent } from "../files/fileSurfaceChrome";
 import { isEditableOrSearchTarget } from "../files/sourceSelection";
+import { DiffFileRename } from "./DiffFileRename";
 
 export const DIFF_VIEW_UNSAFE_CSS = diffThemeCss + "\n" + styledDiffCodeViewCss;
 
@@ -52,6 +53,29 @@ export function useLongLineNotes(lineKinds: Readonly<Record<string, string>> = {
   };
 }
 
+export const INLINE_RENAME_HEADER_CSS = `[data-diffs-header] [data-prev-name] {
+  display: none;
+}
+[data-diffs-header]:has([data-prev-name]) :is([data-title], [data-rename-icon]) {
+  display: none !important;
+}
+[data-diffs-header]:has([data-prev-name]) slot[name="header-filename-suffix"] {
+  min-width: 0;
+  flex: 1;
+}
+[data-diffs-header]:has([data-prev-name]) [data-header-content] {
+  flex: 1;
+  overflow: hidden;
+}
+[data-diffs-header]:has([data-prev-name]) slot[name="header-filename-suffix"]::slotted(*) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+`;
+
 export type StyledDiffCodeViewOptions<LAnnotation> = Omit<
   NonNullable<CodeViewProps<LAnnotation, undefined>["options"]>,
   "unsafeCSS" | "itemMetrics" | "layout"
@@ -71,6 +95,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   viewerRef,
   className,
   unsafeCSSExtra,
+  renderHeaderFilenameSuffix,
   ...props
 }: StyledDiffCodeViewProps<LAnnotation>) {
   const gt = useGT();
@@ -82,6 +107,14 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   const [selection] = useState(() => new DiffTextSelection<LAnnotation>());
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the document listeners a press added
   useEffect(() => () => selection.stop(), [selection]);
+  const filenameSuffix: NonNullable<
+    CodeViewProps<LAnnotation, undefined>["renderHeaderFilenameSuffix"]
+  > = (item) => (
+    <>
+      {item.type === "diff" ? <DiffFileRename file={item.fileDiff} /> : null}
+      {renderHeaderFilenameSuffix?.(item)}
+    </>
+  );
   return (
     <div
       className="contents"
@@ -94,6 +127,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
       <DiffWorkerPoolProvider>
         <CodeView<LAnnotation>
           {...props}
+          renderHeaderFilenameSuffix={filenameSuffix}
           style={{
             ...props.style,
             ["--diff-removed-label" as string]: JSON.stringify(removed),
@@ -112,7 +146,9 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
               if ("fileDiff" in instance) selection.onPostRender(container, instance, phase);
               return onPostRender?.(container, instance, phase);
             },
-            unsafeCSS: unsafeCSSExtra ? codeViewCss + "\n" + unsafeCSSExtra : codeViewCss,
+            unsafeCSS: [codeViewCss, INLINE_RENAME_HEADER_CSS, unsafeCSSExtra]
+              .filter(Boolean)
+              .join("\n"),
             itemMetrics: {
               diffHeaderHeight: 32,
               hunkSeparatorHeight: 24,

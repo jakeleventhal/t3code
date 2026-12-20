@@ -220,7 +220,8 @@
     "./threadFindBlockTags": "./src/threadFindBlockTags.ts",
     "./assistantInsights": "./src/assistantInsights.ts",
     "./hostRequest": "./src/hostRequest.ts",
-    "./turnFoldReplies": "./src/turnFoldReplies.ts"
+    "./turnFoldReplies": "./src/turnFoldReplies.ts",
+    "./reviewFileClassification": "./src/reviewFileClassification.ts"
   },
   "dependencies": {
     "@noble/curves": "catalog:",

@@ -1,3 +1,13 @@
+import * as Cache from "effect/Cache";
+import * as Duration from "effect/Duration";
+import * as Equal from "effect/Equal";
+import * as Exit from "effect/Exit";
+import * as Hash from "effect/Hash";
+import * as Effect from "effect/Effect";
+import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
+import * as GitHubPullRequestApi from "./GitHubPullRequestApi.ts";
+import * as GitHubRequestPolicy from "./GitHubRequestPolicy.ts";
+import * as Arr from "effect/Array";
 import type {
   PullRequestActor,
   PullRequestCapabilities,
@@ -7,16 +17,6 @@ import type {
 } from "@t3tools/contracts/pullRequest";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { removeAgentCredits } from "@t3tools/source-control-core/server/mergeMessage";
-import * as Cache from "effect/Cache";
-import * as Duration from "effect/Duration";
-import * as Equal from "effect/Equal";
-import * as Exit from "effect/Exit";
-import * as Hash from "effect/Hash";
-import * as Effect from "effect/Effect";
-
-import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
-import * as GitHubPullRequestApi from "./GitHubPullRequestApi.ts";
-import * as GitHubRequestPolicy from "./GitHubRequestPolicy.ts";
 import {
   PullRequestProviderError,
   type PullRequestProviderFailure,
@@ -25,15 +25,17 @@ import {
   type PullRequestProviderApi,
   type ProviderRepositoryRef,
 } from "@t3tools/source-control-core/server/PullRequestProvider";
-import { reviewBody, toMergeability, workflowRunIdOf } from "./gitHubPullRequestJson.ts";
-import * as Arr from "effect/Array";
-import type {
-  GitHubPullRequestChecksRead,
-  GitHubPullRequestCore,
-  GitHubPullRequestListItem,
-  GitHubUnfinishedWorkflowRun,
-  GitHubViewerAccess,
-  GitHubWorkflowRunApproval,
+import {
+  reviewBody,
+  toMergeability,
+  workflowRunIdOf,
+  type GitHubPullRequestChecksRead,
+  type GitHubPullRequestCore,
+  type GitHubPullRequestListItem,
+  type GitHubUnfinishedWorkflowRun,
+  type GitHubViewerAccess,
+  type GitHubWorkflowRunApproval,
+  isReviewVerdict,
 } from "./gitHubPullRequestJson.ts";
 import { definition } from "../shared/definition.ts";
 
@@ -55,6 +57,7 @@ function withViewerRequested<T extends { readonly reviewRequestLogins: ReadonlyA
 
 const CAPABILITIES: PullRequestCapabilities = {
   diff: true,
+  attachments: true,
   comment: true,
   actions: [...definition.changeRequestActions],
   mergeMethods: ["merge", "squash", "rebase"],
@@ -68,6 +71,7 @@ const CAPABILITIES: PullRequestCapabilities = {
   review: {
     inlineComment: true,
     rangeComment: true,
+    draftComment: true,
     reply: true,
     resolve: true,
     verdicts: ["comment", "approve", "request-changes"],
@@ -95,9 +99,13 @@ const UNAVAILABLE_REQUIREMENT = {
  * cannot do on their own pull request: GitHub shows an outside contributor the reviewer control
  * and refuses the request behind it.
  */
-export function gitHubViewerPermissions(access: GitHubViewerAccess): PullRequestViewerPermissions {
+export function gitHubViewerPermissions(
+  access: GitHubViewerAccess,
+  host = "github.com",
+): PullRequestViewerPermissions {
   return {
     ...(access.canWrite ? { stackRebase: true } : {}),
+    ...(access.canAdmin ? { adminMerge: true } : {}),
     actions: [
       ...(access.canDeleteBranch === true ? (["delete-branch"] as const) : []),
       // Keep disabling available if the repository has since turned auto-merge off.
@@ -115,6 +123,9 @@ export function gitHubViewerPermissions(access: GitHubViewerAccess): PullRequest
       ...(access.canUpdate ? (["ready", "draft", "close", "reopen"] as const) : []),
       ...(access.canUpdateBranch === true ? (["update-branch"] as const) : []),
     ],
+    attachments:
+      access.canWrite &&
+      (host.toLowerCase() === "github.com" || host.toLowerCase().endsWith(".ghe.com")),
     comment: true,
     resolve: access.canWrite || access.didAuthor,
     // Authors may comment on their own PRs, but GitHub rejects their approvals and change requests.
@@ -634,10 +645,13 @@ export const make = Effect.gen(function* () {
           ],
           mergeCapabilities: pullRequest.viewerAccess.mergeCapabilities,
           viewerPermissions: {
-            ...gitHubViewerPermissions({
-              ...pullRequest.viewerAccess,
-              canUpdateBranch: pullRequest.comparison?.viewerCanUpdate === true,
-            }),
+            ...gitHubViewerPermissions(
+              {
+                ...pullRequest.viewerAccess,
+                canUpdateBranch: pullRequest.comparison?.viewerCanUpdate === true,
+              },
+              input.host,
+            ),
             maintainerEdits: pullRequest.canEditMaintainerEdits,
           },
           baseComparison:
@@ -724,7 +738,13 @@ export const make = Effect.gen(function* () {
                 editedAt: reviewThreads.editedAtById.get(comment.id) ?? comment.editedAt ?? null,
               }))
               .toSorted((left, right) => left.createdAt.localeCompare(right.createdAt)),
-            commentCount: pullRequest.comments.length + reviewThreads.commentCount,
+            commentCount:
+              pullRequest.comments.filter(
+                (comment) =>
+                  comment.kind !== "review" ||
+                  comment.body.trim().length > 0 ||
+                  isReviewVerdict(comment.reviewState),
+              ).length + reviewThreads.commentCount,
             commentsTruncated: pullRequest.truncated || reviewThreads.truncated,
             reviewThreadsTruncated: reviewThreads.reviewThreadsTruncated,
             reviewThreads: reviewThreads.reviewThreads.map((thread) => ({
@@ -755,7 +775,7 @@ export const make = Effect.gen(function* () {
     getViewerPermissions: (input) => {
       const lightAccess = cli.getViewerAccess({ ...input, allowReserve: true }).pipe(
         Effect.map((access) => ({
-          ...gitHubViewerPermissions(access),
+          ...gitHubViewerPermissions(access, input.host),
           headSha: access.headSha,
           ...(input.threadId === undefined ? {} : { threadVerified: true }),
         })),
@@ -766,11 +786,14 @@ export const make = Effect.gen(function* () {
       return cli.getPullRequestDetail(input).pipe(
         Effect.provideService(SourceControlRateLimit.Interactive, true),
         Effect.map((pullRequest) => ({
-          ...gitHubViewerPermissions({
-            ...pullRequest.viewerAccess,
-            canUpdateBranch:
-              pullRequest.state === "open" && pullRequest.comparison?.viewerCanUpdate === true,
-          }),
+          ...gitHubViewerPermissions(
+            {
+              ...pullRequest.viewerAccess,
+              canUpdateBranch:
+                pullRequest.state === "open" && pullRequest.comparison?.viewerCanUpdate === true,
+            },
+            input.host,
+          ),
           headSha: pullRequest.headSha,
         })),
         Effect.catchIf(
@@ -854,6 +877,7 @@ export const make = Effect.gen(function* () {
             ? {}
             : { expectedHeadSha: input.expectedHeadSha }),
           ...(input.mergeMethod === undefined ? {} : { mergeMethod: input.mergeMethod }),
+          ...(input.adminOverride === true ? { adminOverride: true } : {}),
           ...(input.updateMethod === undefined ? {} : { updateMethod: input.updateMethod }),
         })
         .pipe(Effect.mapError(fail("runAction"))),
@@ -876,6 +900,8 @@ export const make = Effect.gen(function* () {
         })
         .pipe(Effect.mapError(fail("updateChangeRequest"))),
 
+    uploadAttachment: (input) =>
+      cli.uploadAttachment(input).pipe(Effect.mapError(fail("uploadAttachment"))),
     comment: (input) => cli.commentOnPullRequest(input).pipe(Effect.mapError(fail("comment"))),
 
     updateComment: (input) =>
@@ -891,6 +917,10 @@ export const make = Effect.gen(function* () {
         })
         .pipe(Effect.mapError(fail("updateComment"))),
 
+    saveDraftComment: (input) =>
+      cli.saveDraftComment(input).pipe(Effect.mapError(fail("saveDraftComment"))),
+    discardDraftComment: (input) =>
+      cli.discardDraftComment(input).pipe(Effect.mapError(fail("discardDraftComment"))),
     submitReview: (input) => cli.submitReview(input).pipe(Effect.mapError(fail("submitReview"))),
 
     replyToThread: (input) =>
@@ -902,6 +932,9 @@ export const make = Effect.gen(function* () {
           number: input.number,
           threadId: input.threadId,
           threadVerified: input.threadVerified,
+          ...(input.pendingReviewId === undefined
+            ? {}
+            : { pendingReviewId: input.pendingReviewId }),
           body: input.body,
         })
         .pipe(Effect.mapError(fail("replyToThread"))),

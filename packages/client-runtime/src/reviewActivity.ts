@@ -46,8 +46,8 @@ export function matchesPullRequestCommentFilter(
   );
 }
 
-export function filterPullRequestActivity(
-  activity: PullRequestActivity,
+export function filterPullRequestActivity<T extends PullRequestActivity>(
+  activity: T,
   filter: ActivityFilter,
   provider?: SourceControlProviderKind,
 ) {

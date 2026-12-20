@@ -6,14 +6,12 @@ import type { PullRequestDetailView, PullRequestRef } from "@t3tools/contracts/p
 import { SendIcon } from "lucide-react";
 import { getMessages, msg, T, useGT, select } from "gt-react";
 import { useEffect, useState, type RefObject } from "react";
-
 import {
   TextFieldDictationCover,
   TextFieldSpeechControls,
   useTextFieldSpeech,
 } from "~/speech/useTextFieldSpeech";
 import { pullRequestEnvironment } from "~/state/pullRequests";
-
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { PullRequestGlyph } from "./pullRequestIcons";
@@ -24,8 +22,8 @@ import {
 } from "./PullRequestMarkdownTextarea";
 import { pullRequestReviewKey, usePullRequestReviewStore } from "./pullRequestReviewStore";
 import { useInlineActionConfirm } from "./useInlineActionConfirm";
-
 import { changeRequestTermKind } from "./changeRequestTerm";
+import { PullRequestAttachments } from "./PullRequestAttachments";
 
 export function PullRequestCommentForm({
   environmentId,
@@ -53,6 +51,7 @@ export function PullRequestCommentForm({
   onClose: () => void;
 }) {
   const gt = useGT();
+  const [uploading, setUploading] = useState(false);
   const reviewKey = pullRequestReviewKey(reference);
   // Kept outside the form, which unmounts when the user leaves the pull request.
   const body = usePullRequestReviewStore((store) => store.commentBodies[reviewKey] ?? "");
@@ -60,7 +59,7 @@ export function PullRequestCommentForm({
   const clearCommentBody = usePullRequestReviewStore((store) => store.clearCommentBody);
   const setBody = (next: string) => setCommentBody(reviewKey, next);
   const [submitting, setSubmitting] = useState<"comment" | "close" | "reopen" | null>(null);
-  const locked = submitting !== null || actionPending;
+  const locked = submitting !== null || actionPending || uploading;
   const speech = useTextFieldSpeech({
     environmentId,
     projectId: reference.projectId,
@@ -87,7 +86,7 @@ export function PullRequestCommentForm({
 
   const submit = async (action: "comment" | "close" | "reopen", text: string) => {
     const trimmed = trimCommentBody(text);
-    if (trimmed.length === 0 || submitting !== null || actionPending) return;
+    if (trimmed.length === 0 || submitting !== null || actionPending || uploading) return;
     setSubmitting(action);
     if (action !== "comment") {
       const result = await onCommentAction(trimmed, action);
@@ -124,7 +123,7 @@ export function PullRequestCommentForm({
     speech.preparing || (body.trim().length === 0 && !speech.blocksSubmission) || locked;
 
   return (
-    <div className="space-y-2">
+    <div data-review-attachment-composer className="space-y-2">
       <TextFieldDictationCover speech={speech}>
         <PullRequestMarkdownTextarea
           ref={textareaRef}
@@ -161,6 +160,14 @@ export function PullRequestCommentForm({
           }}
         />
       </TextFieldDictationCover>
+      <PullRequestAttachments
+        environmentId={environmentId}
+        reference={reference}
+        disabled={submitting !== null || actionPending}
+        onBusyChange={setUploading}
+        textareaRef={textareaRef}
+        onTextChange={setBody}
+      />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <TextFieldSpeechControls speech={speech} disabled={locked} />
         {followUpAction === null ? null : (

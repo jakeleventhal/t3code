@@ -89,6 +89,9 @@ export class GitWorkflowService extends Context.Service<
       VcsPullResult | "checkout-changed" | "not-on-default-branch" | "working-tree-changes",
       GitCommandError
     >;
+    readonly generateStagedCommitMessage: (input: {
+      readonly cwd: string;
+    }) => Effect.Effect<string, GitManagerServiceError>;
     readonly runStackedAction: (
       input: GitRunStackedActionInput,
       options?: GitManager.GitRunStackedActionOptions,
@@ -228,6 +231,7 @@ type GitWorkflowManager = Pick<
   | "createWorktree"
   | "prepareWorktreeCheckout"
   | "updateWorktreeSubmodules"
+  | "generateStagedCommitMessage"
 >;
 
 const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(function* (
@@ -341,6 +345,7 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
       ensureGit(operation, input.cwd).pipe(Effect.andThen(run(input)));
 
   return GitWorkflowService.of({
+    generateStagedCommitMessage: gitManager.generateStagedCommitMessage,
     repositoryRoot: Effect.fn("GitWorkflowService.repositoryRoot")(function (cwd) {
       return registry.detect({ cwd }).pipe(
         Effect.map((handle) => (handle?.kind === "git" ? handle.repository.rootPath : null)),
@@ -687,6 +692,7 @@ export const layerGitOnly = Layer.effect(
       createWorktree: (input, options) => git.createWorktree(input, options),
       prepareWorktreeCheckout: git.prepareWorktreeCheckout,
       updateWorktreeSubmodules: (input) => git.updateWorktreeSubmodules(input.worktreePath),
+      generateStagedCommitMessage: () => unsupported("generateStagedCommitMessage"),
     });
   }),
 );

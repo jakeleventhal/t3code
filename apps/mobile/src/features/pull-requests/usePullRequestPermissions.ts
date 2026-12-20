@@ -1,17 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  canEditPullRequestChangeRequest,
-  canEditPullRequestComment,
-  canEditPullRequestMaintainerEdits,
-} from "@t3tools/client-runtime/pull-request-editing";
-import {
-  canReactPullRequestComment,
-  canReactPullRequestDescription,
-} from "@t3tools/client-runtime/pull-request-reactions";
+import { canReactPullRequestDescription } from "@t3tools/client-runtime/pull-request-reactions";
 import type { PullRequestComment, PullRequestDetail } from "@t3tools/contracts/pullRequest";
 import { usePullRequestConnected } from "./usePullRequestConnected";
 import { composerPullRequests } from "../../state/pull-requests";
 import { pullRequestTarget, type PullRequestParams } from "./usePullRequestDiff";
+import {
+  canEditPullRequestChangeRequest,
+  canEditPullRequestComment,
+  canEditPullRequestMaintainerEdits,
+} from "@t3tools/client-runtime/review-editing";
+import { canReactPullRequestComment } from "@t3tools/client-runtime/review-reactions";
 
 export function usePullRequestPermissions(params: PullRequestParams, pr: PullRequestDetail | null) {
   const { environmentId } = pullRequestTarget(params);

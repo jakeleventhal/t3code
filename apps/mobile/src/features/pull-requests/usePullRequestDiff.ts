@@ -123,6 +123,7 @@ export function usePullRequestDiffEntry(navigation: {
 export function usePullRequestDiff(
   params: PullRequestDiffParams,
   terminology: ChangeRequestTerminology,
+  ignoreWhitespace = false,
 ) {
   const reference = pullRequestTarget(params);
   const target = {
@@ -214,8 +215,9 @@ export function usePullRequestDiff(
     );
   });
   const pagesParsed = useMemo(
-    () => getCachedPullRequestDiffPages(pages, key, terminology, messages, locale),
-    [key, pages, terminology, messages, locale],
+    () =>
+      getCachedPullRequestDiffPages(pages, key, terminology, messages, locale, ignoreWhitespace),
+    [key, pages, terminology, messages, locale, ignoreWhitespace],
   );
   // The server says whether a withheld file can be read alone; GitHub may refuse the whole diff.
   const withheldFilesReadable = pages[0]?.result.withheldFilesReadable === true;
@@ -226,6 +228,7 @@ export function usePullRequestDiff(
     key,
     messages,
     locale,
+    ignoreWhitespace,
   );
   const patch = useMemo(() => pages.map((page) => page.result.patch).join("\n"), [pages]);
   const nextCursor = pages.at(-1)?.result.nextCursor ?? null;
@@ -269,5 +272,24 @@ export function usePullRequestDiff(
     loadMore,
     refreshing,
     onPullRefresh: () => reload(onRefresh),
+  };
+}
+
+export function usePullRequestActivity(params: PullRequestParams) {
+  const target = pullRequestTarget(params);
+  const detail = useEnvironmentQuery(
+    composerPullRequests.detail({ ...target, input: { ...target.input, allowStale: false } }),
+  );
+  const viewer = !detail.isPending && !detail.error ? detail.data?.viewer?.trim() : null;
+  const activity = useEnvironmentQuery(
+    viewer ? composerPullRequests.activity({ ...target, viewer }) : null,
+  );
+  if (viewer) return activity;
+  return {
+    ...activity,
+    error: detail.error,
+    failure: detail.failure,
+    isPending: detail.isPending,
+    refresh: detail.refresh,
   };
 }

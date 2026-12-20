@@ -274,9 +274,9 @@
     "./pull-request-markdown": "./src/pullRequestMarkdown.ts",
     "./pull-request-checks": "./src/pullRequestChecks.ts",
     "./pull-request-actions": "./src/pullRequestActions.ts",
-    "./pull-request-editing": "./src/pullRequestEditing.ts",
-    "./pull-request-reactions": "./src/pullRequestReactions.ts",
-    "./pull-request-activity-filter": "./src/pullRequestActivityFilter.ts",
+    "./pull-request-editing": "./src/reviewEditing.ts",
+    "./pull-request-reactions": "./src/reviewReactions.ts",
+    "./pull-request-activity-filter": "./src/reviewActivity.ts",
     "./pull-request-reply": "./src/pullRequestReply.ts",
     "./pull-request-list-merge": "./src/pullRequestListMerge.ts",
     "./issue-presentation": "./src/issuePresentation.ts",
@@ -306,7 +306,22 @@
     "./composer-editor/inline-context-references": "./src/composerEditor/inlineContextReferences.ts",
     "./composer-editor/selection": "./src/composerEditor/selection.ts",
     "./composer-editor/attachment-insertion": "./src/composerEditor/attachmentInsertion.ts",
-    "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts"
+    "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts",
+    "./review-mutation-queue": "./src/reviewMutationQueue.ts",
+    "./review-workspace": "./src/reviewWorkspace.ts",
+    "./review-working-changes-state": "./src/reviewWorkingChangesState.ts",
+    "./review-diff-context": "./src/reviewDiffContext.ts",
+    "./review-tree-selection": "./src/reviewFileTreeSelection.ts",
+    "./review-selection": "./src/reviewSelection.ts",
+    "./review-attachments": "./src/reviewAttachments.ts",
+    "./review-activity": "./src/reviewActivity.ts",
+    "./review-editing": "./src/reviewEditing.ts",
+    "./review-threads": "./src/reviewThreads.ts",
+    "./review-reactions": "./src/reviewReactions.ts",
+    "./review-file-viewed": "./src/reviewFileViewed.ts",
+    "./review-file-progress": "./src/useReviewFileProgress.ts",
+    "./review-diff-whitespace": "./src/reviewDiffWhitespace.ts",
+    "./review-diff-metadata": "./src/reviewDiffMetadata.ts"
   },
   "dependencies": {
     "@pierre/diffs": "catalog:",
@@ -339,6 +354,7 @@
     "@tiptap/extension-task-list": "^3.31.3",
     "@tiptap/pm": "^3.31.3",
     "@zip.js/zip.js": "2.25.0",
+    "diff": "9.0.0",
     "effect": "catalog:",
     "emoji-regex": "10.6.0",
     "emojibase-data": "18.0.0",
@@ -352,10 +368,15 @@
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@types/mdast": "^4.0.4",
+    "@types/react": "~19.3.0",
     "@types/three": "0.180.0",
+    "react": "catalog:",
     "remark-gfm": "catalog:",
     "remark-parse": "catalog:",
     "unified": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.0 <20"
   }
 }

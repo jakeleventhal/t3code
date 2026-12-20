@@ -550,6 +550,9 @@ query PullRequestActivity(
           state
           isMinimized
           submittedAt
+          commit {
+            oid
+          }
           lastEditedAt
           url
           author {
@@ -588,6 +591,9 @@ query PullRequestActivityLegacy(
           body
           state
           submittedAt
+          commit {
+            oid
+          }
           lastEditedAt
           url
           author {

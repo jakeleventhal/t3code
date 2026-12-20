@@ -1,7 +1,7 @@
-import type { Root, RootContent } from "mdast";
-import { unified, type Processor } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
+import type { Root, RootContent } from "mdast";
+import { unified, type Processor } from "unified";
 import { remarkKeepWindowsProsePaths } from "@t3tools/shared/markdownWindowsPaths";
 import {
   absoluteFilePathMatches,
@@ -31,7 +31,7 @@ function parse(markdown: string): Root {
   return lastParse.root;
 }
 
-interface MarkdownEdit {
+export interface MarkdownEdit {
   readonly start: number;
   readonly end: number;
   readonly content: string;
@@ -408,7 +408,10 @@ export function markdownHasHtml(markdown: string): boolean {
   return holdsHtml(parse(markdown));
 }
 
-export function markdownWithHtml(markdown: string): string {
+export function markdownWithHtml(
+  markdown: string,
+  recordEdits?: (edits: ReadonlyArray<MarkdownEdit>) => void,
+): string {
   if (!MAY_HOLD_HTML.test(markdown)) return markdown;
   const [, source] = splitLeadingBom(markdown);
   const edits: Array<{ start: number; end: number; content: string }> = [];
@@ -470,6 +473,7 @@ export function markdownWithHtml(markdown: string): string {
     }
   };
   visit(parse(markdown), false, false);
+  recordEdits?.(edits);
   return applyMarkdownEdits(markdown, edits);
 }
 
@@ -789,6 +793,11 @@ export function markdownForNativeParsing(markdown: string): string {
 
 export function parseMarkdownDocument(markdown: string): Root {
   return parser.parse(normalizedMarkdown(markdown));
+}
+
+// Source edits need offsets before native rendering transforms change the string's length.
+export function parseMarkdownSource(markdown: string): Root {
+  return parser.parse(markdown);
 }
 
 export function markdownForNativeRendering(

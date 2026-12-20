@@ -8,8 +8,7 @@ import {
 } from "@t3tools/client-runtime/source-control-clients";
 import type { PullRequestAction, PullRequestMergeMethod } from "@t3tools/contracts/pullRequest";
 import type { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
-import { mSource, msg, select } from "gt-react-native";
-
+import { mSource, msg, select, type Msg } from "gt-react-native";
 import type { AppSymbolName } from "../../components/ui/AppSymbol";
 import type { MessageResolver } from "../../i18n/messages";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
@@ -17,22 +16,25 @@ import { PullRequestGlyph } from "./pullRequestGlyphs";
 
 export const MERGE_METHODS = {
   squash: {
-    title: msg("Squash and merge"),
-    description: msg("Combine the commits into one commit."),
+    title: msg`Squash and merge`,
+    description: msg`Combine the commits into one commit.`,
   },
   merge: {
-    title: msg("Create a merge commit"),
-    description: msg("Keep the commits and add a merge commit."),
+    title: msg`Create a merge commit`,
+    description: msg`Keep the commits and add a merge commit.`,
   },
   rebase: {
-    title: msg("Rebase and merge"),
-    description: msg("Add the commits without a merge commit."),
+    title: msg`Rebase and merge`,
+    description: msg`Add the commits without a merge commit.`,
   },
   "fast-forward": {
-    title: msg("Fast-forward merge"),
-    description: msg("Add the commits as they are. Needs the branch to contain the base."),
+    title: msg`Fast-forward merge`,
+    description: msg`Add the commits as they are. Needs the branch to contain the base.`,
   },
-} as const satisfies Record<PullRequestMergeMethod, { title: string; description: string }>;
+} as const satisfies Record<
+  PullRequestMergeMethod,
+  { title: string | Msg; description: string | Msg }
+>;
 
 /** Select key for a merge method in translated sentences; ICU keys cannot contain "-". */
 export function mergeMethodKind(method: PullRequestMergeMethod | undefined) {
@@ -58,9 +60,9 @@ export function pullRequestActionLabel(
         )}`,
       );
     case "ready":
-      return resolve(msg("Mark ready for review"));
+      return resolve(msg`Mark ready for review`);
     case "draft":
-      return resolve(msg("Convert to draft"));
+      return resolve(msg`Convert to draft`);
     case "close":
       return resolve(
         msg`Close ${select(
@@ -84,11 +86,11 @@ export function pullRequestActionLabel(
         )}`,
       );
     case "update-branch":
-      return resolve(msg("Update branch"));
+      return resolve(msg`Update branch`);
     case "enable-auto-merge":
-      return resolve(msg("Enable auto-merge"));
+      return resolve(msg`Enable auto-merge`);
     case "disable-auto-merge":
-      return resolve(msg("Disable auto-merge"));
+      return resolve(msg`Disable auto-merge`);
     case "revert":
       return resolve(
         msg`Create revert ${select(
@@ -101,9 +103,9 @@ export function pullRequestActionLabel(
         )}`,
       );
     case "delete-branch":
-      return resolve(msg("Delete branch"));
+      return resolve(msg`Delete branch`);
     case "approve-workflows":
-      return resolve(msg("Approve workflows"));
+      return resolve(msg`Approve workflows`);
   }
 }
 
@@ -135,6 +137,16 @@ export function resolveMergeMethod(
   );
 }
 
+export function pullRequestMergeConfirmationAction(input: {
+  readonly bypass: boolean;
+  readonly requirementsUnmet: boolean;
+  readonly canConfirmAutoMerge: boolean;
+}) {
+  return input.bypass || !input.requirementsUnmet || !input.canConfirmAutoMerge
+    ? "merge"
+    : "enable-auto-merge";
+}
+
 export function mergeUnavailableReason(
   pr: PullRequestActionSubject,
   connectionAllowsWrites: boolean,
@@ -164,9 +176,9 @@ export function mergeUnavailableReason(
         },
       )} before merging.`,
     );
-  if (!connectionAllowsWrites) return resolve(msg("This environment connection is read-only."));
+  if (!connectionAllowsWrites) return resolve(msg`This environment connection is read-only.`);
   if (!pr.capabilities.actions.includes("merge"))
-    return resolve(msg("This provider does not support merging here."));
+    return resolve(msg`This provider does not support merging here.`);
   if (!pr.viewerPermissions.actions.includes("merge"))
     return resolve(
       msg`Your account cannot merge this ${select(
@@ -178,7 +190,7 @@ export function mergeUnavailableReason(
         },
       )}.`,
     );
-  if (pr.isDraft) return resolve(msg("Mark this draft ready for review before merging."));
+  if (pr.isDraft) return resolve(msg`Mark this draft ready for review before merging.`);
   if (pr.mergeability === "conflicting")
     return resolve(msg("Resolve the branch conflicts before merging."));
   if (pr.unresolvedThreadsBlockMerge) return resolve(msg("Resolve all threads before merging."));

@@ -1,3 +1,4 @@
+import * as Schema from "effect/Schema";
 import { pullRequestCommentPreview } from "./pullRequestMarkdown.logic";
 import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
 import { holdLinkedNodeInView, holdScrollTop } from "./holdLinkedNodeInView";
@@ -24,7 +25,6 @@ import {
   TagIcon,
   UsersIcon,
 } from "lucide-react";
-import * as Schema from "effect/Schema";
 import { msg, T, useGT, useMessages, Var, plural, part, select, type Msg } from "gt-react";
 import {
   memo,
@@ -35,9 +35,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
-import { type MessageResolver } from "~/i18n/messages";
-
+import type { MessageResolver } from "~/i18n/messages";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { cn } from "~/lib/utils";
@@ -47,7 +45,6 @@ import { useOpenLink } from "~/browser/useOpenLink";
 import { RelativeTime } from "~/components/RelativeTime";
 import { useClientSettings } from "~/hooks/useSettings";
 import { formatFullTimestamp } from "~/timestampFormat";
-
 import { Button, InlineButton } from "../ui/button";
 import { PullRequestEditButton } from "./PullRequestEditButton";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
@@ -93,14 +90,6 @@ import {
   type PullRequestConversationItem,
   type PullRequestFinding,
 } from "./pullRequestDetail.logic";
-import {
-  canEditPullRequestChangeRequest,
-  canEditPullRequestComment,
-  descriptionDraftInForce,
-  settleDescriptionSave,
-  startDescriptionSave,
-  type DescriptionDraft,
-} from "@t3tools/client-runtime/pull-request-editing";
 import { setMarkdownTaskChecked } from "@t3tools/shared/markdownTaskEdits";
 import { PullRequestMarkdown } from "./PullRequestMarkdown";
 import { PullRequestCommentBody } from "./PullRequestCommentBody";
@@ -112,14 +101,22 @@ import {
 } from "./PullRequestMarkdownTextarea";
 import { PullRequestReactionBar } from "./PullRequestReactions";
 import { isGitLabApprovalWithdrawal } from "@t3tools/client-runtime/pull-request-activity-filter";
-import { canReactPullRequestComment } from "@t3tools/client-runtime/pull-request-reactions";
 import { reviewThreadDiffFocus } from "@t3tools/client-runtime/review-guide-tour";
 import { PullRequestResolveThreadButton } from "./PullRequestResolveThreadButton";
 import { PullRequestConversationGhost } from "./PullRequestGhosts";
 import { sectionCollapseAnchorScrollTop } from "./pullRequestSummaryScroll.logic";
-
 import { changeRequestTermKind } from "./changeRequestTerm";
 import { WorkflowRunsAbout } from "../workflows/WorkflowRunsAbout";
+import { PullRequestCommentActions } from "./PullRequestCommentActions";
+import {
+  canEditPullRequestChangeRequest,
+  canEditPullRequestComment,
+  descriptionDraftInForce,
+  settleDescriptionSave,
+  startDescriptionSave,
+  type DescriptionDraft,
+} from "@t3tools/client-runtime/review-editing";
+import { canReactPullRequestComment } from "@t3tools/client-runtime/review-reactions";
 
 function reviewerKey(login: string): string {
   return login.toLowerCase();
@@ -401,6 +398,7 @@ function CollapsedComment({
             </CollapsibleTrigger>
             {onAddToChat ? <AddToChatButton onClick={onAddToChat} /> : null}
             {reactionBar}
+            <PullRequestCommentActions body={comment.body} url={comment.url} />
           </div>
           <CommentLocation comment={comment} thread={thread} onOpenFile={onOpenFile} />
           {!open && body ? (
@@ -949,6 +947,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
             <AddToChatButton onClick={() => onAddToChat(chat)} />
           ) : null}
           {reactionBarFor(comment)}
+          <PullRequestCommentActions body={comment.body} url={comment.url} />
         </div>
         {reply ? null : (
           <div className="px-3">

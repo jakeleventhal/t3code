@@ -1,6 +1,5 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { assert, it } from "@effect/vitest";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -9,18 +8,7 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Tracer from "effect/Tracer";
-import { ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { RepositoryIdentity } from "@t3tools/contracts/environment";
-import { TextGenerationError } from "@t3tools/contracts/git";
-import type { PullRequestActivity, PullRequestRef } from "@t3tools/contracts/pullRequest";
-import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import * as TextGenerationOperations from "@t3tools/provider-core/server/textGenerationOperations";
-import type {
-  ProviderChangeRequestDetail,
-  ProviderChangeRequestStack,
-} from "@t3tools/source-control-core/server/PullRequestProvider";
-import { fakePullRequestProvider } from "@t3tools/source-control-testing/fakeSourceControlDriver";
-
 import * as ServerConfig from "../config.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as PullRequestReviewGuides from "../persistence/PullRequestReviewGuides.ts";
@@ -30,8 +18,22 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
-import { makePullRequestServiceHarness } from "../../testkit/PullRequestServiceHarness.ts";
 import * as PullRequestReviewGuideService from "./PullRequestReviewGuideService.ts";
+import * as Option from "effect/Option";
+import { assert, it, expect } from "@effect/vitest";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@t3tools/contracts/environment";
+import { TextGenerationError } from "@t3tools/contracts/git";
+import type { PullRequestActivity, PullRequestRef } from "@t3tools/contracts/pullRequest";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
+import type {
+  ProviderChangeRequestDetail,
+  ProviderChangeRequestStack,
+} from "@t3tools/source-control-core/server/PullRequestProvider";
+import { fakePullRequestProvider } from "@t3tools/source-control-testing/fakeSourceControlDriver";
+import { makePullRequestServiceHarness } from "../../testkit/PullRequestServiceHarness.ts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
 
 const projectId = ProjectId.make("project-1");
 const ACME_APP: RepositoryIdentity = {
@@ -299,6 +301,73 @@ const watchRuns = Effect.gen(function* () {
 });
 
 it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideService", (it) => {
+  it.effect(
+    "groups a stored guide's files without rewriting its provenance or running a model",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const repositories = yield* makeRepositories;
+          const cachedRef = { ...reference, host: "github.com", number: 17 };
+          const original: PullRequestReviewGuide = {
+            headSha: repositories.lowerSha,
+            generatedAt: "2026-10-13T12:00:00.000Z",
+            modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+            stops: [
+              {
+                title: "Contract",
+                summary: "Introduce the shape.",
+                attention: null,
+                excerpts: [
+                  { path: "feature.txt", side: "new", start: 1, end: 3, caption: "Shape" },
+                ],
+                files: [],
+                notes: [],
+                questions: [],
+              },
+              {
+                title: "Implementation",
+                summary: "Implement that shape.",
+                attention: null,
+                excerpts: [
+                  { path: "feature.txt", side: "new", start: 7, end: 10, caption: "Logic" },
+                ],
+                files: [],
+                notes: [{ path: "feature.txt", line: 8, title: "Reason", body: "Keep this note." }],
+                questions: [],
+              },
+            ],
+          };
+          const persistenceContext = yield* Layer.build(PullRequestReviewGuides.layer);
+          const repository = Context.get(
+            persistenceContext,
+            PullRequestReviewGuides.PullRequestReviewGuideRepository,
+          );
+          yield* repository.put(cachedRef, original);
+          const stored = yield* Deferred.make<void>();
+          const service = yield* makeService({
+            ...repositories,
+            stored,
+            generate: () => Effect.die("reading a stored guide must not run a model"),
+          });
+          const result = yield* service.get(cachedRef);
+          expect(result.currentHeadSha).toBe(repositories.headSha);
+          expect(result.guide).toEqual({
+            ...original,
+            stops: [
+              {
+                ...original.stops[0],
+                excerpts: [...original.stops[0]!.excerpts, ...original.stops[1]!.excerpts],
+                notes: original.stops[1]!.notes,
+              },
+              { ...original.stops[1], excerpts: [], notes: [] },
+            ],
+          });
+          expect(Option.getOrNull(yield* repository.get(cachedRef))).toEqual(original);
+          expect((yield* service.get(cachedRef)).guide).toEqual(result.guide);
+        }),
+      ),
+  );
+
   it.effect("refuses to write a guide for a head that is not a commit hash", () =>
     Effect.gen(function* () {
       const repositories = yield* makeRepositories;
@@ -597,5 +666,40 @@ it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideServic
         assert.notStrictEqual(result.run?._tag, "Failed", JSON.stringify(result.run));
         assert.deepStrictEqual(result.guide?.stops[0]?.files, [{ path: "feature.txt" }]);
       }),
+  );
+  it.effect("uses the repository's remote when origin is a fork with an older base", () =>
+    Effect.gen(function* () {
+      const repositories = yield* makeRepositories;
+      const fork = `${repositories.root}/fork`;
+      yield* git(repositories.root, ["clone", "--quiet", repositories.remote, fork]);
+      yield* git(fork, ["update-ref", "refs/heads/stack-base", `${repositories.lowerSha}^`]);
+      yield* git(repositories.workspace, ["remote", "set-url", "origin", fork]);
+      yield* git(repositories.workspace, ["remote", "add", "upstream", repositories.remote]);
+      const stored = yield* Deferred.make<void>();
+      const driver = yield* GitVcsDriver.GitVcsDriver;
+      let changed = "";
+      const service = yield* makeService({
+        ...repositories,
+        stored,
+        locator: { ...ACME_APP.locator, remoteName: "upstream", remoteUrl: repositories.remote },
+        generate: (input) =>
+          git(input.cwd, ["diff", "--name-only", `${input.baseCommit}...HEAD`]).pipe(
+            Effect.provideService(GitVcsDriver.GitVcsDriver, driver),
+            Effect.orDie,
+            Effect.map((output) => {
+              changed = output;
+              return { stops: [] };
+            }),
+          ),
+      });
+      const runs = yield* watchRuns;
+      yield* runs.generate(service, reference);
+      const result = yield* runs.settled(service, reference);
+      assert.notStrictEqual(result.run?._tag, "Failed", JSON.stringify(result.run));
+      expect(changed).toBe("feature.txt");
+      expect(
+        result.guide?.stops.flatMap((chapter) => chapter.files.map((file) => file.path)),
+      ).toEqual(["feature.txt"]);
+    }),
   );
 });
