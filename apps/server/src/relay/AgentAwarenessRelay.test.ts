@@ -675,6 +675,28 @@ describe("AgentAwarenessRelay", () => {
     ),
   );
 
+  it.effect("catches up through the personal publisher without a public relay link", () =>
+    Effect.gen(function* () {
+      const { relay, publications } = yield* makeTestRelay({
+        catchUpThreads: [shell()],
+        linked: false,
+      });
+      yield* relay.start();
+      yield* TestClock.adjust("1 second");
+      yield* relay.drain;
+      assert.deepEqual(
+        publications.map((publication) => new URL(publication.url).origin),
+        ["https://personal.example.test"],
+      );
+    }).pipe(
+      Effect.scoped,
+      Effect.provideService(PersonalBackgroundConfig.PersonalBackgroundConfig, {
+        url: "https://personal.example.test",
+        environmentCredential: "personal-credential",
+      }),
+    ),
+  );
+
   it.effect("publishes only to the background relay and still honors the sharing switch", () =>
     Effect.gen(function* () {
       const { relay, secrets, publications } = yield* makeTestRelay();

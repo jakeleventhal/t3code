@@ -23,6 +23,7 @@ import * as ServerConfig from "../config.ts";
 import { databaseMigrationHead } from "../persistence/databaseMigrationHead.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as BackgroundRelayConfig from "../relay/BackgroundRelayConfig.ts";
+import * as PersonalBackgroundConfig from "../relay/PersonalBackgroundConfig.ts";
 import { isSpeechPlatformSupported } from "../speech/platform.ts";
 import { resolveServerEnvironmentLabel } from "./ServerEnvironmentLabel.ts";
 import { detectServerEnvironmentMachineKind } from "./ServerEnvironmentMachine.ts";
@@ -189,6 +190,12 @@ export const make = Effect.gen(function* () {
   const serverConfig = yield* ServerConfig.ServerConfig;
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const backgroundRelay = yield* BackgroundRelayConfig.BackgroundRelayConfig;
+  const personalBackground = yield* PersonalBackgroundConfig.PersonalBackgroundConfig;
+  // The personal publisher ignores the public sharing switch, so its descriptor must too.
+  const readPublishingActive =
+    personalBackground === null
+      ? readAgentActivityPublishingActive(secrets, backgroundRelay !== null)
+      : Effect.succeed(true);
   const identity = yield* ServerEnvironmentIdentity;
   const hostPlatform = yield* HostProcess.Platform;
   const hostArchitecture = yield* HostProcess.Architecture;
@@ -307,7 +314,7 @@ export const make = Effect.gen(function* () {
   return ServerEnvironment.of({
     getEnvironmentId: Effect.succeed(environmentId),
     // Publishing opt-in and relay links change at runtime; read the capability per request.
-    getDescriptor: readAgentActivityPublishingActive(secrets, backgroundRelay !== null).pipe(
+    getDescriptor: readPublishingActive.pipe(
       Effect.map((agentActivityPublishing) => ({
         ...descriptor,
         capabilities: { ...descriptor.capabilities, agentActivityPublishing },

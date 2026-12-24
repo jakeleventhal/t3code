@@ -948,6 +948,7 @@ export const make = Effect.gen(function* () {
 
   const publishActiveThreadsUnsafe = Effect.gen(function* () {
     const relayUrl =
+      personalBackground?.url ??
       backgroundRelay?.url ??
       (yield* readSecretString(RELAY_URL_SECRET).pipe(Effect.orElseSucceed(() => null)));
     if (!relayUrl) {
