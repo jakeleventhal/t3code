@@ -22,6 +22,7 @@ import {
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ServerEnvironment from "./ServerEnvironment.ts";
+import * as PersonalBackgroundConfig from "../relay/PersonalBackgroundConfig.ts";
 
 const layerServerEnvironment = (baseDir: string) =>
   ServerEnvironment.layer.pipe(
@@ -325,6 +326,32 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ServerEnvironmen
           ),
         ),
       );
+    }),
+  );
+
+  it.effect("reports publishing through the personal publisher with public sharing off", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-server-environment-personal-publish-test-",
+      });
+      const descriptor = yield* ServerEnvironment.ServerEnvironment.pipe(
+        Effect.flatMap((environment) => environment.getDescriptor),
+        Effect.provide(
+          ServerEnvironment.layer.pipe(
+            Layer.provide(ServerSecretStore.layer),
+            Layer.provide(ServerSettings.layerTest()),
+            Layer.provide(ServerConfig.layerTest(process.cwd(), baseDir)),
+            Layer.provide(
+              Layer.succeed(PersonalBackgroundConfig.PersonalBackgroundConfig, {
+                url: "https://personal.example.test",
+                environmentCredential: "personal-credential",
+              }),
+            ),
+          ),
+        ),
+      );
+      expect(descriptor.capabilities.agentActivityPublishing).toBe(true);
     }),
   );
 

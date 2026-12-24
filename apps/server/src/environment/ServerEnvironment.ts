@@ -30,6 +30,7 @@ import { databaseMigrationHead } from "../persistence/databaseMigrationHead.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as BackgroundRelayConfig from "../relay/BackgroundRelayConfig.ts";
+import * as PersonalBackgroundConfig from "../relay/PersonalBackgroundConfig.ts";
 import { isSpeechPlatformSupported } from "../speech/platform.ts";
 import { opensWindowsDrivePaths } from "../workspace/hostDrivePath.ts";
 import { resolveServerEnvironmentLabel } from "./ServerEnvironmentLabel.ts";
@@ -193,6 +194,12 @@ export const make = Effect.gen(function* () {
   const serverConfig = yield* ServerConfig.ServerConfig;
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const backgroundRelay = yield* BackgroundRelayConfig.BackgroundRelayConfig;
+  const personalBackground = Option.getOrNull(yield* Effect.serviceOption(PersonalBackgroundConfig.PersonalBackgroundConfig));
+  // The personal publisher ignores the public sharing switch, so its descriptor must too.
+  const readPublishingActive =
+    personalBackground === null
+      ? readAgentActivityPublishingActive(secrets, backgroundRelay !== null)
+      : Effect.succeed(true);
   const identity = yield* ServerEnvironmentIdentity;
   const hostPlatform = yield* HostProcess.Platform;
   const hostArchitecture = yield* HostProcess.Architecture;
@@ -351,7 +358,7 @@ export const make = Effect.gen(function* () {
   // stalls, answer with the last values read and keep one shared read in flight instead of hanging.
   const scope = yield* Effect.scope;
   const readRuntimeFields = Effect.all({
-    agentActivityPublishing: readAgentActivityPublishingActive(secrets, backgroundRelay !== null),
+    agentActivityPublishing: readPublishingActive,
     alwaysOn: readAlwaysOn(secrets),
   });
   type RuntimeFields = Effect.Success<typeof readRuntimeFields>;
