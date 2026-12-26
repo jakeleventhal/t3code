@@ -7190,5 +7190,9 @@
   "a976cc158da23852": "L’URL du serveur de développement n’a pas pu être ouverte.",
   "315266197e6a97ed": [["server"], " est inaccessible avec cette connexion"],
   "545a3f811227cfd8": ["Ouvrir ", ["server"], " (+", ["count"], " autres)"],
-  "9d97218b116d68ae": ["Ouvrir ", ["server"]]
+  "9d97218b116d68ae": ["Ouvrir ", ["server"]],
+  "03e2a1a563e63bdd": ["Ouvrir ", ["product"], " pour actualiser"],
+  "411b7bb1f166a143": [["count"], " fils de plus · Ouvrir ", ["product"]],
+  "6364778bdff4867d": "Connectez-vous pour voir l’activité des agents",
+  "4dd477a63fc7e647": "Nombre d’activités indisponible"
 }

@@ -7,13 +7,11 @@ import type {
   RelayDeliveryResult,
   RelayPublishResponse,
 } from "@t3tools/contracts/relay";
-import { RelayAgentAwarenessPreferences } from "@t3tools/contracts/relay";
 import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { isTerminalPhase } from "./agentActivityPayloads.ts";
@@ -24,8 +22,12 @@ import * as EnvironmentLinks from "../environments/EnvironmentLinks.ts";
 import * as LiveActivities from "./LiveActivities.ts";
 import * as ApnsDeliveries from "./ApnsDeliveries.ts";
 import * as FcmDeliveries from "./FcmDeliveries.ts";
+import type * as ApnsDeliveryQueue from "./ApnsDeliveryQueue.ts";
+import * as AgentWidgetRefresh from "./AgentWidgetRefresh.ts";
 
 export type AgentActivityPublishError =
+  | AgentWidgetRefresh.WidgetRefreshPersistenceError
+  | ApnsDeliveryQueue.ApnsDeliveryQueueError
   | FcmDeliveries.FcmDeliveryError
   | AgentActivityRows.AgentActivityRowUpsertPersistenceError
   | AgentActivityPublishReplayed
@@ -84,15 +86,12 @@ export class AgentActivityPublisher extends Context.Service<
   }
 >()("t3code-relay/agentActivity/AgentActivityPublisher") {}
 
-const decodePreferences = Schema.decodeUnknownOption(
-  Schema.fromJsonString(RelayAgentAwarenessPreferences),
-);
-
 const make = Effect.gen(function* () {
   const rows = yield* AgentActivityRows.AgentActivityRows;
   const liveActivities = yield* LiveActivities.LiveActivities;
   const apnsDeliveries = yield* ApnsDeliveries.ApnsDeliveries;
   const fcmDeliveries = yield* FcmDeliveries.FcmDeliveries;
+  const widgets = yield* AgentWidgetRefresh.AgentWidgetRefresh;
 
   const publishForDeliveryUser = Effect.fnUntraced(function* (input: {
     readonly deliveryUser: EnvironmentLinks.AgentAwarenessDeliveryUserRecord;
@@ -102,6 +101,8 @@ const make = Effect.gen(function* () {
     readonly replay?: boolean;
   }) {
     const { targets } = input;
+    if (!input.deliveryUser.notificationsEnabled && !input.deliveryUser.liveActivitiesEnabled)
+      return [];
     // Only iOS targets with a running Live Activity read the aggregate, and few users have one,
     // so skip the per-user activity query otherwise.
     const liveActivityAggregate =
@@ -113,66 +114,26 @@ const make = Effect.gen(function* () {
             nowMs: input.nowMs,
           })
         : null;
-    const notificationOnlyAggregate =
-      !input.replay && input.deliveryUser.notificationsEnabled && input.state !== null
-        ? makeAggregateState({
-            activeStates: isTerminalPhase(input.state) ? [] : [input.state],
-            terminalState: isTerminalPhase(input.state) ? input.state : null,
-            nowMs: input.nowMs,
-          })
-        : null;
-    const deliveriesByTarget = yield* Effect.forEach(
+    return yield* Effect.forEach(
       targets,
       Effect.fnUntraced(function* (target) {
         if (target.platform === "android") {
-          return [
-            yield* fcmDeliveries.enqueue({
-              target,
-              state: input.state,
-              replay: input.replay ?? false,
-            }),
-          ];
+          return yield* fcmDeliveries.enqueue({
+            target,
+            state: input.state,
+            replay: input.replay ?? false,
+          });
         }
-        const coveredByActivity =
-          Boolean(target.activity_push_token) &&
-          Option.match(decodePreferences(target.preferences_json), {
-            onNone: () => false,
-            onSome: (preferences) => preferences.liveActivitiesEnabled,
-          }) &&
-          liveActivityAggregate?.activities.some(
-            (row) =>
-              row.environmentId === input.state?.environmentId &&
-              row.threadId === input.state.threadId,
-          );
-        return yield* Effect.all(
-          [
-            apnsDeliveries.sendForTarget({
-              target,
-              aggregate: liveActivityAggregate,
-              ...(input.replay && input.state
-                ? {
-                    replayThread: {
-                      environmentId: input.state.environmentId,
-                      threadId: input.state.threadId,
-                    },
-                  }
-                : {}),
-              nowMs: input.nowMs,
-              replay: input.replay ?? false,
-            }),
-            coveredByActivity || notificationOnlyAggregate === null
-              ? Effect.succeed(null)
-              : apnsDeliveries.sendPushNotificationForTarget({
-                  target,
-                  aggregate: notificationOnlyAggregate,
-                }),
-          ],
-          { concurrency: 2 },
-        );
+        return yield* apnsDeliveries.sendForTarget({
+          target,
+          aggregate: liveActivityAggregate,
+          state: input.deliveryUser.notificationsEnabled ? input.state : null,
+          nowMs: input.nowMs,
+          replay: input.replay ?? false,
+        });
       }),
       { concurrency: 4 },
     );
-    return deliveriesByTarget.flat();
   });
 
   return AgentActivityPublisher.of({
@@ -229,7 +190,7 @@ const make = Effect.gen(function* () {
               terminalState: null,
               nowMs: now.epochMilliseconds,
             });
-            if (aggregate !== null && aggregate.pendingCount !== 0) return;
+            if (aggregate !== null) return;
             const targets = yield* liveActivities.listTargets({ userId });
             const idleDeviceIds = new Set(candidates.map((target) => target.device_id));
             yield* Effect.forEach(
@@ -271,17 +232,25 @@ const make = Effect.gen(function* () {
       });
       // Retain terminal rows until cron pruning so completed threads remain visible alongside active ones.
       const applied = yield* rows.write(input);
-      if (!applied) {
+      if (applied === null) {
         return yield* new AgentActivityPublishReplayed({
           environmentId: input.environmentId,
           threadId: input.threadId,
         });
       }
 
+      if (input.state && input.replay && !applied.needsDelivery) return { ok: true, deliveries: [] };
+
       const deliveryTargets = yield* liveActivities.listDeliveryTargetsForEnvironment({
         environmentId: input.environmentId,
         environmentPublicKey: input.environmentPublicKey,
+        includeDisabled: true,
       });
+      const widgetDeliveries = yield* Effect.forEach(
+        deliveryTargets,
+        ({ deliveryUser }) => widgets.notify({ userId: deliveryUser.userId }),
+        { concurrency: 4 },
+      );
       const now = yield* DateTime.now;
       const deliveriesByUser = yield* Effect.forEach(
         deliveryTargets,
@@ -295,7 +264,12 @@ const make = Effect.gen(function* () {
           }),
         { concurrency: 4 },
       );
-      const deliveries = deliveriesByUser.flat();
+      const deliveries = [...deliveriesByUser.flat(), ...widgetDeliveries.flat()];
+      if (input.state && deliveries.every((delivery) => delivery === null || delivery.ok))
+        yield* rows.acknowledgeDelivery({
+          environmentPublicKey: input.environmentPublicKey,
+          state: input.state,
+        });
       return {
         ok: true,
         deliveries: deliveries.filter(

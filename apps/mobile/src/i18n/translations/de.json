@@ -7190,5 +7190,9 @@
   "a976cc158da23852": "Die URL des Entwicklungsservers konnte nicht geöffnet werden.",
   "315266197e6a97ed": [["server"], " ist über diese Verbindung nicht erreichbar"],
   "545a3f811227cfd8": [["server"], " öffnen (+", ["count"], " weitere)"],
-  "9d97218b116d68ae": [["server"], " öffnen"]
+  "9d97218b116d68ae": [["server"], " öffnen"],
+  "03e2a1a563e63bdd": [["product"], " zum Aktualisieren öffnen"],
+  "411b7bb1f166a143": [["count"], " weitere Threads · ", ["product"], " öffnen"],
+  "6364778bdff4867d": "Anmelden, um die Agentenaktivität zu sehen",
+  "4dd477a63fc7e647": "Aktivitätsanzahl nicht verfügbar"
 }

@@ -182,14 +182,7 @@ export function projectThreadAwarenessV2(
       (request.kind !== "user_input" ||
         thread.snoozedAt == null ||
         DateTime.toEpochMillis(request.createdAt) > DateTime.toEpochMillis(thread.snoozedAt));
-    const snoozedAt = thread.snoozedAt == null ? null : DateTime.formatIso(thread.snoozedAt);
-    const taskWakes = thread.pendingBackgroundTasks?.some(
-      (task) =>
-        task.needsUserAction === true &&
-        (snoozedAt === null ||
-          (task.needsUserActionAt != null && task.needsUserActionAt > snoozedAt)),
-    );
-    if (!requestWakes && !taskWakes && subagentRequest === null && !failedAfterSnooze) return null;
+    if (!requestWakes && subagentRequest === null && !failedAfterSnooze) return null;
   }
   const snoozeWakeAt = thread.snoozedUntil;
   const woke =

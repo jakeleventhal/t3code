@@ -7190,5 +7190,9 @@
   "a976cc158da23852": "No se pudo abrir la URL del servidor de desarrollo.",
   "315266197e6a97ed": ["No se puede acceder a ", ["server"], " con esta conexión"],
   "545a3f811227cfd8": ["Abrir ", ["server"], " (+", ["count"], " más)"],
-  "9d97218b116d68ae": ["Abrir ", ["server"]]
+  "9d97218b116d68ae": ["Abrir ", ["server"]],
+  "03e2a1a563e63bdd": ["Abre ", ["product"], " para actualizar"],
+  "411b7bb1f166a143": [["count"], " hilos más · Abre ", ["product"]],
+  "6364778bdff4867d": "Inicia sesión para ver la actividad de los agentes",
+  "4dd477a63fc7e647": "Recuento de actividad no disponible"
 }

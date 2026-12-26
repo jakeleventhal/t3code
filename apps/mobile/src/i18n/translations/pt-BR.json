@@ -7190,5 +7190,9 @@
   "a976cc158da23852": "Não foi possível abrir a URL do servidor de desenvolvimento.",
   "315266197e6a97ed": [["server"], " está inacessível por esta conexão"],
   "545a3f811227cfd8": ["Abrir ", ["server"], " (+", ["count"], ")"],
-  "9d97218b116d68ae": ["Abrir ", ["server"]]
+  "9d97218b116d68ae": ["Abrir ", ["server"]],
+  "03e2a1a563e63bdd": ["Abra ", ["product"], " para atualizar"],
+  "411b7bb1f166a143": ["Mais ", ["count"], " conversas · Abrir ", ["product"]],
+  "6364778bdff4867d": "Entre para ver a atividade dos agentes",
+  "4dd477a63fc7e647": "Contagem de atividades indisponível"
 }

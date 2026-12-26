@@ -7190,5 +7190,9 @@
   "a976cc158da23852": "Nie można otworzyć adresu URL serwera deweloperskiego.",
   "315266197e6a97ed": [["server"], " jest niedostępny przez to połączenie"],
   "545a3f811227cfd8": ["Otwórz ", ["server"], " (+", ["count"], " innych)"],
-  "9d97218b116d68ae": ["Otwórz ", ["server"]]
+  "9d97218b116d68ae": ["Otwórz ", ["server"]],
+  "03e2a1a563e63bdd": ["Otwórz ", ["product"], ", aby odświeżyć"],
+  "411b7bb1f166a143": ["Jeszcze ", ["count"], " wątków · Otwórz ", ["product"]],
+  "6364778bdff4867d": "Zaloguj się, aby zobaczyć aktywność agentów",
+  "4dd477a63fc7e647": "Liczba aktywności jest niedostępna"
 }
