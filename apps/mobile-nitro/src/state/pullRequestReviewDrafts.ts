@@ -96,7 +96,7 @@ export function usePullRequestReviewDraft(
       if (phase !== "active") void flush();
     });
   }, []);
-  const key = pullRequestReviewKey(params, discussionId);
+  const key = pullRequestReviewKey(params, undefined, discussionId);
   // Typing in one draft must not redraw the screens that show another.
   const draft = useAtomValue(state, (current) => current.drafts[key] ?? EMPTY_REVIEW_DRAFT);
   const ready = useAtomValue(state, (current) => current.ready);

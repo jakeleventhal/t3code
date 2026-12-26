@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import * as Schema from "effect/Schema";
 import {
   clearSubmittedReview,
   decodeReviewDrafts,
   pullRequestReviewKey,
   reviewDraftReplacement,
-  pullRequestReviewKey,
-  ReviewDraftDocument,
   type ReviewDraft,
 } from "./pullRequestReviewDrafts.ts";
-const decodeDocument = Schema.decodeUnknownSync(ReviewDraftDocument);
 const comment = {
   id: "one",
   path: "renamed.ts",
@@ -36,9 +32,9 @@ describe("mobile review draft recovery", () => {
         },
       ],
     };
-    const recovered = decodeDocument(
-      JSON.parse(JSON.stringify({ version: 1, drafts: { key: ranged } })),
-    ).drafts.key!;
+    const recovered = decodeReviewDrafts(
+      JSON.stringify({ version: 1, drafts: { key: ranged } }),
+    ).key!;
     expect(recovered).toEqual(ranged);
     const params = {
       environmentId: "same",
@@ -90,8 +86,12 @@ it("keys an unsent reply by its discussion, apart from the review and other disc
   const params = { environmentId: "mac", projectId: "app", repository: "acme/app", number: 7 };
   // Drafts already saved on a device use this key.
   expect(pullRequestReviewKey(params)).toBe('["mac","app","","acme/app",7]');
-  expect(pullRequestReviewKey(params, "one")).not.toBe(pullRequestReviewKey(params));
-  expect(pullRequestReviewKey(params, "one")).not.toBe(pullRequestReviewKey(params, "two"));
+  expect(pullRequestReviewKey(params, undefined, "one")).toBe(
+    '["mac","app","","acme/app",7,"one"]',
+  );
+  expect(pullRequestReviewKey(params, undefined, "one")).not.toBe(
+    pullRequestReviewKey(params, undefined, "two"),
+  );
 });
 
 describe("decodeReviewDrafts", () => {
