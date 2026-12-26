@@ -7180,5 +7180,15 @@
   "1f743ee23a0ec5ed": "Falando",
   "ef84de1d6d09d9da": "Silenciado",
   "28b6d58a3047819c": "Falha na conversa por voz",
-  "04d009b65d979dc5": "Conversa por voz encerrada"
+  "04d009b65d979dc5": "Conversa por voz encerrada",
+  "a78f06059d5dd85b": "Inacessível por esta conexão",
+  "ea1caf2d9828736a": "Servidor de desenvolvimento vinculado",
+  "60c7507efe7b9156": "Servidores de desenvolvimento",
+  "1aeffeee05a0a74c": "Servidor de desenvolvimento inacessível",
+  "42bee5fa6aef120c": "Este dispositivo não consegue acessar o servidor de desenvolvimento pela conexão atual.",
+  "f756ac03d6514a72": "Não foi possível abrir o servidor de desenvolvimento",
+  "a976cc158da23852": "Não foi possível abrir a URL do servidor de desenvolvimento.",
+  "315266197e6a97ed": [["server"], " está inacessível por esta conexão"],
+  "545a3f811227cfd8": ["Abrir ", ["server"], " (+", ["count"], ")"],
+  "9d97218b116d68ae": ["Abrir ", ["server"]]
 }

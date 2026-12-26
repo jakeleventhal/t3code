@@ -1,5 +1,6 @@
-import { mSource, useGT, useMessages, select } from "gt-react-native";
+import { msg, mSource, useGT, useMessages, select } from "gt-react-native";
 
+import { devServerDescription, devServerLabel, type ResolvedDevServer } from "../../lib/devServers";
 import * as Dialog from "../../components/ui/Dialog";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
 import type { AppBarMenu, AppBarMenuItem } from "../../components/ui/AppBar.types";
@@ -61,6 +62,8 @@ export type ThreadGitMenuProps = {
 };
 
 export type ThreadGitControlsProps = ThreadGitMenuProps & {
+  readonly devServers: ReadonlyArray<ResolvedDevServer>;
+  readonly onOpenDevServer: (server: ResolvedDevServer) => Promise<void>;
   readonly canOpenTerminal: boolean;
   readonly canOperateTerminal: boolean;
   readonly canOpenFiles: boolean;
@@ -440,5 +443,25 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
         onPress: model.openGitInspector,
       },
     ],
+  };
+}
+
+export function threadDevServerMenu(
+  props: ThreadGitControlsProps,
+  messages: MessageResolver = mSource,
+): AppBarMenu | null {
+  if (props.devServers.length === 0) return null;
+  return {
+    title: messages(msg("Dev servers")),
+    icon: "globe",
+    separateBackground: false,
+    items: props.devServers.map((resolved) => ({
+      id: `dev-server-${resolved.server.host}:${resolved.server.port}`,
+      title: devServerLabel(resolved.server),
+      subtitle: devServerDescription(resolved, messages),
+      icon: "globe",
+      disabled: !resolved.reachable,
+      onPress: () => void props.onOpenDevServer(resolved),
+    })),
   };
 }
