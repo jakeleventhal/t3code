@@ -30,6 +30,7 @@ import {
   sanitizeChatHast,
 } from "@t3tools/shared/markdownHast";
 
+import { embedStandaloneMediaLinks, type StandaloneMediaOptions } from "../markdown-media-links";
 import { rehypeChipPunctuation } from "../components/chat/markdownChipPunctuation";
 import { createHeadingIds, rehypeHeadingIds } from "../components/chat/markdownFragments";
 import { rehypeTextDirection } from "../components/chat/markdownTextDirection";
@@ -39,6 +40,7 @@ import { CLOSES_PARAGRAPH, hastSize, type HtmlBlock, htmlBlocks, TAG, VOID } fro
 
 /** What a kind of message adds to chat Markdown. Pass a stable object: renderers cache by it. */
 export interface MarkdownExtensions {
+  readonly standaloneMedia?: StandaloneMediaOptions;
   /**
    * A sent user message: a single `~` stays text, and a written list number that breaks the
    * sequence stays, so the bubble shows what the composer showed.
@@ -2017,6 +2019,8 @@ function walks(
 
 /** Words' hast with the chat's additions, sanitized. Its math waits for `restoreMath`. */
 function chatHast(tree: Root, walk: Walk): Root {
+  const standaloneMedia = walk.options.extensions.standaloneMedia;
+  if (standaloneMedia) embedStandaloneMediaLinks(tree, standaloneMedia);
   transform(tree, walk, false, false);
   if (walk.mathEntries.length > 0) populateMathSearchText(walk);
   preserveImageSourceMeta(tree as never);

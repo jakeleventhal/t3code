@@ -21,7 +21,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts/ipc";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useMessages, msg } from "gt-react";
-import { useRef, useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { readLocalApi } from "../../localApi";
@@ -158,10 +158,12 @@ export function MediaActions({
   source,
   children,
   showTooltip = true,
+  tooltipContent,
 }: {
   source: MediaActionSource;
   children: ReactElement;
   showTooltip?: boolean;
+  tooltipContent?: ReactNode;
 }) {
   const m = useMessages();
   const { save, copyImage, canCopyFile, copyFile, canReadMedia, assertCanReadMedia } =
@@ -169,7 +171,9 @@ export function MediaActions({
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const menuOpen = useRef(false);
   const reference = source.reference;
-  const tooltip = reference?.kind === "file" ? reference.path : (reference?.url ?? source.name);
+  const tooltip =
+    tooltipContent ??
+    (reference?.kind === "file" ? reference.path : (reference?.url ?? source.name));
 
   const showMenu = async (position: { x: number; y: number }, menuSource: ContextMenuSource) => {
     const api = readLocalApi();

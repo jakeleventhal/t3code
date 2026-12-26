@@ -14,6 +14,7 @@ import { MediaActions, type MediaActionSource } from "./MediaActions";
 interface MediaVideoPlayerProps {
   readonly src: string | null;
   readonly label: string;
+  readonly title?: string | undefined;
   readonly sourceFailed?: boolean | undefined;
   readonly unavailableDetail?: string | undefined;
   readonly originalUrl?: string | undefined;
@@ -36,6 +37,7 @@ interface MediaVideoPlayerProps {
 export function MediaVideoPlayer({
   src: latestSrc,
   label,
+  title,
   sourceFailed = false,
   unavailableDetail,
   originalUrl,
@@ -229,5 +231,11 @@ export function MediaVideoPlayer({
       ) : null}
     </span>
   );
-  return actionsSource ? <MediaActions source={actionsSource}>{player}</MediaActions> : player;
+  return actionsSource ? (
+    <MediaActions source={actionsSource} tooltipContent={title || undefined}>
+      {player}
+    </MediaActions>
+  ) : (
+    player
+  );
 }
