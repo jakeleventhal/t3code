@@ -1,5 +1,6 @@
-import { parseDiffFromFile, processFile } from "@pierre/diffs";
 import type { FileDiffMetadata } from "@pierre/diffs/types";
+import { parseDiffFromFile } from "@pierre/diffs/utils/parseDiffFromFile";
+import { processFile } from "@pierre/diffs/utils/parsePatchFiles";
 
 // Only what `git diff -w` ignores: Unicode spaces and the byte-order mark are real changes.
 export const GIT_IGNORED_WHITESPACE = /[ \t\r\n]/g;
