@@ -1,11 +1,13 @@
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Cause from "effect/Cause";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { contextMenuSourceOf } from "../../contextMenuSource";
-
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import type {
   ContextMenuItem as TreeContextMenuItem,
   ContextMenuOpenContext as TreeContextMenuOpenContext,
+  GitStatusEntry,
 } from "@pierre/trees";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
@@ -14,12 +16,9 @@ import { FileTree, useFileTree, useFileTreeSearch, useFileTreeSelector } from "@
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import { resolveEventKeys } from "@t3tools/shared/keybindingMatching";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as Cause from "effect/Cause";
 import { part, plural, T, useGT, useMessages } from "gt-react";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
-
 import { dismissChatOverlaysIn } from "~/components/chat/dismissChatOverlaysIn";
 import { Button } from "~/components/ui/button";
 import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
@@ -37,7 +36,6 @@ import {
   pierreTreeStyle,
   titleClippedPierreTreeRow,
 } from "~/pierre-tree-theme";
-
 import { joinHostPath } from "./filePath";
 import { isMarkdownPreviewFile } from "./filePreviewMode";
 import { createFileTreeDragMentionController } from "./fileTreeDragMention";
@@ -76,7 +74,11 @@ interface FileBrowserPanelProps {
   onRefreshSelectedFile?: () => void;
   workspaceMutationId: string | null;
   answersPanelFind?: boolean;
+  /** Existing Git status data decorates loaded rows without loading more directories. */
+  gitChanges?: ReadonlyArray<GitStatusEntry>;
 }
+
+const NO_GIT_CHANGES: ReadonlyArray<GitStatusEntry> = [];
 
 function treePath(entry: ProjectEntry): string {
   return entry.kind === "directory" ? `${entry.path}/` : entry.path;
@@ -193,6 +195,7 @@ export default function FileBrowserPanel({
   workspaceMutationId,
   hostFolder = false,
   answersPanelFind = false,
+  gitChanges = NO_GIT_CHANGES,
 }: FileBrowserPanelProps) {
   const selectedPath =
     requestedPath && !hostFolder ? projectEntryPath(requestedPath) : requestedPath;
@@ -201,6 +204,22 @@ export default function FileBrowserPanel({
   const gt = useGT();
   const messages = useMessages();
   const { resolvedTheme } = useTheme();
+  const selectionCSS = (() => {
+    if (!selectedPath) return PIERRE_TREE_UNSAFE_CSS;
+    const path = selectedPath.replace(/\/$/, "");
+    return `${PIERRE_TREE_UNSAFE_CSS}
+      button[data-type='item']:is([data-item-path=${CSS.escape(path)}], [data-item-path=${CSS.escape(`${path}/`)}])::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        display: block;
+        pointer-events: none;
+        outline: 1px solid var(--ring);
+        outline-offset: -1px;
+        border-radius: var(--radius-md);
+      }
+    `;
+  })();
   const composerRef = useComposerHandleContext();
   const view = useOwnerWindow();
   const fileContextMenu = useFileContextMenu(environmentId);
@@ -424,6 +443,16 @@ export default function FileBrowserPanel({
   }, [loadingDirectories, model]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the selection lives in the Pierre tree model, which is gone once this panel unmounts
   useEffect(() => () => onSelectedFilesChange?.([]), [onSelectedFilesChange]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- installs selection styling into the imperative tree shadow DOM
+  useEffect(() => {
+    const shadow = model.getFileTreeContainer()?.shadowRoot;
+    if (!shadow) return;
+    const style = document.createElement("style");
+    style.dataset.reviewSelection = "true";
+    style.textContent = selectionCSS;
+    shadow.append(style);
+    return () => style.remove();
+  }, [model, selectionCSS]);
   const search = useFileTreeSearch(model);
   // Pierre restores the unfiltered tree when a search has no matches.
   const hasNoSearchMatches = search.value.trim().length > 0 && search.matchingPaths.length === 0;
@@ -534,16 +563,19 @@ export default function FileBrowserPanel({
   }, [directoryEntries, directoryPaths, expansionRoot, load, model, pendingExpandedPaths]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pushes ignored-file status into the imperative Pierre tree model
   useEffect(() => {
-    model.setGitStatus(
-      entries
-        .filter((entry) => entry.ignored)
-        .map((entry) => ({
-          path: treePath(entry),
-          status: "ignored",
-        })),
-    );
-  }, [entries, model]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the selected file's ancestor directories and aborts on cleanup
+    const statuses = new Map<string, GitStatusEntry>();
+    for (const entry of entries) {
+      if (entry.ignored) {
+        const path = treePath(entry);
+        statuses.set(path, { path, status: "ignored" });
+      }
+    }
+    // Pierre colors filenames, adds the status letter, and marks ancestor folders.
+    // Supplying unloaded paths also marks their visible ancestors without scanning them.
+    for (const change of gitChanges) statuses.set(change.path, change);
+    model.setGitStatus([...statuses.values()]);
+  }, [entries, gitChanges, model]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the selected file ancestors into the imperative tree
   useEffect(() => {
     if (!selectedPath) return;
     const controller = new AbortController();
@@ -683,7 +715,7 @@ export default function FileBrowserPanel({
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col bg-background"
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-background"
       data-file-browser-panel={`${environmentId}:${cwd}`}
       data-panel-find-responder={answersPanelFind ? "" : undefined}
       // Capture runs before the tree's shadow-internal row handler opens the menu.

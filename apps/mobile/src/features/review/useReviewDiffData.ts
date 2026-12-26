@@ -1,7 +1,8 @@
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, useLocale, useMessages } from "gt-react-native";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
-
 import { parseReviewInlineComments, relocateDraftReviewComments } from "./reviewCommentSelection";
 import { setComposerDraftContext, setComposerDraftText } from "../../state/use-composer-drafts";
 import { getCachedNativeReviewDiffData } from "./nativeReviewDiffAdapter";
@@ -14,7 +15,6 @@ import {
   type ReviewRenderableFile,
   type ReviewSectionItem,
 } from "./reviewModel";
-
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import {
@@ -23,8 +23,6 @@ import {
   type ReviewDiffPreviewSource,
 } from "@t3tools/contracts/review";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as Atom from "effect/reactivity/Atom";
 import { reviewFileGroupSize, reviewFilePatchQueries } from "@t3tools/client-runtime/state/review";
 import { useEnvironmentServerConfig } from "../../state/entities";
 import { reviewEnvironment } from "../../state/review";
@@ -91,18 +89,16 @@ function getCachedReviewFile(
     ...(patch?._tag === "Success"
       ? patch.value.source.truncated
         ? {
-            notice: resolve(
-              msg("File preview exceeds the size limit. Counts include all changes."),
-            ),
+            notice: resolve(msg`File preview exceeds the size limit. Counts include all changes.`),
           }
         : loaded
           ? {}
-          : { notice: resolve(msg("Could not display file preview.")) }
+          : { notice: resolve(msg`Could not display file preview.`) }
       : {
           notice:
             patch?._tag === "Failure"
-              ? resolve(msg("Could not load diff. Select the file to retry."))
-              : resolve(msg("Loading diff…")),
+              ? resolve(msg`Could not load diff. Select the file to retry.`)
+              : resolve(msg`Loading diff…`),
         }),
   };
   const entry = { stat, diffHash, locale, file };
@@ -161,6 +157,7 @@ export function useReviewDiffData(input: {
   readonly repositoryFilter: { readonly folder: string; readonly folders: string } | null;
   /** A file kept even when test files are hidden, as the one a file link opened. */
   readonly includePath?: string | undefined;
+  readonly workingTreeScope?: "staged" | "unstaged" | undefined;
 }) {
   const { draftMessage, draftContext, selectedSection, threadKey } = input;
   const messages = useMessages();
@@ -192,7 +189,14 @@ export function useReviewDiffData(input: {
   );
   const registry = useContext(RegistryContext);
   const { environmentId, cwd } = input;
-  const scope = JSON.stringify([environmentId, cwd, lazySource?.kind, source?.baseRef]);
+  const scope = JSON.stringify([
+    environmentId,
+    cwd,
+    lazySource?.kind,
+    source?.baseRef,
+    source?.diffHash,
+    input.workingTreeScope,
+  ]);
   const readsGroups =
     useEnvironmentServerConfig(environmentId ?? null)?.environment.capabilities.reviewFileGroups ===
     true;
@@ -225,12 +229,13 @@ export function useReviewDiffData(input: {
               preview: { cwd, sourceKind: lazySource.kind },
               request: {
                 cwd,
+                ...(input.workingTreeScope ? { workingTreeScope: input.workingTreeScope } : {}),
                 ...(lazySource.baseRef ? { baseRef: lazySource.baseRef } : {}),
                 ...(lazySource.mergeBase ? { mergeBase: lazySource.mergeBase } : {}),
               },
             },
           }),
-    [environmentId, cwd, lazySource, scope],
+    [environmentId, cwd, lazySource, scope, input.workingTreeScope],
   );
   const queries = useMemo(
     () =>
@@ -370,7 +375,12 @@ export function useReviewDiffData(input: {
     });
   }, [parsedDiff, selectedSection?.id]);
 
+  const rawPatches = useMemo(
+    () => patches.flatMap((patch) => (patch?._tag === "Success" ? [patch.value.source.diff] : [])),
+    [patches],
+  );
   return {
+    rawPatches,
     parsedDiff: fileFilter.parsed,
     allFiles: parsedDiff.kind === "files" ? parsedDiff.files : EMPTY_REVIEW_FILES,
     fileFilter,

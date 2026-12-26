@@ -4,6 +4,7 @@ import { diffChangeMarker, findDiffExcerptInRows } from "@t3tools/shared/diffExc
 import { quoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
 import { isFileReviewSectionId } from "@t3tools/shared/reviewCommentFormat";
 import type { NativeReviewDiffRow, NativeReviewDiffTheme } from "../diffs/nativeReviewDiffSurface";
+import { reviewRenameSegments } from "@t3tools/client-runtime/review-workspace";
 import type { NativeReviewDiffFile } from "../diffs/nativeReviewDiffTypes";
 import * as Arr from "effect/Array";
 import * as Function from "effect/Function";
@@ -19,7 +20,7 @@ import {
   type ReviewRenderableLineRow,
 } from "./reviewModel";
 import type { ReviewInlineComment } from "./reviewCommentSelection";
-import { msg, mSource } from "gt-react-native";
+import { type Msg, msg, mSource } from "gt-react-native";
 
 const NATIVE_REVIEW_MAX_WORD_DIFF_RANGE_COUNT = 4;
 const NATIVE_REVIEW_MAX_WORD_DIFF_COVERAGE = 0.45;
@@ -27,7 +28,7 @@ const NATIVE_REVIEW_MAX_WORD_DIFF_COVERAGE = 0.45;
 const NATIVE_REVIEW_MAX_WORD_DIFF_COMPARISONS = 1_000;
 // Bound the rows serialized to the native heap before mapping and word matching.
 const NATIVE_REVIEW_MAX_FILE_ROWS = 100_000;
-const TRUNCATED_FILE_NOTICE = msg("This diff is too large to show in full.");
+const TRUNCATED_FILE_NOTICE = msg`This diff is too large to show in full.`;
 const NATIVE_HEX_COLOR = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})([\da-f]{2})?$/i;
 const NATIVE_RGBA_COLOR =
   /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/;
@@ -166,7 +167,7 @@ export interface NativeReviewDiffCommentTarget {
   readonly lineIndex: number;
 }
 
-type NoticeText = (message: string) => string;
+type NoticeText = (message: string | Msg) => string;
 
 export interface BuildNativeReviewDiffDataInput {
   readonly resolve?: NoticeText;
@@ -327,14 +328,14 @@ function noticeRowsForFile(
       createNoticeRow(
         file.id,
         "non-text",
-        m(msg("Unsupported format. Diff contents are not available.")),
+        m(msg`Unsupported format. Diff contents are not available.`),
       ),
     ];
   }
 
   if (file.changeType === "rename-pure") {
     return [
-      createNoticeRow(file.id, "rename", m(msg("This file was renamed without modifications."))),
+      createNoticeRow(file.id, "rename", m(msg`This file was renamed without modifications.`)),
     ];
   }
 
@@ -478,6 +479,9 @@ function prepareFileRows(
       fileId: file.id,
       filePath: file.path,
       previousPath: file.previousPath,
+      ...(file.previousPath && file.previousPath !== file.path
+        ? { renameSegments: reviewRenameSegments(file.previousPath, file.path) }
+        : {}),
       changeType: mapChangeType(file),
       additions: file.additions,
       deletions: file.deletions,
@@ -519,9 +523,9 @@ function prepareFileRows(
   if (file.noEOFCRAdditions || file.noEOFCRDeletions) {
     const text = file.noEOFCRAdditions
       ? file.noEOFCRDeletions
-        ? m(msg("Old and new files have no newline at end of file."))
-        : m(msg("New file has no newline at end of file."))
-      : m(msg("Old file has no newline at end of file."));
+        ? m(msg`Old and new files have no newline at end of file.`)
+        : m(msg`New file has no newline at end of file.`)
+      : m(msg`Old file has no newline at end of file.`);
     rows.push(createNoticeRow(file.id, "eof", text));
   }
   const prepared: PreparedNativeReviewFileRows = {

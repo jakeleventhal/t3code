@@ -1,21 +1,18 @@
+import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import type { FileDiffMetadata } from "@pierre/diffs";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ReviewDiffPreviewInput, ReviewDiffPreviewSource } from "@t3tools/contracts/review";
 import { reviewFileGroupSize, reviewFilePatchQueries } from "@t3tools/client-runtime/state/review";
-import * as Option from "effect/Option";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as Atom from "effect/reactivity/Atom";
 import { useContext, useState } from "react";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { getRenderablePatch, resolveFileDiffPath, type RenderablePatch } from "~/lib/diffRendering";
 import { useEnvironmentSupportsReviewFileGroups } from "~/state/entities";
 import { reviewEnvironment } from "~/state/review";
+import { orderReviewFiles } from "@t3tools/client-runtime/review-workspace";
 
-const filePathCollator = new Intl.Collator(undefined, {
-  numeric: true,
-  sensitivity: "base",
-});
 const FILE_BATCH_SIZE = 4;
 
 export function useReviewFilePatches({
@@ -29,6 +26,7 @@ export function useReviewFilePatches({
   previewInput,
   preview,
   startsFolded,
+  workingTreeScope,
 }: {
   enabled?: boolean;
   environmentId: EnvironmentId | undefined;
@@ -42,6 +40,7 @@ export function useReviewFilePatches({
   preview: RenderablePatch | null;
   /** Folded files leave the end of a short list in view, so one read loads all of it. */
   startsFolded: boolean;
+  workingTreeScope?: "staged" | "unstaged" | undefined;
 }) {
   const registry = useContext(RegistryContext);
   const scope = JSON.stringify([
@@ -51,7 +50,7 @@ export function useReviewFilePatches({
     source?.baseRef,
     source?.headRef,
     baseRef,
-    ignoreWhitespace,
+    workingTreeScope,
   ]);
   const [cache] = useState(createReviewPatchCache);
   const rows = cache.rows(source, scope);
@@ -86,6 +85,7 @@ export function useReviewFilePatches({
               ...(source.kind === "commit" ? { commitSha: source.id } : {}),
               ...(source.mergeBase ? { mergeBase: source.mergeBase } : {}),
               ignoreWhitespace,
+              ...(workingTreeScope ? { workingTreeScope } : {}),
             },
           },
         }
@@ -97,6 +97,7 @@ export function useReviewFilePatches({
     queryAt,
     paths.size === previousPaths.length ? previousPaths : [...paths],
     theme,
+    ignoreWhitespace,
   );
   const queriedPatchesAtom = selection.atom;
   const livePatches = useAtomValue(queriedPatchesAtom);
@@ -183,9 +184,7 @@ export function useReviewFilePatches({
         }
         return [rows.pending[index]!];
       })
-    : (preview?.kind === "files" ? preview.files : []).toSorted((a, b) =>
-        filePathCollator.compare(resolveFileDiffPath(a), resolveFileDiffPath(b)),
-      );
+    : orderReviewFiles(preview?.kind === "files" ? preview.files : [], resolveFileDiffPath);
   const fileStates = new Map(
     files.map((file, index) => {
       const patch = patches.get(index);
@@ -204,7 +203,22 @@ export function useReviewFilePatches({
       ] as const;
     }),
   );
+  const readyFilePaths = new Set(
+    files
+      .filter((_, index) => {
+        const patch = patches.get(index);
+        return patch && patch._tag !== "Initial";
+      })
+      .map((file) => file.path),
+  );
+  const rawPatches = [...patches.values()].flatMap((result) =>
+    result._tag === "Success" ? [result.value.source.diff] : [],
+  );
   return {
+    rawPatches,
+    scope,
+    settledFileCount,
+    readyFilePaths,
     fileStates,
     isPending:
       enabled &&
@@ -249,6 +263,7 @@ function createReviewPatchCache() {
         readonly queryAt: ReviewPatchQueryAt;
         readonly paths: ReadonlyArray<string>;
         readonly theme: "light" | "dark";
+        readonly ignoreWhitespace: boolean;
         readonly indices: ReadonlyArray<number>;
         readonly atom: Atom.Atom<ReadonlyMap<number, ReviewPatchResult>>;
       }
@@ -257,7 +272,7 @@ function createReviewPatchCache() {
     rows(source: ReviewDiffPreviewSource | null, scope: string): ReviewPatchRows {
       const sourceFiles = source?.files;
       if (rows && rows.source === sourceFiles && rows.scope === scope) return rows;
-      const files = sourceFiles?.toSorted((a, b) => filePathCollator.compare(a.path, b.path)) ?? [];
+      const files = orderReviewFiles(sourceFiles ?? [], (file) => file.path);
       rows = {
         source: sourceFiles,
         scope,
@@ -303,12 +318,14 @@ function createReviewPatchCache() {
       queryAt: ReviewPatchQueryAt,
       paths: ReadonlyArray<string>,
       theme: "light" | "dark",
+      ignoreWhitespace: boolean,
     ) {
       if (
         selection?.rows === current &&
         selection.queryAt === queryAt &&
         selection.paths === paths &&
-        selection.theme === theme
+        selection.theme === theme &&
+        selection.ignoreWhitespace === ignoreWhitespace
       ) {
         return selection;
       }
@@ -316,13 +333,14 @@ function createReviewPatchCache() {
       const parsed: Array<readonly [number, Atom.Atom<ReviewPatchResult>]> = [];
       for (const [index, file] of current.files.entries()) {
         const query = requested.has(file.path) ? queryAt(index) : null;
-        if (query) parsed.push([index, parsedPatchAtom(theme, query)]);
+        if (query) parsed.push([index, parsedPatchAtom(theme, query, ignoreWhitespace)]);
       }
       selection = {
         rows: current,
         queryAt,
         paths,
         theme,
+        ignoreWhitespace,
         indices: parsed.map(([index]) => index),
         atom: Atom.make((get) => new Map(parsed.map(([index, atom]) => [index, get(atom)]))),
       };
@@ -331,11 +349,16 @@ function createReviewPatchCache() {
   };
 }
 
-function createParsedPatchAtom(theme: "light" | "dark", query: ReviewPatchQuery) {
+function createParsedPatchAtom(
+  theme: "light" | "dark",
+  query: ReviewPatchQuery,
+  ignoreWhitespace: boolean,
+) {
   return Atom.map(query, (result) =>
     AsyncResult.map(result, (source) => {
       let patch = getRenderablePatch(source.diff, `diff-panel:${theme}`, {
         compactPartialHunkOffsets: true,
+        ignoreWhitespace,
       });
       if (patch?.kind === "files" && patch.files.length === 1 && source.files?.length === 1) {
         const stat = source.files[0]!;
@@ -358,11 +381,19 @@ const parsedPatchAtoms = {
   dark: new WeakMap<ReviewPatchQuery, ParsedPatchAtom>(),
 };
 
-function parsedPatchAtom(theme: "light" | "dark", query: ReviewPatchQuery) {
-  const cache = parsedPatchAtoms[theme];
+const parsedWhitespacePatchAtoms = {
+  light: new WeakMap<ReviewPatchQuery, ParsedPatchAtom>(),
+  dark: new WeakMap<ReviewPatchQuery, ParsedPatchAtom>(),
+};
+function parsedPatchAtom(
+  theme: "light" | "dark",
+  query: ReviewPatchQuery,
+  ignoreWhitespace: boolean,
+) {
+  const cache = (ignoreWhitespace ? parsedWhitespacePatchAtoms : parsedPatchAtoms)[theme];
   let atom = cache.get(query);
   if (!atom) {
-    atom = createParsedPatchAtom(theme, query);
+    atom = createParsedPatchAtom(theme, query, ignoreWhitespace);
     cache.set(query, atom);
   }
   return atom;

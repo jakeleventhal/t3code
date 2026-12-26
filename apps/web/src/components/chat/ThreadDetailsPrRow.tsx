@@ -1,3 +1,4 @@
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { resolvePullRequestDetailChecks } from "@t3tools/client-runtime/pull-request-checks";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../pullRequest/changeRequestTerm";
@@ -19,9 +20,7 @@ import {
   GitBranchIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState, type MouseEvent as ReactMouseEvent } from "react";
-
 import type { ComposerThreadTarget } from "~/composerDraftStore";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { usePullRequestChecksRefresh } from "~/hooks/usePullRequestChecksRefresh";
@@ -34,7 +33,6 @@ import {
   useEnvironmentQueryRefresh,
   useEnvironmentQuerySelector,
 } from "~/state/query";
-
 import {
   buildFixFindingsHandoff,
   buildResolveConflictsPrompt,
@@ -84,6 +82,8 @@ import {
   THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS,
   THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS,
 } from "./threadDetailsPanelStyles";
+import { useAtomValue } from "@effect/atom-react";
+import { PullRequestAdminMergeOption } from "../pullRequest/PullRequestAdminMergeOption";
 
 // A null checks response is settled; polling cannot find checks.
 const isSettledWithoutChecks = (result: AsyncResult.AsyncResult<unknown, unknown>) =>
@@ -191,7 +191,26 @@ export function ThreadDetailsPrRow({
     environmentId,
     (project?.id as ProjectId | undefined) ?? null,
   );
-  const [confirmingMerge, setConfirmingMerge] = useState(false);
+  const canWriteSourceControl = useAtomValue(
+    pullRequestEnvironment.runAction.permissionAtom(environmentId),
+  );
+  const selectedMergeMethod = resolvePullRequestMergeMethod(
+    detail ? allowedPullRequestMergeMethods(detail) : [],
+    null,
+    resolveProjectDefaultMergeMethod(),
+    lastSelectedMergeMethod,
+  );
+  const [mergeConfirmation, setMergeConfirmation] = useState<{
+    key: string;
+    adminOverride: boolean;
+  } | null>(null);
+  const canAdminOverride =
+    detail?.viewerPermissions.adminMerge === true &&
+    Boolean(detail.headSha) &&
+    canWriteSourceControl;
+  const confirmationKey = `${refreshKey}:${detail?.headSha ?? ""}:${selectedMergeMethod}:${canAdminOverride}`;
+  const confirmingMerge = mergeConfirmation?.key === confirmationKey;
+  const adminOverride = canAdminOverride && (mergeConfirmation?.adminOverride ?? false);
 
   const rowAction =
     pendingAction === "ready" || pendingAction === "merge"
@@ -201,18 +220,15 @@ export function ThreadDetailsPrRow({
     rowAction === "merge" && detail?.unresolvedThreadsBlockMerge
       ? gt`Resolve all threads before merging`
       : null;
-  if (confirmingMerge && (rowAction !== "merge" || mergeBlockedReason !== null)) {
-    setConfirmingMerge(false);
+  if (
+    mergeConfirmation &&
+    (!confirmingMerge || rowAction !== "merge" || mergeBlockedReason !== null)
+  ) {
+    setMergeConfirmation(null);
   }
   const conflicting = isPullRequestConflicting(detail);
   const checksState = detail === null ? "none" : classifyPullRequestChecks(detail.checks);
   const checksRollup = detail === null ? null : pullRequestChecksState(detail.checks);
-  const selectedMergeMethod = resolvePullRequestMergeMethod(
-    detail ? allowedPullRequestMergeMethods(detail) : [],
-    null,
-    resolveProjectDefaultMergeMethod(),
-    lastSelectedMergeMethod,
-  );
   const mergeMethodKey =
     selectedMergeMethod === "fast-forward" ? "fastForward" : selectedMergeMethod;
 
@@ -513,7 +529,7 @@ export function ThreadDetailsPrRow({
                 )})`,
                 onClick: () => {
                   setArmedMergeHead(detail?.headSha);
-                  setConfirmingMerge(true);
+                  setMergeConfirmation({ key: confirmationKey, adminOverride: false });
                 },
               }
             : null;
@@ -646,7 +662,12 @@ export function ThreadDetailsPrRow({
         openRow(label, "row")
       )}
       {rowAction === "merge" ? (
-        <AlertDialog open={confirmingMerge} onOpenChange={(open) => setConfirmingMerge(open)}>
+        <AlertDialog
+          open={confirmingMerge}
+          onOpenChange={(open) => {
+            if (!open) setMergeConfirmation(null);
+          }}
+        >
           <AlertDialogPopup>
             <AlertDialogHeader>
               <AlertDialogTitle>
@@ -672,6 +693,17 @@ export function ThreadDetailsPrRow({
                 )}.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
+            {canAdminOverride ? (
+              <div className="px-6 pb-4">
+                <PullRequestAdminMergeOption
+                  checked={adminOverride}
+                  disabled={actionPending}
+                  onCheckedChange={(adminOverride) =>
+                    setMergeConfirmation({ key: confirmationKey, adminOverride })
+                  }
+                />
+              </div>
+            ) : null}
             <AlertDialogFooter>
               <AlertDialogClose render={<Button variant="outline" size="sm" />}>
                 <T>Cancel</T>
@@ -679,9 +711,17 @@ export function ThreadDetailsPrRow({
               <Button
                 size="sm"
                 disabled={actionPending}
-                onClick={() => {
-                  setConfirmingMerge(false);
-                  void perform("merge", selectedMergeMethod);
+                variant={adminOverride ? "destructive" : "default"}
+                onClick={async () => {
+                  const merged = adminOverride
+                    ? await perform(
+                        "merge",
+                        selectedMergeMethod,
+                        true,
+                        detail?.headSha ?? undefined,
+                      )
+                    : await perform("merge", selectedMergeMethod);
+                  if (merged) setMergeConfirmation(null);
                 }}
               >
                 <T context="verb, merges a pull request">Merge</T>

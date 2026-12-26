@@ -1,7 +1,15 @@
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { describe, expect, it } from "vite-plus/test";
-import type { PullRequestActionSubject } from "@t3tools/client-runtime/pull-request-actions";
-import { mergeUnavailableReason, resolveMergeMethod } from "./pullRequestActions";
+import {
+  allowedPullRequestMergeMethods,
+  canPerformPullRequestAction,
+  type PullRequestActionSubject,
+} from "@t3tools/client-runtime/pull-request-actions";
+import {
+  mergeUnavailableReason,
+  resolveMergeMethod,
+  pullRequestMergeConfirmationAction,
+} from "./pullRequestActions";
 
 const GITHUB = sourceControlClients.get("github").changeRequest;
 
@@ -41,6 +49,30 @@ function detail(overrides: Partial<Detail> = {}): Detail {
 }
 
 describe("mobile pull request actions", () => {
+  it("merges ready PRs immediately and waits only for unmet requirements", () => {
+    for (const [requirementsUnmet, canConfirmAutoMerge, bypass, expected] of [
+      [false, true, false, "merge"],
+      [true, true, false, "enable-auto-merge"],
+      [true, true, true, "merge"],
+      [true, false, false, "merge"],
+    ] as const) {
+      expect(
+        pullRequestMergeConfirmationAction({ requirementsUnmet, canConfirmAutoMerge, bypass }),
+      ).toBe(expected);
+    }
+  });
+
+  it("requires both provider support and account permission", () => {
+    expect(
+      canPerformPullRequestAction(detail({ viewerPermissions: { actions: [] } }), "merge"),
+    ).toBe(false);
+    expect(
+      canPerformPullRequestAction(
+        detail({ capabilities: { actions: [], mergeMethods: ["merge"] } }),
+        "merge",
+      ),
+    ).toBe(false);
+  });
   it("explains a read-only connection", () => {
     expect(mergeUnavailableReason(detail(), false, GITHUB)).toContain("read-only");
   });

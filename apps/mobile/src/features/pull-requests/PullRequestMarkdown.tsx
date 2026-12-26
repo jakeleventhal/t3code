@@ -1,9 +1,5 @@
-import {
-  splitPullRequestBody,
-  type PullRequestBodySegment,
-} from "@t3tools/client-runtime/pull-request-markdown";
 import { markdownTaskMarkerOffset } from "@t3tools/shared/markdownTaskList";
-import type { ReactNode } from "react";
+import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useProject } from "../../state/entities";
 import { pullRequestTarget, type PullRequestParams } from "./usePullRequestDiff";
@@ -13,7 +9,6 @@ import {
   usePullRequestMediaUrl,
 } from "./PullRequestMedia";
 import { videoMimeType } from "@t3tools/shared/video";
-import { createContext, useContext, useMemo, useState } from "react";
 import {
   changeRequestReferenceAutolinker,
   resolveChangeRequestMediaUrl,
@@ -25,13 +20,14 @@ import {
   type ReferenceAutolink,
 } from "@t3tools/client-runtime/source-control-clients";
 import { nativePullRequestMarkdown } from "./pullRequestAutolinks";
-
 import { tryOpenWebLink } from "../../lib/openExternalUrl";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
-import { SelectableMarkdownText } from "../../native/SelectableMarkdownText";
+import {
+  SelectableMarkdownText,
+  type MarkdownImageRenderer,
+} from "../../native/SelectableMarkdownText";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import { markdownImageSources } from "../../lib/markdownImageSources";
-import { markdownReferenceDefinitions } from "../../lib/markdownDocument";
 import { FilePreviewGallery, useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
 import { pullRequestImageSource } from "./pullRequestMediaSource";
 import {
@@ -40,8 +36,11 @@ import {
   type FilePreviewItem,
 } from "../../components/ui/FilePreviewModal";
 import { ThreadMarkdownImageView } from "../threads/ThreadMarkdownImage";
-import type { MarkdownImageRenderer } from "../../native/SelectableMarkdownText";
 import type { SelectableMarkdownTextProps } from "../../native/SelectableMarkdownText.types";
+import {
+  pullRequestMarkdownSegments,
+  type PullRequestMarkdownSegment,
+} from "./pullRequestMarkdownBadges";
 
 const AutolinksContext = createContext<((text: string) => ReadonlyArray<ReferenceAutolink>) | null>(
   null,
@@ -144,7 +143,7 @@ export function PullRequestMarkdown(props: {
   const changeRequest = useContext(ChangeRequestContext);
   const segments = useMemo(
     () =>
-      splitPullRequestBody(props.markdown, markdownReferenceDefinitions, (url) =>
+      pullRequestMarkdownSegments(props.markdown, (url) =>
         resolvePullRequestMediaUrl(url, changeRequest),
       ),
     [props.markdown, changeRequest],
@@ -178,7 +177,7 @@ export function PullRequestMarkdown(props: {
 }
 
 function PullRequestBodySegmentView(props: {
-  readonly segment: PullRequestBodySegment;
+  readonly segment: PullRequestMarkdownSegment;
   readonly artifactUrl: string | undefined;
   readonly gallery: FilePreviewItem[];
   readonly lineBreaks: boolean | undefined;
@@ -209,10 +208,12 @@ function PullRequestBodySegmentView(props: {
                   event.text,
                   event.checked,
                 );
+                const sourceOffset =
+                  offset === null ? null : segment.sourceOffsetAt(prose.sourceOffset(offset));
                 const kept =
-                  offset !== null &&
+                  sourceOffset !== null &&
                   onTaskListChange({
-                    markerOffset: segment.sourceOffset + prose.sourceOffset(offset),
+                    markerOffset: segment.sourceOffset + sourceOffset,
                     checked: event.checked,
                   });
                 if (!kept) props.onTaskListUndone();

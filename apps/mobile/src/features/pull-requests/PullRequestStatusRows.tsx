@@ -1,3 +1,4 @@
+import Animated from "react-native-reanimated";
 import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
 import { usePullRequestConnected } from "./usePullRequestConnected";
 import { useAtomValue } from "@effect/atom-react";
@@ -5,7 +6,6 @@ import { useNavigation } from "@react-navigation/native";
 import type { PullRequestAction, PullRequestDetail } from "@t3tools/contracts/pullRequest";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
-import Animated from "react-native-reanimated";
 import { PR_ROW_LAYOUT, PR_DISCLOSURE_ENTER, PR_ROW_EXIT } from "./pullRequestAnimations";
 import { T, useGT, useMessages, select, plural, part } from "gt-react-native";
 import { useState } from "react";
@@ -19,7 +19,6 @@ import { PullRequestCardRow } from "./PullRequestControls";
 import { PullRequestAgentRow } from "./PullRequestAgentRow";
 import { PullRequestGlyph } from "./pullRequestGlyphs";
 import { composerPullRequests } from "../../state/pull-requests";
-import { useEnvironmentQuery } from "../../state/query";
 import { allowedPullRequestUpdateMethods } from "@t3tools/client-runtime/pull-request-actions";
 import { PR_ACTION_ICONS, pullRequestActionLabel } from "./pullRequestActions";
 import {
@@ -30,7 +29,11 @@ import {
   pullRequestReviewSummary,
   pullRequestStatus,
 } from "./pullRequestStatus";
-import { pullRequestTarget, type PullRequestParams } from "./usePullRequestDiff";
+import {
+  pullRequestTarget,
+  type PullRequestParams,
+  usePullRequestActivity,
+} from "./usePullRequestDiff";
 import { usePullRequestAction } from "./usePullRequestAction";
 import { usePullRequestAgentActions } from "./usePullRequestAgentActions";
 
@@ -300,9 +303,7 @@ export function PullRequestReviewersRow(props: RowProps) {
   const navigation = useNavigation();
   const gt = useGT();
   const m = useMessages();
-  const activity = useEnvironmentQuery(
-    composerPullRequests.activity(pullRequestTarget(props.params)),
-  );
+  const activity = usePullRequestActivity(props.params);
   const summary = pullRequestReviewSummary(props.pr, activity.data, m);
   const canWrite = useAtomValue(
     composerPullRequests.requestReviewers.permissionAtom(

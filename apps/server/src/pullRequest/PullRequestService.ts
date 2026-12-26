@@ -1,5 +1,3 @@
-import { isSshRemoteUrl } from "@t3tools/shared/sourceControl";
-import { parseDiffFilePaths } from "@t3tools/source-control-core/server/diffFileRevisions";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -18,6 +16,19 @@ import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
+import * as ProjectService from "../project/ProjectService.ts";
+import * as ServerSettings from "../serverSettings.ts";
+import * as PullRequestFilesViewed from "../persistence/PullRequestFilesViewed.ts";
+import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
+import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
+import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
+import * as PullRequestReadCache from "./PullRequestReadCache.ts";
+import * as PullRequestProviderRegistry from "./PullRequestProviderRegistry.ts";
+import * as ViewedFiles from "./pullRequestViewedFiles.ts";
+import * as FileSystem from "effect/FileSystem";
+import * as ServerConfig from "../config.ts";
+import { isSshRemoteUrl } from "@t3tools/shared/sourceControl";
+import { parseDiffFilePaths } from "@t3tools/source-control-core/server/diffFileRevisions";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import {
@@ -80,6 +91,12 @@ import {
   type PullRequestThreadCommentsInput,
   type PullRequestThreadCommentsResult,
   type PullRequestUpdateInput,
+  type PullRequestUploadAttachmentInput,
+  type PullRequestUploadAttachmentResult,
+  type PullRequestReviewPosition,
+  type PullRequestSaveDraftCommentInput,
+  type PullRequestDiscardDraftCommentInput,
+  type PullRequestDraftCommentLink,
 } from "@t3tools/contracts/pullRequest";
 import {
   type SourceControlProviderInfo,
@@ -90,14 +107,7 @@ import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { foldPullRequestCompletionSearch } from "@t3tools/shared/pullRequestComposerTrigger";
 import { mergeListSlices, parseResumePoint } from "../sourceControl/mergedListPage.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
-
-import * as ProjectService from "../project/ProjectService.ts";
-import * as ServerSettings from "../serverSettings.ts";
-import * as PullRequestFilesViewed from "../persistence/PullRequestFilesViewed.ts";
-import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
-import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import type { SourceControlProviderContext } from "@t3tools/source-control-core/server/SourceControlProvider";
-import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import {
   type ProviderArtifacts,
   type ProviderChangeRequest,
@@ -116,10 +126,12 @@ import {
   type ProviderRepositoryRef,
   PullRequestProviderError,
 } from "@t3tools/source-control-core/server/PullRequestProvider";
-import * as PullRequestReadCache from "./PullRequestReadCache.ts";
-import * as PullRequestProviderRegistry from "./PullRequestProviderRegistry.ts";
-import * as ViewedFiles from "./pullRequestViewedFiles.ts";
 import { toChangeBreakdown } from "./pullRequestChangeBreakdown.ts";
+import {
+  parseThreadSegmentFromAttachmentId,
+  PENDING_ATTACHMENT_THREAD_SEGMENT,
+  resolveAttachmentPathById,
+} from "../attachmentStore.ts";
 
 export interface PullRequestMergeEvent extends PullRequestRef {
   readonly mergedAt: string;
@@ -343,9 +355,18 @@ export class PullRequestService extends Context.Service<
       input: PullRequestRef & { readonly check?: string },
     ) => Effect.Effect<ReadonlyArray<ProviderCheckRerun>, PullRequestError>;
     readonly update: (input: PullRequestUpdateInput) => Effect.Effect<void, PullRequestError>;
+    readonly uploadAttachment: (
+      input: PullRequestUploadAttachmentInput,
+    ) => Effect.Effect<PullRequestUploadAttachmentResult, PullRequestError>;
     readonly comment: (input: PullRequestCommentInput) => Effect.Effect<void, PullRequestError>;
     readonly updateComment: (
       input: PullRequestCommentUpdateInput,
+    ) => Effect.Effect<void, PullRequestError>;
+    readonly saveDraftComment: (
+      input: PullRequestSaveDraftCommentInput,
+    ) => Effect.Effect<PullRequestDraftCommentLink, PullRequestError>;
+    readonly discardDraftComment: (
+      input: PullRequestDiscardDraftCommentInput,
     ) => Effect.Effect<void, PullRequestError>;
     readonly submitReview: (
       input: PullRequestSubmitReviewInput,
@@ -364,7 +385,7 @@ export class PullRequestService extends Context.Service<
       input: PullRequestRef &
         Pick<PullRequestThreadReplyInput, "threadId"> &
         Partial<
-          Pick<PullRequestThreadReplyInput, "body"> &
+          Pick<PullRequestThreadReplyInput, "body" | "pendingReviewId"> &
             Pick<PullRequestThreadResolutionInput, "resolved">
         >,
     ) => Effect.Effect<{ readonly resolutionError?: PullRequestError }, PullRequestError>;
@@ -389,6 +410,34 @@ export class PullRequestService extends Context.Service<
     ) => Effect.Effect<void>;
   }
 >()("t3/pullRequest/PullRequestService") {}
+
+/** The line and side a review position is anchored to; hosts order a range by these. */
+function reviewPositionAnchor(position: PullRequestReviewPosition) {
+  switch (position.kind) {
+    case "added":
+      return { line: position.newLine, side: "right" as const };
+    case "deleted":
+      return { line: position.oldLine, side: "left" as const };
+    case "context":
+      return {
+        line: position.side === "left" ? position.oldLine : position.newLine,
+        side: position.side,
+      };
+  }
+}
+
+function isReversedReviewRange({
+  position,
+  startPosition,
+}: {
+  readonly position: PullRequestReviewPosition;
+  readonly startPosition?: PullRequestReviewPosition | undefined;
+}) {
+  if (startPosition === undefined) return false;
+  const end = reviewPositionAnchor(position);
+  const start = reviewPositionAnchor(startPosition);
+  return start.side === end.side && start.line > end.line;
+}
 
 const VERDICT_LABELS: Record<PullRequestReviewVerdict, string> = {
   comment: "review",
@@ -820,10 +869,19 @@ function withRateLimitBackoff(
       : {
           updateChangeRequest: interactive("updateChangeRequest", api.updateChangeRequest),
         }),
+    ...(api.uploadAttachment === undefined
+      ? {}
+      : { uploadAttachment: interactive("uploadAttachment", api.uploadAttachment) }),
     comment: interactive("comment", api.comment),
     ...(api.updateComment === undefined
       ? {}
       : { updateComment: interactive("updateComment", api.updateComment) }),
+    ...(api.saveDraftComment === undefined
+      ? {}
+      : { saveDraftComment: interactive("saveDraftComment", api.saveDraftComment) }),
+    ...(api.discardDraftComment === undefined
+      ? {}
+      : { discardDraftComment: interactive("discardDraftComment", api.discardDraftComment) }),
     submitReview: interactive("submitReview", api.submitReview),
     listReviewerCandidates: interactive("listReviewerCandidates", api.listReviewerCandidates),
     setReviewerRequest: interactive("setReviewerRequest", api.setReviewerRequest),
@@ -984,6 +1042,8 @@ const make = Effect.gen(function* () {
     }),
   );
   const linkedThreadRefreshes = yield* SubscriptionRef.make(0);
+  const config = yield* ServerConfig.ServerConfig;
+  const fileSystem = yield* FileSystem.FileSystem;
   const registry = yield* PullRequestProviderRegistry.PullRequestProviderRegistry;
   const requirementOf: UnavailableRequirementOf = (kind) =>
     registry.loaded().find((provider) => provider.kind === kind)?.unavailableRequirement;
@@ -2537,6 +2597,9 @@ const make = Effect.gen(function* () {
             ...(changeRequest.rebaseRequired === undefined
               ? {}
               : { rebaseRequired: changeRequest.rebaseRequired }),
+            ...(changeRequest.mergeRequirementsSatisfied === undefined
+              ? {}
+              : { mergeRequirementsSatisfied: changeRequest.mergeRequirementsSatisfied }),
             additions: changeRequest.additions,
             deletions: changeRequest.deletions,
             changedFiles: changeRequest.changedFiles,
@@ -2863,6 +2926,20 @@ const make = Effect.gen(function* () {
                 }),
               );
             }
+            if (
+              input.adminOverride === true &&
+              (input.action !== "merge" ||
+                input.stackNumber !== undefined ||
+                viewer.adminMerge !== true)
+            ) {
+              return Effect.fail(
+                new PullRequestOperationError({
+                  operation: "runAction",
+                  detail:
+                    "Only repository administrators may override merge requirements for a single pull request.",
+                }),
+              );
+            }
             const mergeSettings =
               project.api.mergeMessageRewrite !== undefined &&
               input.stackNumber === undefined &&
@@ -2903,6 +2980,9 @@ const make = Effect.gen(function* () {
                       : { expectedStackHeads: input.expectedStackHeads }),
                     ...(expectedHeadSha === undefined ? {} : { expectedHeadSha }),
                     ...(input.mergeMethod === undefined ? {} : { mergeMethod: input.mergeMethod }),
+                    ...(input.adminOverride === undefined
+                      ? {}
+                      : { adminOverride: input.adminOverride }),
                     ...(input.updateMethod === undefined
                       ? {}
                       : { updateMethod: input.updateMethod }),
@@ -2985,6 +3065,50 @@ const make = Effect.gen(function* () {
       operation,
       detail: `The head is now ${head ?? "unknown"}, not ${expected}. Review the new commits first.`,
     });
+  });
+
+  const uploadAttachment = Effect.fn("PullRequestService.uploadAttachment")(function* (
+    input: PullRequestUploadAttachmentInput,
+  ) {
+    const fail = (detail: string) =>
+      new PullRequestOperationError({ operation: "uploadAttachment", detail });
+    const project = yield* requireProject(input);
+    const upload = project.api.uploadAttachment;
+    if (project.api.capabilities.attachments !== true || upload === undefined)
+      return yield* fail(
+        "This host cannot upload local attachments. Paste a hosted file link instead.",
+      );
+    const viewer = yield* viewerPermissionsOf(project, input, "uploadAttachment");
+    if (!viewer.comment || viewer.attachments !== true)
+      return yield* fail(
+        "You need write access on this repository to upload attachments. Paste a hosted file link instead.",
+      );
+    if (
+      parseThreadSegmentFromAttachmentId(input.attachmentId) !== PENDING_ATTACHMENT_THREAD_SEGMENT
+    )
+      return yield* fail("Select a new attachment to upload.");
+    const path = resolveAttachmentPathById({
+      attachmentsDir: config.attachmentsDir,
+      attachmentId: input.attachmentId,
+    });
+    if (path === null)
+      return yield* fail("The attachment upload has expired. Select the file again.");
+    const stat = yield* fileSystem
+      .stat(path)
+      .pipe(
+        Effect.mapError(() => fail("The attachment upload has expired. Select the file again.")),
+      );
+    if (stat.type !== "File" || stat.size !== BigInt(input.sizeBytes))
+      return yield* fail("The attachment upload is incomplete. Select the file again.");
+    return yield* upload({
+      cwd: project.project.workspaceRoot,
+      repository: project.repository,
+      host: project.host,
+      path,
+      name: input.name,
+      mimeType: input.mimeType,
+      sizeBytes: input.sizeBytes,
+    }).pipe(Effect.mapError(toPullRequestError("uploadAttachment")));
   });
 
   const comment: PullRequestService["Service"]["comment"] = (input) =>
@@ -3114,22 +3238,111 @@ const make = Effect.gen(function* () {
       }),
     );
 
+  const saveDraftComment = Effect.fn("PullRequestService.saveDraftComment")(function* (
+    input: PullRequestSaveDraftCommentInput,
+  ) {
+    const project = yield* requireProject(input);
+    const save = project.api.saveDraftComment;
+    const review = project.api.capabilities.review;
+    if (save === undefined || review.draftComment !== true || !review.inlineComment)
+      return yield* new PullRequestOperationError({
+        operation: "saveDraftComment",
+        detail: "This host cannot save pending review comments.",
+      });
+    if (input.comment.body.trim().length === 0)
+      return yield* new PullRequestOperationError({
+        operation: "saveDraftComment",
+        detail: "A comment cannot be empty.",
+      });
+    if (input.comment.startPosition !== undefined && review.rangeComment !== true)
+      return yield* new PullRequestOperationError({
+        operation: "saveDraftComment",
+        detail: "This host cannot save a comment range.",
+      });
+    if (isReversedReviewRange(input.comment))
+      return yield* new PullRequestOperationError({
+        operation: "saveDraftComment",
+        detail: "The selected comment range is reversed. Select the lines again.",
+      });
+    const viewer = yield* viewerPermissionsOf(project, input, "saveDraftComment");
+    if (!viewer.comment)
+      return yield* new PullRequestOperationError({
+        operation: "saveDraftComment",
+        detail: "You do not have permission to comment on this pull request.",
+      });
+    return yield* save({
+      cwd: project.project.workspaceRoot,
+      repository: project.repository,
+      host: project.host,
+      number: input.number,
+      comment: input.comment,
+    }).pipe(Effect.mapError(toPullRequestError("saveDraftComment")));
+  });
+
+  const discardDraftComment = Effect.fn("PullRequestService.discardDraftComment")(function* (
+    input: PullRequestDiscardDraftCommentInput,
+  ) {
+    const project = yield* requireProject(input);
+    const discard = project.api.discardDraftComment;
+    if (discard === undefined || project.api.capabilities.review.draftComment !== true)
+      return yield* new PullRequestOperationError({
+        operation: "discardDraftComment",
+        detail: "This host cannot discard pending review comments.",
+      });
+    const viewer = yield* viewerPermissionsOf(project, input, "discardDraftComment");
+    if (!viewer.comment)
+      return yield* new PullRequestOperationError({
+        operation: "discardDraftComment",
+        detail: "You do not have permission to discard this comment.",
+      });
+    return yield* discard({
+      cwd: project.project.workspaceRoot,
+      repository: project.repository,
+      host: project.host,
+      number: input.number,
+      reviewId: input.reviewId,
+      commentId: input.commentId,
+      url: input.url,
+    }).pipe(Effect.mapError(toPullRequestError("discardDraftComment")));
+  });
+
   const submitReview: PullRequestService["Service"]["submitReview"] = (input) =>
     requireProject(input).pipe(
       Effect.flatMap((project): Effect.Effect<void, PullRequestError> => {
         const review = project.api.capabilities.review;
         const refuse = (detail: string) =>
           Effect.fail(new PullRequestOperationError({ operation: "submitReview", detail }));
+        if ((input.outdatedComments?.length ?? 0) > 0 && input.pendingReviewId === undefined)
+          return refuse("Refresh the pending review before submitting outdated comments.");
         if (!review.verdicts.includes(input.verdict)) {
           return refuse(`This host cannot ${VERDICT_LABELS[input.verdict]} a change request.`);
         }
+        if (
+          (input.pendingReviewId !== undefined ||
+            (input.outdatedComments?.length ?? 0) > 0 ||
+            input.comments.some((comment) => comment.hostedComment !== undefined)) &&
+          review.draftComment !== true
+        )
+          return refuse("This host cannot submit a saved pending review.");
         if (input.comments.length > 0 && !review.inlineComment) {
           return refuse("This host cannot comment on a line of a change request.");
         }
         if (
+          input.comments.some((comment) => comment.startPosition !== undefined) &&
+          review.rangeComment !== true
+        )
+          return refuse(
+            "This host supports comments on a single line. Select one line to comment.",
+          );
+        if (input.comments.some(isReversedReviewRange))
+          return refuse("The selected comment range is reversed. Select the lines again.");
+        // A verdict with nothing attached to it is a request every host rejects, and doing so
+        // here says which of the two is missing rather than reporting the host's refusal.
+        if (
           input.verdict !== "approve" &&
           input.body.trim().length === 0 &&
-          input.comments.length === 0
+          input.comments.length === 0 &&
+          input.pendingReviewId === undefined
         ) {
           return refuse("A review needs a summary or at least one comment.");
         }
@@ -3142,7 +3355,10 @@ const make = Effect.gen(function* () {
                 } a change request.`,
               );
             }
-            if (input.comments.length > 0 && !viewer.comment) {
+            if (
+              (input.comments.length > 0 || (input.outdatedComments?.length ?? 0) > 0) &&
+              !viewer.comment
+            ) {
               return refuse(
                 "You need write access on this repository to comment on a line of a change request.",
               );
@@ -3156,6 +3372,10 @@ const make = Effect.gen(function* () {
                     host: project.host,
                     number: input.number,
                     verdict: input.verdict,
+                    ...(input.pendingReviewId === undefined
+                      ? {}
+                      : { pendingReviewId: input.pendingReviewId }),
+                    ...(input.outdatedComments ? { outdatedComments: input.outdatedComments } : {}),
                     body: input.body,
                     comments: input.comments,
                     ...(expectedHeadSha === undefined ? {} : { expectedHeadSha }),
@@ -3218,7 +3438,13 @@ const make = Effect.gen(function* () {
         });
       }
       yield* api
-        .replyToThread({ ...thread, body })
+        .replyToThread({
+          ...thread,
+          body,
+          ...(input.pendingReviewId === undefined
+            ? {}
+            : { pendingReviewId: input.pendingReviewId }),
+        })
         .pipe(Effect.mapError(toPullRequestError("replyToThread")));
     }
     if (resolved === undefined) return {};
@@ -5413,8 +5639,11 @@ const make = Effect.gen(function* () {
     checkLogs,
     rerunChecks,
     update: invalidatedByMutation(update),
+    uploadAttachment,
     comment: invalidatedByMutation(comment),
     updateComment: invalidatedByMutation(updateComment),
+    saveDraftComment: invalidatedByMutation(saveDraftComment),
+    discardDraftComment: invalidatedByMutation(discardDraftComment),
     submitReview: invalidatedByMutation(submitReview),
     replyToThread: Function.flow(writeToThread, Effect.asVoid),
     setThreadResolution: Function.flow(writeToThread, Effect.asVoid),

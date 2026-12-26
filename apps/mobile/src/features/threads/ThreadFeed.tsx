@@ -4409,10 +4409,10 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
           markdownLinkRequest.current?.abort();
           void Haptics.selectionAsync();
           setReviewSelectedSectionIdForThread(ref, getReviewSectionIdForCheckpoint(found.summary));
-          navigation.navigate("ThreadReview", {
+          navigation.navigate("ThreadReviewFile", {
             ...ref,
-            turnCount: found.summary.checkpointTurnCount,
-            path: found.path,
+            reviewSectionId: getReviewSectionIdForCheckpoint(found.summary),
+            reviewFilePath: found.path,
           });
           return;
         }

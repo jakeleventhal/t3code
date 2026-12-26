@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { IsoDateTime } from "@t3tools/contracts/baseSchemas";
 import type { PullRequestActivity, PullRequestActor } from "@t3tools/contracts/pullRequest";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
-import { DEFAULT_ACTIVITY_FILTER, filterPullRequestActivity } from "./pullRequestActivityFilter.ts";
+import { DEFAULT_ACTIVITY_FILTER, filterPullRequestActivity } from "./reviewActivity.ts";
 
 const date = IsoDateTime.make("2026-10-11T00:00:00.000Z");
 const human: PullRequestActor = { login: "reader", name: null, avatarUrl: null };
@@ -61,6 +61,39 @@ describe("mobile activity filters", () => {
       ).activity.comments.map((entry) => entry.id);
     expect(visible("github")).toEqual(["approved", "changes"]);
     expect(visible("gitlab")).toEqual(["approved", "changes", "withdrawn", "human"]);
+  });
+  it("keeps partially loaded bot discussions visible", () => {
+    const thread = {
+      ...activity.reviewThreads[0]!,
+      isResolved: false,
+      comments: [comment("bot-reply", bot)],
+    };
+    for (const incomplete of [{ commentCount: 2 }, { nextCommentsCursor: "next" }]) {
+      const result = filterPullRequestActivity(
+        { ...activity, reviewThreads: [{ ...thread, ...incomplete }] },
+        DEFAULT_ACTIVITY_FILTER,
+      );
+      expect(result.activity.reviewThreads).toHaveLength(1);
+    }
+    expect(
+      filterPullRequestActivity({ ...activity, reviewThreads: [thread] }, DEFAULT_ACTIVITY_FILTER)
+        .activity.reviewThreads,
+    ).toEqual([]);
+  });
+
+  it("keeps bot review verdicts when bot comments are hidden", () => {
+    const result = filterPullRequestActivity(
+      {
+        ...activity,
+        comments: [
+          comment("approved", bot, "APPROVED"),
+          comment("changes", bot, "CHANGES_REQUESTED"),
+          comment("commented", bot, "COMMENTED"),
+        ],
+      },
+      DEFAULT_ACTIVITY_FILTER,
+    );
+    expect(result.activity.comments.map((entry) => entry.id)).toEqual(["approved", "changes"]);
   });
 
   it("counts hidden comments, threads, and commits", () => {

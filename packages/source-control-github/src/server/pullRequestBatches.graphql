@@ -8,6 +8,7 @@ fragment PullRequestSummaryFieldsBase on PullRequest {
   state
   isDraft
   mergeable
+  mergeStateStatus
   reviewDecision
   additions
   deletions
@@ -153,6 +154,7 @@ query PullRequestWatchFingerprint(
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       ...WatchFields
+      mergeStateStatus
       # totalCount ignores itemTypes and counts every timeline item; filteredCount honours it.
       mergeQueueRemovals: timelineItems(itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT])
         @include(if: $mergeQueue) {

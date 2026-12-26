@@ -1,16 +1,17 @@
 import type {
   PullRequestReaction,
   PullRequestReactionContent,
+  PullRequestDetail,
 } from "@t3tools/contracts/pullRequest";
 import { describe, expect, it } from "vite-plus/test";
-
+import { EMPTY_PENDING_REACTIONS, togglePullRequestReaction } from "./reviewReactions.ts";
+import { reuseUnchanged } from "./state/serverConfigProjection.ts";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import {
   applyPendingPullRequestReactions,
-  EMPTY_PENDING_REACTIONS,
+  canReactPullRequestComment,
   retainPendingPullRequestReactions,
-  togglePullRequestReaction,
-} from "./pullRequestReactions.ts";
-import { reuseUnchanged } from "./state/serverConfigProjection.ts";
+} from "./reviewReactions.ts";
 
 function reaction(overrides: Partial<PullRequestReaction> = {}): PullRequestReaction {
   return {
@@ -21,6 +22,34 @@ function reaction(overrides: Partial<PullRequestReaction> = {}): PullRequestReac
     ...overrides,
   };
 }
+
+describe("comment reaction permissions", () => {
+  it("excludes only GitCafe review summaries from comment reactions", () => {
+    const detail = {
+      provider: SourceControlProviderKind.make("gitcafe"),
+      capabilities: {
+        diff: true,
+        comment: true,
+        actions: [],
+        mergeMethods: [],
+        search: true,
+        reactions: true,
+        review: { inlineComment: true, reply: true, resolve: true, verdicts: [] },
+        reviewers: { request: true, listCandidates: true },
+      },
+    } satisfies Pick<PullRequestDetail, "provider" | "capabilities">;
+
+    expect(canReactPullRequestComment(detail, { kind: "issue-comment" })).toBe(true);
+    expect(canReactPullRequestComment(detail, { kind: "review-comment" })).toBe(true);
+    expect(
+      canReactPullRequestComment(
+        { ...detail, provider: SourceControlProviderKind.make("github") },
+        { kind: "review" },
+      ),
+    ).toBe(true);
+    expect(canReactPullRequestComment(detail, { kind: "review" })).toBe(false);
+  });
+});
 
 describe("pending reactions", () => {
   const pending = (entries: ReadonlyArray<readonly [PullRequestReactionContent, boolean]>) =>
@@ -97,5 +126,13 @@ describe("pending reactions", () => {
     const reported = [reaction({ count: 2, viewerHasReacted: true })];
     entries = retainPendingPullRequestReactions(reported, entries);
     expect(applyPendingPullRequestReactions(reported, entries)).toEqual(reported);
+  });
+
+  it("ignores a pending state the host has already caught up with", () => {
+    const reactions = [reaction({ count: 3, viewerHasReacted: true })];
+    expect(applyPendingPullRequestReactions(reactions, pending([["heart", true]]))).toEqual(
+      reactions,
+    );
+    expect(applyPendingPullRequestReactions([], pending([["heart", false]]))).toEqual([]);
   });
 });

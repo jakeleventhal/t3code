@@ -1,10 +1,10 @@
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Dialog from "../../components/ui/Dialog";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useAtomValue } from "@effect/atom-react";
 import { visibleLinkedThreads } from "@t3tools/client-runtime/state/threads";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useMessages, useGT, select } from "gt-react-native";
+import { useMessages, useGT, select, msg } from "gt-react-native";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import * as Dialog from "../../components/ui/Dialog";
 import {
   StackActions,
   useNavigation,
@@ -20,6 +20,7 @@ import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   PullRequestDetail,
   PullRequestLinkedThreadsResult,
+  PullRequestReviewPosition,
 } from "@t3tools/contracts/pullRequest";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
@@ -50,8 +51,84 @@ import {
   pullRequestComposerContext,
   type PullRequestAgentTask,
 } from "@t3tools/client-runtime/pull-request-agent-tasks";
+import type { ReviewCommentContextRecord } from "@t3tools/contracts/composerContext";
+import { pendingReviewCommentComposerContext } from "../../lib/composerContext";
+import { showComposerInsertNotice } from "./composer-insert-notice";
+import { reviewPositionLabel } from "./pullRequestDiffComments";
 
 type LinkedThread = PullRequestLinkedThreadsResult["threads"][number];
+type DraftKey = Parameters<typeof getComposerDraftSnapshot>[0];
+
+const TOO_MUCH_CONTEXT = msg`Remove some context from this thread's draft, then try again.`;
+
+function pullRequestMetadata(pr: PullRequestDetail) {
+  return {
+    number: pr.number,
+    title: pr.title,
+    url: pr.url,
+    headBranch: pr.headBranch,
+    baseBranch: pr.baseBranch,
+    state: pr.state,
+    isDraft: pr.isDraft,
+  };
+}
+
+function appendContext(draftKey: DraftKey, record: ReviewCommentContextRecord) {
+  const draft = getComposerDraftSnapshot(draftKey);
+  return insertComposerDraftContext(
+    draftKey,
+    {
+      text: `${formatComposerContextReference(record)} `,
+      context: { version: 1, records: [record] },
+    },
+    { text: draft.text, start: draft.text.length, end: draft.text.length },
+  );
+}
+
+/** The pull request is attached once per draft; false when the draft already holds too much context. */
+function attachPullRequestContext(
+  draftKey: DraftKey,
+  pr: PullRequestDetail,
+  filePath: string | undefined,
+) {
+  const context = pullRequestComposerContext(pullRequestMetadata(pr), uuidv4(), filePath);
+  const attached = getComposerDraftSnapshot(draftKey).context?.records.some(
+    (record) =>
+      record.kind === "review-comment" &&
+      "pullRequest" in record &&
+      record.pullRequest?.url === pr.url &&
+      record.filePath === context.filePath,
+  );
+  return attached || appendContext(draftKey, context);
+}
+
+function reviewPositionLine(position: PullRequestReviewPosition) {
+  return "newLine" in position ? position.newLine : position.oldLine;
+}
+
+export function pendingCommentComposerContext(
+  pr: PullRequestDetail,
+  comment: {
+    readonly path: string;
+    readonly body: string;
+    readonly code?: string;
+    readonly position: PullRequestReviewPosition;
+    readonly startPosition?: PullRequestReviewPosition;
+  },
+) {
+  return pendingReviewCommentComposerContext(
+    pullRequestMetadata(pr),
+    {
+      path: comment.path,
+      body: comment.body,
+      ...(comment.code === undefined ? {} : { code: comment.code }),
+      rangeLabel: reviewPositionLabel(comment.position, comment.startPosition),
+      startLine: reviewPositionLine(comment.startPosition ?? comment.position),
+      endLine: reviewPositionLine(comment.position),
+    },
+    uuidv4(),
+  );
+}
 
 export function usePullRequestThreads(
   params: PullRequestParams,
@@ -71,6 +148,23 @@ export function usePullRequestThreads(
   const route = useRoute();
   // The iOS synthetic workspace parent's focus differs from the visible detail's focus.
   const focused = useNavigationState((state) => state.routes[state.index]?.key === route.key);
+  // The thread this pull request was opened over, if any: "Add to composer" writes into its draft.
+  const threadBehind = useNavigationState((state) => {
+    const index = state.routes.findIndex((candidate) => candidate.key === route.key);
+    for (let position = index - 1; position >= 0; position -= 1) {
+      const candidate = state.routes[position];
+      const routeParams = candidate?.params as
+        | { readonly environmentId?: unknown; readonly threadId?: unknown }
+        | undefined;
+      if (
+        candidate?.name === "Thread" &&
+        typeof routeParams?.threadId === "string" &&
+        routeParams.environmentId === params.environmentId
+      )
+        return routeParams.threadId;
+    }
+    return null;
+  });
   const relations = useEnvironmentQuery(
     pr && supported && focused ? composerPullRequests.linkedThreads(reference) : null,
   );
@@ -105,7 +199,11 @@ export function usePullRequestThreads(
     navigation.dispatch(StackActions.push("Thread", destination));
   };
   const [busy, setBusy] = useState(false);
-  const ask = async (thread?: LinkedThread, task: PullRequestAgentTask = "ask") => {
+  const ask = async (
+    thread?: LinkedThread,
+    task: PullRequestAgentTask = "ask",
+    commentMarkdown?: string,
+  ) => {
     if (!pr || !canAsk || pending.current) return;
     const terminology = sourceControlClients.get(pr.provider).changeRequest;
     pending.current = true;
@@ -139,44 +237,14 @@ export function usePullRequestThreads(
             pullRequestReference: pr.url,
           },
         });
-      const context = pullRequestComposerContext(
-        {
-          number: pr.number,
-          title: pr.title,
-          url: pr.url,
-          headBranch: pr.headBranch,
-          baseBranch: pr.baseBranch,
-          state: pr.state,
-          isDraft: pr.isDraft,
-        },
-        uuidv4(),
-        filePath,
-      );
-      const draft = getComposerDraftSnapshot(draftKey);
-      const attached = draft.context?.records.some(
-        (record) =>
-          record.kind === "review-comment" &&
-          "pullRequest" in record &&
-          record.pullRequest?.url === pr.url &&
-          record.filePath === context.filePath,
-      );
-      if (
-        !attached &&
-        !insertComposerDraftContext(
-          draftKey,
-          {
-            text: `${formatComposerContextReference(context)} `,
-            context: { version: 1, records: [context] },
-          },
-          { text: draft.text, start: draft.text.length, end: draft.text.length },
-        )
-      )
-        throw new Error(gt`Remove some context from this thread's draft, then try again.`);
+      if (!attachPullRequestContext(draftKey, pr, filePath)) throw new Error(m(TOO_MUCH_CONTEXT));
       const withContext = getComposerDraftSnapshot(draftKey);
       setComposerDraftText(
         draftKey,
         appendPullRequestAgentPrompt(
-          withContext.text,
+          commentMarkdown
+            ? `${withContext.text.trimEnd()}\n\n${commentMarkdown}`
+            : withContext.text,
           task,
           terminology,
           previousPrompts.current.get(draftKey),
@@ -199,13 +267,50 @@ export function usePullRequestThreads(
       );
     }
   };
+  const canAddToComposer = threadBehind !== null && canAsk;
+  /** Desktop's "Add to composer": into the thread behind this pull request, without leaving it. */
+  const addToComposer = async (input: {
+    readonly markdown?: string;
+    readonly context?: ReviewCommentContextRecord;
+    readonly filePath?: string;
+  }) => {
+    if (!pr || threadBehind === null || !canAsk || pending.current) return false;
+    pending.current = true;
+    setBusy(true);
+    const draftKey = scopedThreadKey(target.environmentId, ThreadId.make(threadBehind));
+    const result = await settlePromise(async () => {
+      await waitForComposerDraftsLoaded();
+      if (!attachPullRequestContext(draftKey, pr, input.filePath ?? filePath))
+        throw new Error(m(TOO_MUCH_CONTEXT));
+      if (input.context && !appendContext(draftKey, input.context))
+        throw new Error(m(TOO_MUCH_CONTEXT));
+      if (input.markdown) {
+        const draft = getComposerDraftSnapshot(draftKey);
+        setComposerDraftText(draftKey, `${draft.text.trimEnd()}\n\n${input.markdown}\n\n`);
+      }
+    });
+    pending.current = false;
+    setBusy(false);
+    if (AsyncResult.isFailure(result)) {
+      const cause = squashAtomCommandFailure(result);
+      Dialog.alert(
+        gt`Couldn't add to the composer`,
+        cause instanceof Error ? (errorDisplayMessage(cause, m) ?? cause.message) : gt`Try again.`,
+      );
+      return false;
+    }
+    showComposerInsertNotice({ environmentId: params.environmentId, threadId: threadBehind });
+    return true;
+  };
   return {
     ...relations,
     threads,
     canAsk,
+    canAddToComposer,
     canWatch: config?.environment.capabilities.threadPullRequestWatch === true,
     busy,
     ask,
+    addToComposer,
     openThread,
   };
 }
