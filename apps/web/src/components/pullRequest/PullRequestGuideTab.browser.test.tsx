@@ -378,7 +378,7 @@ it("leaves a non-Latin key to a shortcut configured on it", async () => {
     bubbles: true,
     cancelable: true,
   });
-  const nextStop = screen.getByRole("button", { name: "Next stop" }).element();
+  const nextStop = screen.getByRole("button", { name: "Next chapter" }).element();
   (nextStop as HTMLElement).focus();
   nextStop.dispatchEvent(russianJ);
   expect(russianJ.defaultPrevented).toBe(false);

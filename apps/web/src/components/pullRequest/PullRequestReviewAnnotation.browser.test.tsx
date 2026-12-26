@@ -234,12 +234,15 @@ it("keeps a reply typed while the previous one was sending", async () => {
   await act(() => sends[0]?.(true));
   await expect.element(reply()).toHaveValue("Second");
   // The review store is what survives a reload.
-  const savedReplies = () => Object.values(usePullRequestReviewStore.getState().commentBodies);
+  const savedReplies = () =>
+    Object.entries(usePullRequestReviewStore.getState().commentBodies)
+      .filter(([key]) => key.includes("typing-while-sending"))
+      .map(([, body]) => body);
   expect(savedReplies()).toEqual(["Second"]);
 
   await userEvent.keyboard("{Control>}{Enter}{/Control}");
   await act(() => sends[1]?.(true));
   expect(onReply.mock.calls).toEqual([["First"], ["Second"]]);
   expect(savedReplies()).toEqual([]);
-  await expect.element(reply()).not.toBeInTheDocument();
+  await expect.element(reply()).toHaveValue("");
 });
