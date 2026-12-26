@@ -29,6 +29,7 @@ const statusByPhase = {
   completed: "Done",
   failed: "Failed",
   stale: "Waiting",
+  woke: "Woke",
 } satisfies Record<AgentActivityRowProps["phase"], string>;
 
 function isActive(row: AgentActivityRowProps): boolean {

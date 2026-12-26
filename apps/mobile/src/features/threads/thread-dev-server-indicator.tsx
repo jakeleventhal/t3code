@@ -1,5 +1,5 @@
 import { useGT } from "gt-react-native";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { memo, useCallback, useMemo } from "react";
 import { Alert, Pressable } from "react-native";
 import * as Option from "effect/Option";

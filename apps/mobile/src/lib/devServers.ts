@@ -1,7 +1,7 @@
 import { msg, mSource } from "gt-react-native";
 import type { MessageResolver } from "../i18n/messages";
 import { isLocalLoopbackHost, isPrivateNetworkHost } from "@t3tools/shared/hostClassification";
-import type { DiscoveredLocalServer } from "@t3tools/contracts";
+import type { DiscoveredLocalServer } from "@t3tools/contracts/preview";
 import { isLoopbackHost, normalizePreviewUrl } from "@t3tools/shared/preview";
 
 export interface ResolvedDevServer {

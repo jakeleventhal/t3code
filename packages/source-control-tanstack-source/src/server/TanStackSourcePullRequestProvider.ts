@@ -343,9 +343,11 @@ export const make = Effect.gen(function* () {
           ? ("conflicting" as const)
           : ("unknown" as const),
     autoMergeEnabled: pull.autoMerge != null,
-    ...(pull.autoMerge?.method === "merge" || pull.autoMerge?.method === "squash"
-      ? { autoMergeMethod: pull.autoMerge.method }
-      : {}),
+    ...(pull.autoMerge?.method === "merge"
+      ? { autoMergeMethod: "merge" as const }
+      : pull.autoMerge?.method === "squash"
+        ? { autoMergeMethod: "squash" as const }
+        : {}),
   });
 
   const readStack = Effect.fn("TanStackSourcePullRequestProvider.readStack")(function* (
@@ -489,6 +491,7 @@ export const make = Effect.gen(function* () {
         const index = stack?.members.findIndex((member) => member.number === pull.number) ?? -1;
         const detail: ProviderChangeRequestDetail = {
           ...toSummary(pull, input),
+          headSha: pull.headSha,
           ...(stack !== null && stack.members.length > 1 && index >= 0
             ? {
                 stack: {

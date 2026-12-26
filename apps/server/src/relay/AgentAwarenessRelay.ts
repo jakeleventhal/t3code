@@ -95,6 +95,11 @@ function shouldPublishAgentAwarenessEvent(
     case "thread.snoozed":
     case "thread.unsnoozed":
     case "thread.settled":
+    case "thread.unsettled":
+    case "thread.pinned":
+    case "thread.visited":
+    case "thread.visit-recorded":
+    case "thread.marked-unread":
     case "thread.model-selection-updated":
     case "thread.provider-switched":
     case "run.created":
@@ -103,19 +108,13 @@ function shouldPublishAgentAwarenessEvent(
     case "subagent.updated":
     case "provider-thread.updated":
       return true;
-    // Unsettling must not re-alert a dismissed result.
-    case "thread.unsettled":
     case "thread.guest-share-updated":
     case "thread.auto-settle-set":
-    case "thread.pinned":
     case "thread.unpinned":
     case "thread.pin-reordered":
     case "thread.active-reordered":
     case "thread.tags-updated":
     case "thread.tool-overrides-updated":
-    case "thread.visited":
-    case "thread.visit-recorded":
-    case "thread.marked-unread":
     case "thread.runtime-mode-updated":
     case "thread.interaction-mode-updated":
     case "run.background-work-cancelled":
@@ -449,10 +448,12 @@ export function resolveAgentAwarenessRelayActiveThreadIds(input: {
         thread,
         now: input.now,
       });
-      return state !== null ||
+      return (
+        (state !== null && state.phase !== "completed" && state.phase !== "failed") ||
         (thread.snoozedUntil?.epochMilliseconds ?? 0) > input.now ||
         (thread.latestRunCompletedAt != null &&
-          input.now - DateTime.toEpochMillis(thread.updatedAt) <= RELAY_RETAINED_RESULT_WINDOW_MS);
+          input.now - DateTime.toEpochMillis(thread.updatedAt) <= RELAY_RETAINED_RESULT_WINDOW_MS)
+      );
     })
     .map((thread) => thread.id);
 }
@@ -832,7 +833,7 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
         (completedAt !== undefined &&
           previousTerminal?.completedAt === completedAt &&
           previousTerminal.phase === snapshot.state.phase) ||
-        (!publishedStateByThread.has(threadId) &&
+        (!relayMayHoldRow &&
           Option.isSome(thread) &&
           !terminalWorkSinceStart(thread.value, startedAt)));
     if (

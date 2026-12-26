@@ -5,7 +5,6 @@ import * as NodeCrypto from "node:crypto";
 import { beforeEach, vi } from "vite-plus/test";
 import { describe, expect, it } from "@effect/vitest";
 import Constants from "expo-constants";
-import { makeRelayDeviceRegistrationRequest } from "./registrationPayload";
 import type { LiveActivity } from "expo-widgets";
 import * as DateTime from "effect/DateTime";
 import * as TestClock from "effect/testing/TestClock";
@@ -26,7 +25,7 @@ import type { EnvironmentShellState } from "@t3tools/client-runtime/state/shell"
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
-import type { RelayAgentActivitySnapshotResponse, RelayAgentActivityAggregateState } from "@t3tools/contracts/relay";
+import type { RelayAgentActivitySnapshotResponse } from "@t3tools/contracts/relay";
 import { verifyDpopProof } from "@t3tools/shared/dpop";
 import * as Dpop from "../cloud/dpop";
 import * as ManagedRelayLayer from "../cloud/managedRelayLayer";

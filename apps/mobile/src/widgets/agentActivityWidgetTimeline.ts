@@ -67,8 +67,7 @@ export function agentActivityText(
         )}`,
       ),
     ),
-    working: countTable(maxCount, (count) => resolve(msg`${{ count }} working`)),
-    completed: countTable(maxCount, (count) => resolve(msg`${{ count }} done`)),
+    finished: countTable(maxCount, (count) => resolve(msg`${{ count }} done`)),
     needAttention: countTable(maxCount, (count) =>
       resolve(
         msg`${plural(

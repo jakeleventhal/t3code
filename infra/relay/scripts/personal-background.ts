@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off preferSchemaOverJson:off globalConsole:off globalTimers:off - Standalone Node transport, disk queue and process lifecycle boundary.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-timers -- Standalone Node transport, disk queue and process lifecycle boundary.
 /** Private background delivery; T3 Connect discovery and tunnels stay on their existing relay. */
 import * as NodeHttp from "node:http";
 import * as NodeFSP from "node:fs/promises";
@@ -10,7 +10,11 @@ import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as Undici from "@effect/platform-node/Undici";
 import * as PgClient from "@effect/sql-pg/PgClient";
 import * as Drizzle from "drizzle-orm/effect-postgres";
+import * as Clock from "effect/Clock";
+import * as Signature from "effect/crypto/Signature";
 import * as Effect from "effect/Effect";
+import * as Jwk from "effect/jose/Jwk";
+import * as Jwt from "effect/jose/Jwt";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Redacted from "effect/Redacted";
@@ -40,6 +44,7 @@ import * as Endpoints from "../src/environments/ManagedEndpointProvider.ts";
 import * as Credentials from "../src/environments/EnvironmentCredentials.ts";
 import * as Signatures from "../src/environments/EnvironmentPublishSignatures.ts";
 import * as Dpop from "../src/auth/DpopProofs.ts";
+import * as IdentityProvider from "../src/auth/IdentityProvider.ts";
 import * as CloudMintSigner from "../src/auth/CloudMintSigner.ts";
 import { SignedApnsDeliveryJob } from "../src/agentActivity/apnsDeliveryJobs.ts";
 import * as RelayTokens from "../src/auth/RelayTokens.ts";
@@ -85,6 +90,7 @@ const config = Config.layer({
   apnsDeliveryJobSigningSecret: Redacted.make(settings.jobSigningSecret),
   managedEndpointBaseDomain: undefined,
   managedEndpointNamespace: undefined,
+  managedEndpointConnectorTokenKey: Redacted.make(""),
   apns: {
     teamId: "BNKA7GN2H2",
     keyId: settings.apnsKeyId,
@@ -92,6 +98,77 @@ const config = Config.layer({
     bundleId: "com.jakeleventhal.t3code",
     environment: "sandbox",
   },
+});
+const personalIdentity = Layer.effect(
+  IdentityProvider.IdentityProvider,
+  Effect.gen(function* () {
+    const key = yield* Jwk.importSpki(settings.clerkJwtPublicKey, "RS256");
+    const signature = yield* Signature.Signature;
+    return IdentityProvider.IdentityProvider.of({
+      verifySessionToken: Effect.fn("PersonalRelay.verifySessionToken")((token) =>
+        Jwt.verify(
+          Schema.Struct({
+            sub: Schema.NonEmptyString,
+            aud: Schema.Union([Schema.String, Schema.Array(Schema.String)]),
+          }),
+          token,
+          key,
+          {
+            issuer: "https://clerk.t3.codes",
+            audience: "t3-code-relay",
+            subject: settings.allowedUserId,
+            requiredClaims: ["iss", "aud", "sub", "exp"],
+          },
+        ).pipe(
+          Effect.provideService(Signature.Signature, signature),
+          Effect.map(({ claims }) => claims),
+          Effect.mapError(
+            (cause) =>
+              new IdentityProvider.IdentityProviderError({
+                operation: "verify_session_token",
+                cause,
+              }),
+          ),
+        ),
+      ),
+      verifyOAuthToken: Effect.fn("PersonalRelay.verifyOAuthToken")(() =>
+        Effect.fail(
+          new IdentityProvider.IdentityProviderError({
+            operation: "verify_oauth_token",
+            cause: "The private relay requires a pinned session token.",
+          }),
+        ),
+      ),
+      getUserEmails: Effect.fn("PersonalRelay.getUserEmails")(() =>
+        Effect.fail(
+          new IdentityProvider.IdentityProviderError({
+            operation: "get_user",
+            cause: "The private relay does not query Clerk user records.",
+          }),
+        ),
+      ),
+    });
+  }),
+);
+const publishRateLimit = Layer.sync(Publisher.AgentActivityPublishRateLimiter, () => {
+  const windows = new Map<string, number>();
+  let resetAt = 0;
+  return {
+    allow: Effect.fn("PersonalRelay.allowActivityPublish")((environmentId) =>
+      Clock.currentTimeMillis.pipe(
+        Effect.map((now) => {
+          if (now >= resetAt) {
+            windows.clear();
+            resetAt = now + Publisher.AGENT_ACTIVITY_PUBLISH_RATE_LIMIT.periodSeconds * 1_000;
+          }
+          const count = windows.get(environmentId) ?? 0;
+          if (count >= Publisher.AGENT_ACTIVITY_PUBLISH_RATE_LIMIT.limit) return false;
+          windows.set(environmentId, count + 1);
+          return true;
+        }),
+      ),
+    ),
+  };
 });
 const queue = Queue.layer.pipe(
   Layer.provide(
@@ -123,6 +200,8 @@ const http = NodeHttpClient.layerUndiciNoDispatcher.pipe(
 const services = Layer.empty.pipe(
   Layer.provideMerge(Mobile.layer),
   Layer.provideMerge(Publisher.layer),
+  Layer.provideMerge(publishRateLimit),
+  Layer.provideMerge(personalIdentity),
   Layer.provideMerge(
     Deliveries.layer.pipe(
       Layer.provideMerge(Widgets.layer.pipe(Layer.provide(NodeWidgetRevocationRateLimiter.layer))),
@@ -137,7 +216,7 @@ const services = Layer.empty.pipe(
       ),
       process: Effect.fn("Fcm.FcmDeliveries.process")(() =>
         Effect.fail(
-          new Fcm.FcmDeliveryError({ operation: "decode-job", cause: "iOS-only personal relay" }),
+          new Fcm.FcmDeliveryError({ operation: "enqueue", cause: "iOS-only personal relay" }),
         ),
       ),
     }),
@@ -199,6 +278,9 @@ const endpoints = Layer.succeed(Endpoints.ManagedEndpointProvider, {
     Effect.succeed(false),
   ),
   release: Effect.fn("Endpoints.ManagedEndpointProvider.release")(() => Effect.succeed(false)),
+  releaseWithOutcome: Effect.fn("Endpoints.ManagedEndpointProvider.releaseWithOutcome")(() =>
+    Effect.succeed("kept" as const),
+  ),
 });
 const api = HttpApiBuilder.layer(backgroundApi).pipe(
   Layer.provide(

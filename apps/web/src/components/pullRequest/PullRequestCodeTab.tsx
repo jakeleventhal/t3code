@@ -1,6 +1,3 @@
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as Atom from "effect/reactivity/Atom";
-import * as Schema from "effect/Schema";
 import pullRequestCodeTabCss from "./pullRequestCodeTab.css?inline";
 import {
   EMPTY_PULL_REQUEST_DIFF_FOLDS,
@@ -57,6 +54,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 import {
   memo,
+  useCallback,
   useContext,
   useEffect,
   useEffectEvent,
@@ -375,6 +373,15 @@ function reviewThreadsByPath(threads: ReadonlyArray<PullRequestReviewThread>) {
 
 // A changed slot renderer, such as for new conversations, runs every mounted file's slots again;
 // memo keeps a header from rendering while its own props are unchanged.
+const DiffLineReviewThreads = memo(
+  InlineReviewThreads,
+  (previous, next) =>
+    previous.renderThread === next.renderThread &&
+    previous.revealedThreadId === next.revealedThreadId &&
+    previous.threads.length === next.threads.length &&
+    previous.threads.every((thread, index) => thread === next.threads[index]),
+);
+
 const FileCollapseToggle = memo(function FileCollapseToggle({
   fileKey,
   collapsed,
@@ -813,6 +820,7 @@ function PullRequestCodeTab({
     reference,
   );
   const pendingComments = reviewReady ? storedPendingComments : NO_PENDING_COMMENTS;
+  const addReviewComment = useStableCallback(addComment);
   const replyToThread = useAtomCommand(pullRequestEnvironment.replyToThread, {
     reportFailure: false,
   });
@@ -861,28 +869,6 @@ function PullRequestCodeTab({
   const withheldInput = { ...reference, ...(commit === null ? {} : { commit }) };
   const withheldFileDiff = (path: string) =>
     pullRequestEnvironment.diff({ environmentId, input: { ...withheldInput, path } });
-  const refreshDiff = useEffectEvent(() => {
-    // Keeping slices mounted preserves scroll while every one of them is read again.
-    setSliceState({ key: scopeKey, cursor: null, slices: loadedSlices, reread: [] });
-    setRefreshedScopeKeys((keys) => (keys.has(scopeKey) ? keys : new Set(keys).add(scopeKey)));
-    for (const pageCursor of new Set([null, cursor, ...loadedSlices.map((slice) => slice.cursor)]))
-      atomRegistry.refresh(diffPage(pageCursor));
-    for (const path of withheldPaths) atomRegistry.refresh(withheldFileDiff(path));
-    refreshFilesViewed();
-  });
-  const appliedRefresh = useRef({ refreshToken, backgroundRefreshToken });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a new refresh token refetches the loaded diff pages and viewed files
-  useEffect(() => {
-    const applied = appliedRefresh.current;
-    if (
-      applied.refreshToken === refreshToken &&
-      applied.backgroundRefreshToken === backgroundRefreshToken
-    )
-      return;
-    appliedRefresh.current = { refreshToken, backgroundRefreshToken };
-    refreshDiff();
-  }, [refreshToken, backgroundRefreshToken]);
-
   const {
     parsedSlices,
     loadedFiles: pagedFiles,
@@ -1022,6 +1008,28 @@ function PullRequestCodeTab({
     isViewed: isFileViewed,
     isStale: isFileViewedStale,
   } = filesViewed;
+  const refreshDiff = useEffectEvent(() => {
+    // Keeping slices mounted preserves scroll while every one of them is read again.
+    setSliceState({ key: scopeKey, cursor: null, slices: loadedSlices, reread: [] });
+    setRefreshedScopeKeys((keys) => (keys.has(scopeKey) ? keys : new Set(keys).add(scopeKey)));
+    for (const pageCursor of new Set([null, cursor, ...loadedSlices.map((slice) => slice.cursor)]))
+      atomRegistry.refresh(diffPage(pageCursor));
+    for (const path of withheldPaths) atomRegistry.refresh(withheldFileDiff(path));
+    refreshFilesViewed();
+  });
+  const appliedRefresh = useRef({ refreshToken, backgroundRefreshToken });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a new refresh token refetches the loaded diff pages and viewed files
+  useEffect(() => {
+    const applied = appliedRefresh.current;
+    if (
+      applied.refreshToken === refreshToken &&
+      applied.backgroundRefreshToken === backgroundRefreshToken
+    )
+      return;
+    appliedRefresh.current = { refreshToken, backgroundRefreshToken };
+    refreshDiff();
+  }, [refreshToken, backgroundRefreshToken]);
+
   // What a slice withheld: the host declining to inline part of it, or a patch the viewer could
   // not structure and so dropped. Neither says anything about there being more to fetch.
   const withheldContent =
@@ -1671,89 +1679,112 @@ function PullRequestCodeTab({
     },
   );
 
-  const renderThreadCard = (thread: PullRequestReviewThread, hidden?: boolean) => (
-    <ReviewThreadCard
-      // Host thread ids can collide across pull requests.
-      key={`${reference.projectId}#${reference.number}:${thread.id}`}
-      thread={thread}
-      revealRequest={revealRequest?.threadId === thread.id ? revealRequest.nonce : undefined}
-      workspaceRoot={detail.workspaceRoot}
-      canReply={review.reply}
-      canResolve={review.resolve && canResolvePullRequestThread(detail, thread)}
-      canReact={detail.capabilities.reactions === true}
-      environmentId={environmentId}
-      reference={reference}
-      completionScope={completionScope}
-      pending={threadPending}
-      fixPending={pendingFinding === pullRequestFindingKey({ kind: "thread", thread })}
-      fixLabel={fixFindingLabel}
-      {...(onFixFinding ? { onFix: () => onFixFinding({ kind: "thread", thread }) } : {})}
-      {...(onAddToChat
-        ? { onAddToChat: (loaded) => onAddToChat({ kind: "thread", thread: loaded }) }
-        : {})}
-      onLoadMore={async (cursor): Promise<PullRequestThreadCommentsResult | null> => {
-        const result = await loadThreadComments({
-          environmentId,
-          input: { ...reference, threadId: thread.id, cursor },
-        });
-        if (result._tag === "Failure") {
-          toastManager.add({
-            type: "error",
-            title: messages(msg("More comments could not be loaded")),
+  // oxlint-disable-next-line t3code/no-manual-memo -- The diff portal caches this renderer until its thread presentation or actions change.
+  const renderThreadCard = useCallback(
+    (thread: PullRequestReviewThread, hidden?: boolean) => (
+      <ReviewThreadCard
+        // Host thread ids can collide across pull requests.
+        key={`${reference.projectId}#${reference.number}:${thread.id}`}
+        thread={thread}
+        revealRequest={revealRequest?.threadId === thread.id ? revealRequest.nonce : undefined}
+        workspaceRoot={detail.workspaceRoot}
+        canReply={review.reply}
+        canResolve={review.resolve && canResolvePullRequestThread(detail, thread)}
+        canReact={detail.capabilities.reactions === true}
+        environmentId={environmentId}
+        reference={reference}
+        completionScope={completionScope}
+        pending={threadPending}
+        fixPending={pendingFinding === pullRequestFindingKey({ kind: "thread", thread })}
+        fixLabel={fixFindingLabel}
+        {...(onFixFinding ? { onFix: () => onFixFinding({ kind: "thread", thread }) } : {})}
+        {...(onAddToChat
+          ? { onAddToChat: (loaded) => onAddToChat({ kind: "thread", thread: loaded }) }
+          : {})}
+        onLoadMore={async (cursor): Promise<PullRequestThreadCommentsResult | null> => {
+          const result = await loadThreadComments({
+            environmentId,
+            input: { ...reference, threadId: thread.id, cursor },
           });
-          return null;
-        }
-        return result.value;
-      }}
-      onReply={(body) =>
-        runThreadCommand(messages(msg("Reply could not be posted")), () =>
-          replyToThread({
-            environmentId,
-            input: { ...reference, ...reviewThreadReplyTarget(thread), body },
-          }),
-        )
-      }
-      // A conversation on a line is made of review comments, whatever the host filed them as.
-      canEditComment={(comment) =>
-        canEditPullRequestComment(detail, {
-          author: comment.author,
-          kind: "review-comment",
-          canEdit: comment.canEdit,
-        })
-      }
-      onEditComment={(commentId, body) =>
-        runThreadCommand(messages(msg("The comment could not be saved")), () =>
-          updateComment({
-            environmentId,
-            input: { ...reference, commentId, kind: "review-comment", body },
-          }),
-        )
-      }
-      onToggleResolved={() =>
-        void setThreadResolution({
-          environmentId,
-          input: { ...reference, threadId: thread.id, resolved: !thread.isResolved },
-        }).then((result) => {
           if (result._tag === "Failure") {
             toastManager.add({
               type: "error",
-              title: messages(msg("The conversation could not be updated")),
+              title: messages(msg("More comments could not be loaded")),
             });
+            return null;
           }
-        })
-      }
-      onReacted={onRefresh}
-      {...(hidden === undefined ? {} : { hidden })}
-      onAddToComposer={
-        onAddThreadCommentToComposer
-          ? (comment) => onAddThreadCommentToComposer(thread, comment)
-          : undefined
-      }
-    />
+          return result.value;
+        }}
+        onReply={(body) =>
+          runThreadCommand(messages(msg("Reply could not be posted")), () =>
+            replyToThread({
+              environmentId,
+              input: { ...reference, ...reviewThreadReplyTarget(thread), body },
+            }),
+          )
+        }
+        // A conversation on a line is made of review comments, whatever the host filed them as.
+        canEditComment={(comment) =>
+          canEditPullRequestComment(detail, {
+            author: comment.author,
+            kind: "review-comment",
+            canEdit: comment.canEdit,
+          })
+        }
+        onEditComment={(commentId, body) =>
+          runThreadCommand(messages(msg("The comment could not be saved")), () =>
+            updateComment({
+              environmentId,
+              input: { ...reference, commentId, kind: "review-comment", body },
+            }),
+          )
+        }
+        onToggleResolved={() =>
+          void setThreadResolution({
+            environmentId,
+            input: { ...reference, threadId: thread.id, resolved: !thread.isResolved },
+          }).then((result) => {
+            if (result._tag === "Failure") {
+              toastManager.add({
+                type: "error",
+                title: messages(msg("The conversation could not be updated")),
+              });
+            }
+          })
+        }
+        onReacted={onRefresh}
+        {...(hidden === undefined ? {} : { hidden })}
+        onAddToComposer={
+          onAddThreadCommentToComposer
+            ? (comment) => onAddThreadCommentToComposer(thread, comment)
+            : undefined
+        }
+      />
+    ),
+    [
+      reference,
+      revealRequest,
+      detail,
+      review.reply,
+      review.resolve,
+      environmentId,
+      completionScope,
+      threadPending,
+      pendingFinding,
+      fixFindingLabel,
+      onFixFinding,
+      onAddToChat,
+      loadThreadComments,
+      messages,
+      runThreadCommand,
+      replyToThread,
+      updateComment,
+      setThreadResolution,
+      onRefresh,
+      onAddThreadCommentToComposer,
+    ],
   );
 
-  // Derived below the last hook: a value used on both sides of one would keep the compiler from
-  // caching this renderer, and a new one redraws every file's conversations.
   const renderAnnotation = (...[annotation]: CodeViewAnnotationArgs<ReviewAnnotationGroup>) => {
     const { draft } = annotation.metadata;
     return (
@@ -1779,7 +1810,7 @@ function PullRequestCodeTab({
             onLoad={withheldFilesReadable ? loadWithheldFile : undefined}
           />
         ) : null}
-        <InlineReviewThreads
+        <DiffLineReviewThreads
           threads={annotation.metadata.threads}
           renderThread={renderThreadCard}
           revealedThreadId={revealRequest?.threadId}
@@ -1839,7 +1870,7 @@ function PullRequestCodeTab({
                 }
                 return;
               }
-              addComment(
+              addReviewComment(
                 {
                   id: nextPendingReviewCommentId(),
                   path: draft.path,

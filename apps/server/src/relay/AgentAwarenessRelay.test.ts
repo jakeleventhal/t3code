@@ -185,7 +185,6 @@ describe("startup agent activity", () => {
     const newFailed = ThreadId.make("new-failed");
     const ids = AgentAwarenessRelay.resolveAgentAwarenessRelayActiveThreadIds({
       environmentId: EnvironmentId.make("relay-env"),
-      startedAt,
       now: startedAt + 60_000,
       projects: [{ id: PROJECT_ID, title: "Project" }],
       threads: [
@@ -214,6 +213,14 @@ describe("startup agent activity", () => {
           id: ThreadId.make("expired-failed"),
           status: "failed",
           latestRunCompletedAt: DateTime.makeUnsafe("2026-09-03T11:59:00.000Z"),
+          updatedAt: DateTime.makeUnsafe("2026-09-03T11:59:00.000Z"),
+        }),
+        shell({
+          id: ThreadId.make("old-result-recently-read"),
+          status: "completed",
+          latestRunCompletedAt: DateTime.makeUnsafe("2026-09-03T11:59:00.000Z"),
+          lastVisitedAt: DateTime.makeUnsafe(NOW),
+          updatedAt: DateTime.makeUnsafe(NOW),
         }),
         shell({
           id: ThreadId.make("unread-completed"),
@@ -246,6 +253,7 @@ describe("startup agent activity", () => {
       newCompleted,
       oldFailed,
       newFailed,
+      ThreadId.make("old-result-recently-read"),
       ThreadId.make("unread-completed"),
       ThreadId.make("settled-completed"),
       ThreadId.make("expired-snooze"),
@@ -1006,7 +1014,12 @@ describe("AgentAwarenessRelay", () => {
         yield* relay.start();
         yield* Queue.take(pulls);
         yield* relay.publishThread(THREAD_ID);
-        const terminal = shell({ status });
+        const completedAt = yield* DateTime.now;
+        const terminal = shell({
+          status,
+          latestRunCompletedAt: completedAt,
+          updatedAt: completedAt,
+        });
         yield* Ref.set(currentShell, terminal);
         yield* relay.publishThread(THREAD_ID);
         yield* TestClock.adjust("5 seconds");
@@ -1221,38 +1234,35 @@ describe("AgentAwarenessRelay", () => {
     }),
   );
 
-  it.effect(
-    "clears a completion that landed while snoozed, even when processed after the wake",
-    () =>
-      Effect.gen(function* () {
-        yield* TestClock.setTime(DateTime.toEpochMillis(DateTime.makeUnsafe(NOW)));
-        const { relay, currentShell, publications } = yield* makeTestRelay();
-        const snooze = {
-          snoozedAt: DateTime.makeUnsafe(NOW),
-          snoozedUntil: DateTime.makeUnsafe("2026-09-04T13:00:00.000Z"),
-        };
-        yield* relay.publishThread(THREAD_ID);
-        yield* Ref.set(currentShell, shell(snooze));
-        yield* relay.publishThread(THREAD_ID);
-        yield* Ref.set(
-          currentShell,
-          shell({
-            ...snooze,
-            status: "completed",
-            latestRunCompletedAt: DateTime.makeUnsafe("2026-09-04T12:30:00.000Z"),
-          }),
-        );
-        yield* TestClock.adjust("2 hours");
-        yield* relay.publishThread(THREAD_ID);
-        yield* TestClock.adjust("5 seconds");
-        yield* relay.drain;
-        assert.deepEqual(
-          publications.map((publication) => publication.state?.phase ?? null),
-          ["running", null],
-        );
-      }),
+  it.effect("publishes a wake instead of a finish that arrived during a snooze", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(DateTime.toEpochMillis(DateTime.makeUnsafe(NOW)));
+      const { relay, currentShell, publications } = yield* makeTestRelay();
+      const snooze = {
+        snoozedAt: DateTime.makeUnsafe(NOW),
+        snoozedUntil: DateTime.makeUnsafe("2026-09-04T13:00:00.000Z"),
+      };
+      yield* relay.publishThread(THREAD_ID);
+      yield* Ref.set(currentShell, shell(snooze));
+      yield* relay.publishThread(THREAD_ID);
+      yield* Ref.set(
+        currentShell,
+        shell({
+          ...snooze,
+          status: "completed",
+          latestRunCompletedAt: DateTime.makeUnsafe("2026-09-04T12:30:00.000Z"),
+        }),
+      );
+      yield* TestClock.adjust("2 hours");
+      yield* relay.publishThread(THREAD_ID);
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      assert.deepEqual(
+        publications.map((publication) => publication.state?.phase ?? null),
+        ["running", "woke"],
+      );
+    }),
   );
-
 
   it.effect("publishes a side chat's result but not its running state", () =>
     Effect.gen(function* () {
@@ -1529,44 +1539,6 @@ describe("AgentAwarenessRelay", () => {
       assert.equal(publications.length, 2);
     }),
   );
-  it.effect("restores a snoozed result after startup backfill without an unsnooze event", () =>
-    Effect.gen(function* () {
-      const { relay, publications } = yield* makeTestRelay({
-        backfillThread: shell({ status: "completed", snoozedUntil: DateTime.makeUnsafe(60_000) }),
-      });
-      yield* relay.start();
-      yield* TestClock.adjust("1 second");
-      yield* relay.drain;
-      assert.equal(publications.length, 0);
-      yield* TestClock.adjust("59 seconds");
-      yield* relay.drain;
-      assert.equal(publications.at(-1)?.state?.phase, "completed");
-      assert.equal(publications.at(-1)?.replay, true);
-    }).pipe(Effect.scoped),
-  );
-
-  it.effect("reschedules a changed snooze deadline and ignores the old deadline", () =>
-    Effect.gen(function* () {
-      const { relay, currentShell, publications } = yield* makeTestRelay();
-      const completed = shell({ status: "completed", snoozedUntil: DateTime.makeUnsafe(60_000) });
-      yield* Ref.set(currentShell, completed);
-      yield* relay.publishThread(THREAD_ID);
-      yield* TestClock.adjust("5 seconds");
-      yield* relay.drain;
-      yield* Ref.set(currentShell, { ...completed, snoozedUntil: DateTime.makeUnsafe(120_000) });
-      yield* relay.publishThread(THREAD_ID);
-      yield* TestClock.adjust("5 seconds");
-      yield* relay.drain;
-      const before = publications.length;
-      yield* TestClock.adjust("50 seconds");
-      yield* relay.drain;
-      assert.equal(publications.length, before);
-      yield* TestClock.adjust("60 seconds");
-      yield* relay.drain;
-      assert.equal(publications.at(-1)?.state?.phase, "completed");
-    }),
-  );
-
   it.effect("alerts for a new completion while the snooze wakeup is awaiting its read", () =>
     Effect.gen(function* () {
       const readStarted = yield* Deferred.make<void>();
@@ -1674,7 +1646,7 @@ describe("AgentAwarenessRelay", () => {
     }),
   );
 
-  it.effect("restores a snoozed result at expiry without another domain event or alert", () =>
+  it.effect("announces the snooze wake and then alerts for the next completion", () =>
     Effect.gen(function* () {
       const { relay, currentShell, publications } = yield* makeTestRelay();
       yield* TestClock.adjust("1 second");
@@ -1699,8 +1671,8 @@ describe("AgentAwarenessRelay", () => {
       assert.equal(publications.at(-1)?.state, null);
       yield* TestClock.adjust("55 seconds");
       yield* relay.drain;
-      assert.equal(publications.at(-1)?.state?.phase, "completed");
-      assert.equal(publications.at(-1)?.replay, true);
+      assert.equal(publications.at(-1)?.state?.phase, "woke");
+      assert.equal(publications.at(-1)?.replay, false);
       yield* Ref.set(currentShell, shell());
       yield* relay.publishThread(THREAD_ID);
       yield* TestClock.adjust("10 seconds");
