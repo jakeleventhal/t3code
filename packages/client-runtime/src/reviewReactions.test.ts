@@ -4,7 +4,7 @@ import type {
   PullRequestDetail,
 } from "@t3tools/contracts/pullRequest";
 import { describe, expect, it } from "vite-plus/test";
-import { EMPTY_PENDING_REACTIONS, togglePullRequestReaction } from "./pullRequestReactions.ts";
+import { EMPTY_PENDING_REACTIONS, togglePullRequestReaction } from "./reviewReactions.ts";
 import { reuseUnchanged } from "./state/serverConfigProjection.ts";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import {

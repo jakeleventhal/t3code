@@ -1,7 +1,6 @@
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
 import type { PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
-import type { FileDiffMetadata } from "@pierre/diffs";
 import { createRef } from "react";
 import { getRenderablePatch } from "~/lib/diffRendering";
 import { GuideStop, type GuideStopHandle } from "./guide/GuideStop";
@@ -21,7 +20,6 @@ vi.mock(import("./usePullRequestReviewKey"), async () => {
     }),
   };
 });
-const guideDiffFiles = vi.hoisted(() => new Map<string, FileDiffMetadata>());
 vi.mock(import("./guide/useGuideDiffFiles"), () => ({ useGuideDiffFiles: vi.fn() }));
 import { useGuideDiffFiles } from "./guide/useGuideDiffFiles";
 
@@ -35,14 +33,6 @@ function setup() {
 }
 
 vi.mock(import("./guide/useReviewGuideWriter"), () => ({ useReviewGuideWriter: vi.fn() }));
-vi.mock(import("./guide/useGuideDiffFiles"), () => ({
-  useGuideDiffFiles: () => ({
-    files: guideDiffFiles,
-    loading: false,
-    error: null,
-    retry: () => {},
-  }),
-}));
 import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
 
 import { render } from "../../../test/render";
