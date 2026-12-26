@@ -16,7 +16,7 @@ import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { ManagedRelay } from "@t3tools/client-runtime/relay";
 import { PrimaryConnectionTarget } from "@t3tools/client-runtime/connection";
 import type { EnvironmentCatalogState } from "@t3tools/client-runtime/state/connections";
@@ -25,7 +25,7 @@ import type { EnvironmentShellState } from "@t3tools/client-runtime/state/shell"
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
-import type { RelayAgentActivityAggregateState, RelayAgentActivitySnapshotResponse } from "@t3tools/contracts/relay";
+import type { RelayAgentActivitySnapshotResponse } from "@t3tools/contracts/relay";
 import { verifyDpopProof } from "@t3tools/shared/dpop";
 import * as Dpop from "../cloud/dpop";
 import * as ManagedRelayLayer from "../cloud/managedRelayLayer";
@@ -2595,30 +2595,30 @@ describe("makeRelayDeviceRegistrationRequest", () => {
   });
 
   it.effect.each([
+    activeAgentActivitySnapshot.aggregate,
     null,
     {
       ...activeAgentActivitySnapshot.aggregate,
       activeCount: 0,
       activities: [{ ...activeAgentActivityRow, phase: "completed" as const }],
     },
-  ])(
-    "does not expire fresh direct work because an empty or terminal relay read is old: %s",
-    (aggregate) =>
-      Effect.gen(function* () {
-        const now = Date.parse("2026-10-02T12:00:00.000Z");
-        const clock = vi.spyOn(Date, "now").mockReturnValue(now);
-        addLiveEnvironment();
-        setLiveShell("running");
-        setAgentAwarenessRelayTokenProvider(() => Promise.resolve("token-a"), "user-a");
-        yield* refreshActiveLiveActivityRemoteRegistration().pipe(
-          Effect.provide(snapshotRelayLayer(() => Effect.succeed({ aggregate }))),
-        );
-        clock.mockReturnValue(now + AGENT_ACTIVITY_FRESHNESS_MS + 59_000);
-        setLiveShell("running");
-        expect(vi.mocked(publishAgentActivityWidget).mock.lastCall![0].expiresAt).toBe(
-          now + AGENT_ACTIVITY_FRESHNESS_MS * 2 + 59_000,
-        );
-      }),
+  ])("does not expire fresh direct work because a relay read is old: %s", (aggregate) =>
+    Effect.gen(function* () {
+      const now = Date.parse("2026-10-02T12:00:00.000Z");
+      const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+      yield* TestClock.setTime(now);
+      addLiveEnvironment();
+      setLiveShell("running");
+      setAgentAwarenessRelayTokenProvider(() => Promise.resolve("token-a"), "user-a");
+      yield* refreshActiveLiveActivityRemoteRegistration().pipe(
+        Effect.provide(snapshotRelayLayer(() => Effect.succeed({ aggregate }))),
+      );
+      clock.mockReturnValue(now + AGENT_ACTIVITY_FRESHNESS_MS + 59_000);
+      setLiveShell("running");
+      expect(vi.mocked(publishAgentActivityWidget).mock.lastCall![0].expiresAt).toBe(
+        now + AGENT_ACTIVITY_FRESHNESS_MS * 2 + 59_000,
+      );
+    }),
   );
 
   it.effect("renews unchanged confirmed relay content, but not a failed read", () =>

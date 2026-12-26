@@ -7,7 +7,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { makeWithDefaults } from "drizzle-orm/effect-postgres";
 import * as FileSystem from "effect/FileSystem";
 import * as Devices from "./Devices.ts";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { RelayAgentActivityState } from "@t3tools/contracts/relay";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
@@ -168,8 +168,7 @@ function fixture(
           allow: Effect.sync(() => revocationsAllowed),
         }),
         Layer.succeed(AgentActivityRows.AgentActivityRows, {
-          upsert: () => Effect.succeed(true),
-          remove: () => Effect.void,
+          write: () => Effect.succeed({ needsDelivery: true }),
           prune: Effect.void,
           acknowledgeDelivery: () => Effect.void,
           getForUserThread: () => Effect.succeed(null),
@@ -215,6 +214,7 @@ function fixture(
           clerkPublishableKey: "test",
           clerkJwtAudience: "test",
           apnsDeliveryJobSigningSecret: Redacted.make("test"),
+          managedEndpointConnectorTokenKey: Redacted.make("test"),
           cloudMintPrivateKey: Redacted.make("test"),
           cloudMintPublicKey: "test",
           managedEndpointBaseDomain: undefined,

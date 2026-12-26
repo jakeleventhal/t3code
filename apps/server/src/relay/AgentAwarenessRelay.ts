@@ -23,19 +23,39 @@ import * as ProjectService from "../project/ProjectService.ts";
 import { makeForegroundWorkTracker } from "../orchestration-v2/foregroundWork.ts";
 import type { AgentAwarenessThread } from "../orchestration-v2/ProjectionStore.ts";
 import { ThreadId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { isListedThreadLineage, type OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import {
+  isListedThreadLineage,
+  type OrchestrationV2DomainEvent,
+} from "@t3tools/contracts/orchestrationV2";
 import type { Project } from "@t3tools/contracts/project";
-import { RelayApi, RelayAgentActivityPublishRateLimitedError, RelayAuthInvalidError, type RelayAgentActivityPublishProofPayload, type RelayAgentActivityState } from "@t3tools/contracts/relay";
-import { type SubagentRequestAwareness, projectThreadAwarenessV2, subagentUserWait, turnItemCanChangeUserWait } from "@t3tools/shared/agentAwareness";
+import {
+  RelayApi,
+  RelayAgentActivityPublishRateLimitedError,
+  RelayAuthInvalidError,
+  type RelayAgentActivityPublishProofPayload,
+  type RelayAgentActivityState,
+} from "@t3tools/contracts/relay";
+import {
+  type SubagentRequestAwareness,
+  projectThreadAwarenessV2,
+  subagentUserWait,
+  turnItemCanChangeUserWait,
+} from "@t3tools/shared/agentAwareness";
 import { turnItemUpdateCanEndBackgroundWork } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { makeDrainableWorker } from "@t3tools/shared/DrainableWorker";
 import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
 import { normalizeRelayIssuer, RELAY_ACTIVITY_PUBLISH_TYP } from "@t3tools/shared/relayJwt";
-import { AGENT_ACTIVITY_PENDING_REMOVALS_SECRET, isAgentActivityPublishingEnabledValue, PUBLISH_AGENT_ACTIVITY_SECRET, RELAY_ENVIRONMENT_CREDENTIAL_SECRET, RELAY_ISSUER_SECRET, RELAY_URL_SECRET } from "../cloud/config.ts";
+import {
+  AGENT_ACTIVITY_PENDING_REMOVALS_SECRET,
+  isAgentActivityPublishingEnabledValue,
+  PUBLISH_AGENT_ACTIVITY_SECRET,
+  RELAY_ENVIRONMENT_CREDENTIAL_SECRET,
+  RELAY_ISSUER_SECRET,
+  RELAY_URL_SECRET,
+} from "../cloud/config.ts";
 import { EnvironmentSigningKey } from "../cloud/environmentKeys.ts";
 import { isSnoozed } from "../orchestration-v2/ThreadSettlementService.ts";
 import { forkParked } from "../serverActivation.ts";
-
 
 export class AgentAwarenessRelay extends Context.Service<
   AgentAwarenessRelay,
@@ -847,7 +867,8 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
         !sideChatResumed &&
         (publishedStateByThread.get(threadId) !== CLEARED_PUBLISH_IDENTITY ||
           heldCompletions.has(threadId))) ||
-      (snapshot.state?.phase === "completed" && !replay);
+      (snapshot.state?.phase === "completed" &&
+        (!replay || threadShell?.lineage.sideChat === true));
     if (isTerminalOrRemoved && relayMayHoldRow) yield* setPendingRemoval(threadId, true);
     if (requiresConfirmation) {
       if (snapshot.state?.phase === "completed") heldCompletions.add(threadId);

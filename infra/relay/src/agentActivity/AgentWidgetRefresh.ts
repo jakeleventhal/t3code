@@ -10,7 +10,7 @@ import type {
   RelayAgentActivitySnapshotResponse,
   RelayDeliveryResult,
 } from "@t3tools/contracts/relay";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as SqlError from "effect/sql/SqlError";
 import * as RelayDb from "../db.ts";
 import * as RelayConfiguration from "../Config.ts";

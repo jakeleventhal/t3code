@@ -3,7 +3,8 @@ import {
   type EnvironmentCatalogState,
 } from "@t3tools/client-runtime/state/connections";
 import type { EnvironmentShellState } from "@t3tools/client-runtime/state/shell";
-import { isListedThreadLineage, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
 import type { RelayAgentActivitySnapshotResponse } from "@t3tools/contracts/relay";
 import {
   projectThreadAwarenessV2,
@@ -12,7 +13,7 @@ import {
 } from "@t3tools/shared/agentAwareness";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { AgentActivityRowProps } from "../../widgets/AgentActivity";
 

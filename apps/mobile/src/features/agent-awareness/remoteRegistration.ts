@@ -6,22 +6,41 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as MobileStorage from "../../persistence/mobile-storage";
 import type { LiveActivity } from "expo-widgets";
-import { configureAndroidAgentNotifications, clearAndroidAgentNotifications } from "./androidNotifications";
+import {
+  configureAndroidAgentNotifications,
+  clearAndroidAgentNotifications,
+} from "./androidNotifications";
 import { AppState, Platform } from "react-native";
 import { getMessages, msg } from "gt-react-native";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { RelayDeviceRegistrationRequest, RelayAgentActivitySnapshotResponse, RelayLiveActivityRegistrationRequest } from "@t3tools/contracts/relay";
+import type {
+  RelayDeviceRegistrationRequest,
+  RelayAgentActivitySnapshotResponse,
+  RelayLiveActivityRegistrationRequest,
+} from "@t3tools/contracts/relay";
 import { findErrorTraceId } from "@t3tools/client-runtime/errors";
 import { ManagedRelay } from "@t3tools/client-runtime/relay";
-import { isAtomCommandInterrupted, settleAsyncResult, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import {
+  isAtomCommandInterrupted,
+  settleAsyncResult,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
 import { runtime } from "../../lib/runtime";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentServerConfigsAtom } from "../../state/server";
 import { MobilePreferencesStore, type Preferences } from "../../persistence/mobile-preferences";
-import { clearAgentAwarenessRegistrationRecord, loadPreferences } from "../../persistence/imperative";
+import {
+  clearAgentAwarenessRegistrationRecord,
+  loadPreferences,
+} from "../../persistence/imperative";
 import type { AgentActivityProps } from "../../widgets/AgentActivity";
 import { agentActivityText } from "../../widgets/agentActivityWidgetTimeline";
-import { dismissEndedAgentLiveActivities, getAgentLiveActivities, startAgentLiveActivity, publishAgentActivityWidget } from "./agentLiveActivity";
+import {
+  dismissEndedAgentLiveActivities,
+  getAgentLiveActivities,
+  startAgentLiveActivity,
+  publishAgentActivityWidget,
+} from "./agentLiveActivity";
 import { resolveCloudPublicConfig } from "../cloud/publicConfig";
 import { supportsAgentAwarenessPush } from "./capabilities";
 import { makeRelayDeviceRegistrationRequest, resolveApsEnvironment } from "./registrationPayload";
@@ -31,9 +50,18 @@ import type { MessageResolver } from "../../i18n/messages";
 import { environmentCatalog } from "../../connection/catalog";
 import { environmentShell } from "../../state/shell";
 import { AGENT_ACTIVITY_FRESHNESS_MS } from "../../widgets/agentActivityTimeline";
-import { agentWidgetToken, configureAgentWidgetRefresh, clearAgentWidgetRefresh } from "./agentWidgetRefresh";
-import { createLiveWidgetActivitiesAtom, reconcileWidgetActivity, retainUnconfirmedWidgetActivities, sameWidgetEnvironmentScope, type LiveWidgetActivities } from "./liveWidgetActivity";
-
+import {
+  agentWidgetToken,
+  configureAgentWidgetRefresh,
+  clearAgentWidgetRefresh,
+} from "./agentWidgetRefresh";
+import {
+  createLiveWidgetActivitiesAtom,
+  reconcileWidgetActivity,
+  retainUnconfirmedWidgetActivities,
+  sameWidgetEnvironmentScope,
+  type LiveWidgetActivities,
+} from "./liveWidgetActivity";
 
 const REMOTE_ACTIVITY_REGISTRATION_RETRY_MS = 15_000;
 
@@ -630,14 +658,13 @@ function publishReconciledWidget(): void {
   if (!relayTokenProvider) return;
   if (relayWidgetSnapshot === null && observedWidgetActivities.size === 0) return;
   const result = reconcileWidgetActivity(observedWidgetActivities, relayWidgetSnapshot);
-  const confirmations = [...observedWidgetActivities.entries()]
+  const deadlines = [...observedWidgetActivities.entries()]
     .filter(([, rows]) => rows.some((row) => row.phase !== "completed" && row.phase !== "failed"))
-    .map(([id]) => widgetShellConfirmedAt.get(id) ?? 0);
-  const hasDirectWork = confirmations.length > 0;
+    .map(([id]) => (widgetShellConfirmedAt.get(id) ?? 0) + AGENT_ACTIVITY_FRESHNESS_MS);
+  const relayDeadline = (relayWidgetConfirmedAt ?? Date.now()) + 60 * 60_000;
   if (relayWidgetConfirmedAt !== null && (relayWidgetSnapshot?.aggregate?.activeCount ?? 0) > 0)
-    confirmations.push(relayWidgetConfirmedAt);
-  const confirmedAt =
-    confirmations.length > 0 ? Math.min(...confirmations) : (relayWidgetConfirmedAt ?? Date.now());
+    deadlines.push(relayDeadline);
+  const expiresAt = deadlines.length > 0 ? Math.min(...deadlines) : relayDeadline;
   publishRegularWidget((m) => ({
     title: "T3 Code",
     subtitle:
@@ -658,7 +685,7 @@ function publishReconciledWidget(): void {
       ]),
     ),
     isStale: [...observedWidgetActivities.keys()].some((id) => !liveWidgetActivities.has(id)),
-    expiresAt: confirmedAt + (hasDirectWork ? AGENT_ACTIVITY_FRESHNESS_MS : 60 * 60_000),
+    expiresAt,
     updatedAt: new Date().toISOString(),
     activities: result.activities,
   }));

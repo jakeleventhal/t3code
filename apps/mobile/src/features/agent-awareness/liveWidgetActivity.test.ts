@@ -5,19 +5,19 @@ import type { EnvironmentShellState } from "@t3tools/client-runtime/state/shell"
 import {
   EnvironmentId,
   ProjectId,
-  ProviderInstanceId,
   RuntimeRequestId,
   ThreadId,
-  type OrchestrationProjectShell,
-  type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { RelayAgentActivitySnapshotResponse } from "@t3tools/contracts/relay";
 import { vi } from "vite-plus/test";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import { makeRawThreadShell } from "../../test-fixtures";
-import { Atom } from "effect/reactivity";
-import { AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import type { AgentActivityRowProps } from "../../widgets/AgentActivity";
 import {
