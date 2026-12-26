@@ -118,6 +118,7 @@
     "./composerContextLegacy": "./src/composerContextLegacy.ts",
     "./composerContextClipboard": "./src/composerContextClipboard.ts",
     "./terminalLabels": "./src/terminalLabels.ts",
+    "./terminalLinks": "./src/terminalLinks.ts",
     "./relayClient": "./src/relayClient.ts",
     "./relayTracing": "./src/relayTracing.ts",
     "./preview": "./src/preview.ts",
