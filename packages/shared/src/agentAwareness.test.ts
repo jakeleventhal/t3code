@@ -147,6 +147,30 @@ describe("projectThreadAwarenessV2", () => {
     },
   );
 
+  it.each([
+    ["2026-05-22T11:59:00.000Z", null],
+    ["2026-05-22T12:01:00.000Z", "waiting_for_input"],
+  ] as const)(
+    "only wakes a snoozed thread for background input newly requested at %s",
+    (needsUserActionAt, phase) => {
+      const state = projectThreadAwarenessV2({
+        environmentId: "env-1" as EnvironmentId,
+        project,
+        now: Date.parse("2026-05-22T12:02:00.000Z"),
+        thread: {
+          ...v2Thread({
+            pendingBackgroundTasks: [
+              { taskId: "watcher", kind: "monitor", needsUserAction: true, needsUserActionAt },
+            ],
+          }),
+          snoozedAt: updatedAt,
+          snoozedUntil: DateTime.makeUnsafe("2026-05-22T14:00:00.000Z"),
+        },
+      });
+      expect(state?.phase ?? null).toBe(phase);
+    },
+  );
+
   it("does not announce completion after a manual stop", () => {
     const input = {
       environmentId: "env-1" as EnvironmentId,

@@ -98,6 +98,9 @@ export function androidActivityData(
       : "",
     activity_title: title,
     activity_phase: hero?.phase ?? "",
+    ...(hero && (hero.phase === "completed" || hero.phase === "failed")
+      ? { activity_completed_at: hero.completedAt ?? hero.updatedAt }
+      : {}),
     activity_active_count: String(activeCount),
     activity_working_count: String(workingCount),
     ...(aggregate?.totalCount === undefined

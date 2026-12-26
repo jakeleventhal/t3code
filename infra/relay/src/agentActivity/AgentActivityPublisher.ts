@@ -7,11 +7,13 @@ import type {
   RelayDeliveryResult,
   RelayPublishResponse,
 } from "@t3tools/contracts/relay";
+import { RelayAgentAwarenessPreferences } from "@t3tools/contracts/relay";
 import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { isTerminalPhase } from "./agentActivityPayloads.ts";
@@ -82,6 +84,10 @@ export class AgentActivityPublisher extends Context.Service<
   }
 >()("t3code-relay/agentActivity/AgentActivityPublisher") {}
 
+const decodePreferences = Schema.decodeUnknownOption(
+  Schema.fromJsonString(RelayAgentAwarenessPreferences),
+);
+
 const make = Effect.gen(function* () {
   const rows = yield* AgentActivityRows.AgentActivityRows;
   const liveActivities = yield* LiveActivities.LiveActivities;
@@ -108,15 +114,7 @@ const make = Effect.gen(function* () {
           })
         : null;
     const notificationOnlyAggregate =
-      !input.replay &&
-      input.deliveryUser.notificationsEnabled &&
-      input.state !== null &&
-      (!input.deliveryUser.liveActivitiesEnabled ||
-        !liveActivityAggregate?.activities.some(
-          (row) =>
-            row.environmentId === input.state?.environmentId &&
-            row.threadId === input.state.threadId,
-        ))
+      !input.replay && input.deliveryUser.notificationsEnabled && input.state !== null
         ? makeAggregateState({
             activeStates: isTerminalPhase(input.state) ? [] : [input.state],
             terminalState: isTerminalPhase(input.state) ? input.state : null,
@@ -135,6 +133,17 @@ const make = Effect.gen(function* () {
             }),
           ];
         }
+        const coveredByActivity =
+          Boolean(target.activity_push_token) &&
+          Option.match(decodePreferences(target.preferences_json), {
+            onNone: () => false,
+            onSome: (preferences) => preferences.liveActivitiesEnabled,
+          }) &&
+          liveActivityAggregate?.activities.some(
+            (row) =>
+              row.environmentId === input.state?.environmentId &&
+              row.threadId === input.state.threadId,
+          );
         return yield* Effect.all(
           [
             apnsDeliveries.sendForTarget({
@@ -151,7 +160,7 @@ const make = Effect.gen(function* () {
               nowMs: input.nowMs,
               replay: input.replay ?? false,
             }),
-            notificationOnlyAggregate === null
+            coveredByActivity || notificationOnlyAggregate === null
               ? Effect.succeed(null)
               : apnsDeliveries.sendPushNotificationForTarget({
                   target,

@@ -73,18 +73,25 @@ export function androidAlertForState(
   };
 }
 
-export function androidAlertForAggregate(input: {
+type AggregateAlertInput = {
   readonly previousAggregate: Pick<RelayAgentActivityAggregateState, "activities">;
   readonly nextAggregate: RelayAgentActivityAggregateState;
   readonly preferences: RelayAgentAwarenessPreferences;
   readonly nowMs: number;
-}) {
-  if (!input.preferences.notificationsEnabled) return null;
+};
+
+function androidAlertRows(input: AggregateAlertInput) {
   const attention = attentionTransitionRows(input);
-  const activities =
-    attention.length > 0
-      ? attention
-      : terminalTransitionRows({ ...input, includeUnobserved: true });
+  return attention.length > 0
+    ? attention
+    : terminalTransitionRows({ ...input, includeUnobserved: true });
+}
+
+export function androidAlertForAggregate(
+  input: AggregateAlertInput,
+  activities = androidAlertRows(input),
+) {
+  if (!input.preferences.notificationsEnabled) return null;
   const first = activities[0];
   const alert = alertForActivityRows(activities);
   if (!first || !alert) return null;
@@ -242,6 +249,22 @@ const make = Effect.gen(function* () {
       let alert: ReturnType<typeof androidAlertForState | typeof androidAlertForAggregate> = null;
       // Deletions update the card but must not consume another thread's pending completion alert.
       // Full registration replays establish a baseline; per-thread replays cannot consume other alerts.
+      const visibleRows = aggregate?.activities ?? [];
+      const offCardBaseline = (previousAggregate?.activities ?? []).filter(
+        (row) =>
+          !visibleRows.some(
+            (visible) =>
+              visible.environmentId === row.environmentId && visible.threadId === row.threadId,
+          ) &&
+          states.some(
+            (state) =>
+              state.environmentId === row.environmentId &&
+              state.threadId === row.threadId &&
+              state.phase === row.phase &&
+              state.updatedAt === row.updatedAt &&
+              !isExpiredAgentActivityState(state, now.epochMilliseconds),
+          ),
+      );
       let acknowledgeAggregate = job.replay
         ? job.state === null
         : job.state !== null || aggregate === null;
@@ -310,7 +333,7 @@ const make = Effect.gen(function* () {
                 nowMs: now.epochMilliseconds,
               })?.activities[0]
             : undefined;
-          alert = androidAlertForAggregate({
+          const alertInput = {
             previousAggregate,
             nextAggregate: {
               ...aggregate,
@@ -321,7 +344,10 @@ const make = Effect.gen(function* () {
             },
             preferences: preferences.value,
             nowMs: now.epochMilliseconds,
-          });
+          };
+          const selected = androidAlertRows(alertInput);
+          alert = androidAlertForAggregate(alertInput, selected);
+          if (alert && hiddenRow && selected.includes(hiddenRow)) offCardBaseline.push(hiddenRow);
         } else if (
           deliveryUser?.notificationsEnabled &&
           state?.phase === job.state.phase &&
@@ -331,7 +357,10 @@ const make = Effect.gen(function* () {
           alert = androidAlertForState(state, preferences.value, now.epochMilliseconds);
         }
       }
-      let deliveryBaseline = aggregate;
+      let deliveryBaseline =
+        aggregate && offCardBaseline.length > 0
+          ? { ...aggregate, activities: [...visibleRows, ...offCardBaseline] }
+          : aggregate;
       if (job.replay && job.state) {
         const replayedAggregate = makeAggregateState({
           activeStates: states.filter(

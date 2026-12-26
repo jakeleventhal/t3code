@@ -67,6 +67,8 @@ export interface AgentActivityText {
   readonly active: Readonly<Record<string, string>>;
   readonly needAttention: Readonly<Record<string, string>>;
   readonly needYou: Readonly<Record<string, string>>;
+  readonly working?: Readonly<Record<string, string>>;
+  readonly completed?: Readonly<Record<string, string>>;
 }
 
 export interface AgentActivityProps {
@@ -247,7 +249,7 @@ function AgentActivity(
       : workingCount === null
         ? "Working count unavailable"
         : workingCount > 0
-          ? `${workingCount} working`
+          ? (text?.working?.[String(workingCount)] ?? `${workingCount} working`)
           : failedRow
             ? "Agent work failed"
             : "";
@@ -257,7 +259,10 @@ function AgentActivity(
       ? (text?.needYou[String(attentionCount)] ??
         `${attentionCount} need${attentionCount === 1 ? "s" : ""} you`)
       : "";
-  const doneSuffix = unreadCount !== null && unreadCount > 0 ? `${unreadCount} done` : "";
+  const doneSuffix =
+    unreadCount !== null && unreadCount > 0
+      ? (text?.completed?.[String(unreadCount)] ?? `${unreadCount} done`)
+      : "";
   const currentLabel = allDone
     ? doneLabel
     : isSystemStale
@@ -265,7 +270,7 @@ function AgentActivity(
       : workingCount === null
         ? "Count unavailable"
         : workingCount > 0
-          ? `${workingCount} working`
+          ? (text?.working?.[String(workingCount)] ?? `${workingCount} working`)
           : failedRow
             ? "Failed"
             : "";

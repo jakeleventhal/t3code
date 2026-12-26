@@ -454,8 +454,7 @@ export function resolveAgentAwarenessRelayActiveThreadIds(input: {
       return (
         thread.latestRunCompletedAt != null &&
         (terminalWorkSinceStart(thread, input.startedAt) ||
-          input.now - DateTime.toEpochMillis(thread.latestRunCompletedAt) <=
-            RETAINED_RESULT_REPLAY_WINDOW_MS)
+          input.now - DateTime.toEpochMillis(thread.updatedAt) <= RETAINED_RESULT_REPLAY_WINDOW_MS)
       );
     })
     .map((thread) => thread.id);
@@ -857,7 +856,8 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       thread.value.activeRunId !== null;
     const requiresConfirmation =
       (snapshot.state === null && !sideChatResumed) ||
-      (snapshot.state?.phase === "completed" && (!replay || threadShell?.lineage.sideChat === true));
+      (snapshot.state?.phase === "completed" &&
+        (!replay || threadShell?.lineage.sideChat === true));
     if (isTerminalOrRemoved && relayMayHoldRow) yield* setPendingRemoval(threadId, true);
     if (requiresConfirmation) {
       if (snapshot.state?.phase === "completed") heldCompletions.add(threadId);

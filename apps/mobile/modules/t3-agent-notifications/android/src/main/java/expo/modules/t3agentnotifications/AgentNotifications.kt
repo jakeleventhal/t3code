@@ -313,14 +313,14 @@ object AgentNotifications {
     }
   }
 
-  /** Identifies a finished one-thread card by its path, phase and absolute expiry. */
+  /** Identifies a finished one-thread card by its path, phase and completion time. */
   private fun singleTerminal(data: Map<String, String>): String? {
     val phase = data["activity_phase"]
     val finished = phase == "completed" || phase == "failed"
     val single = data.containsKey("activity_line_0") && !data.containsKey("activity_line_1")
-    val expiresAt = data["activity_expires_at"]
-    return "${data["activity_path"]}\n$phase\n$expiresAt"
-      .takeIf { finished && single && expiresAt != null }
+    val completion = data["activity_completed_at"] ?: data["activity_expires_at"]
+    return "${data["activity_path"]}\n$phase\n$completion"
+      .takeIf { finished && single && completion != null }
   }
 
   private fun isCovered(prefs: SharedPreferences, terminal: String?) =

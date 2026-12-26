@@ -198,6 +198,14 @@ describe("startup agent activity", () => {
           id: ThreadId.make("expired-failed"),
           status: "failed",
           latestRunCompletedAt: DateTime.makeUnsafe("2026-09-03T11:59:00.000Z"),
+          updatedAt: DateTime.makeUnsafe("2026-09-03T11:59:00.000Z"),
+        }),
+        shell({
+          id: ThreadId.make("old-result-recently-read"),
+          status: "completed",
+          latestRunCompletedAt: DateTime.makeUnsafe("2026-09-03T11:59:00.000Z"),
+          lastVisitedAt: DateTime.makeUnsafe(NOW),
+          updatedAt: DateTime.makeUnsafe(NOW),
         }),
         shell({
           id: ThreadId.make("unread-completed"),
@@ -222,6 +230,7 @@ describe("startup agent activity", () => {
       newCompleted,
       oldFailed,
       newFailed,
+      ThreadId.make("old-result-recently-read"),
       ThreadId.make("unread-completed"),
       ThreadId.make("settled-completed"),
     ]);

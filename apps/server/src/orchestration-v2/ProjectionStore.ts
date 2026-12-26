@@ -14634,7 +14634,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                     OR (${options.includeRetainedResults ?? false}
                         AND ${indexedField("$.lineage.relationshipToParent")} IS NOT 'subagent'
                         AND (
-                          ${indexedField("$.snoozedUntil")} > ${completedAfter}
+                          ${indexedField("$.snoozedUntil")} > COALESCE(${indexedField("$.lastVisitedAt")}, '')
                           OR EXISTS (
                             SELECT 1 FROM orchestration_v2_projection_runs r
                             WHERE r.thread_id = t.thread_id

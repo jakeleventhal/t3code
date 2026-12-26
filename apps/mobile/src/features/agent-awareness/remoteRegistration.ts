@@ -1173,7 +1173,11 @@ export const refreshActiveLiveActivityRemoteRegistration = Effect.fn(
             startAgentLiveActivity(
               {
                 text: agentActivityText(
-                  Math.max(aggregate.activeCount, aggregate.activities.length),
+                  Math.max(
+                    aggregate.activeCount,
+                    aggregate.unreadCount ?? 0,
+                    aggregate.activities.length,
+                  ),
                   m,
                 ),
                 title: aggregate.title,
