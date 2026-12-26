@@ -7,11 +7,13 @@ import type {
   RelayDeliveryResult,
   RelayPublishResponse,
 } from "@t3tools/contracts/relay";
+import { RelayAgentAwarenessPreferences } from "@t3tools/contracts/relay";
 import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { isTerminalPhase } from "./agentActivityPayloads.ts";
@@ -69,6 +71,7 @@ export class AgentActivityPublisher extends Context.Service<
       readonly threadId: string;
       readonly state: RelayAgentActivityState | null;
       readonly proofJti: string;
+      readonly replay?: boolean;
     }) => Effect.Effect<RelayPublishResponse, AgentActivityPublishError>;
     readonly replayForLiveActivityRegistration: (input: {
       readonly userId: string;
@@ -81,6 +84,10 @@ export class AgentActivityPublisher extends Context.Service<
   }
 >()("t3code-relay/agentActivity/AgentActivityPublisher") {}
 
+const decodePreferences = Schema.decodeUnknownOption(
+  Schema.fromJsonString(RelayAgentAwarenessPreferences),
+);
+
 const make = Effect.gen(function* () {
   const rows = yield* AgentActivityRows.AgentActivityRows;
   const liveActivities = yield* LiveActivities.LiveActivities;
@@ -92,6 +99,7 @@ const make = Effect.gen(function* () {
     readonly targets: ReadonlyArray<LiveActivities.TargetRow>;
     readonly state: RelayAgentActivityState | null;
     readonly nowMs: number;
+    readonly replay?: boolean;
   }) {
     const { targets } = input;
     // Only iOS targets with a running Live Activity read the aggregate, and few users have one,
@@ -105,21 +113,66 @@ const make = Effect.gen(function* () {
             nowMs: input.nowMs,
           })
         : null;
-    return yield* Effect.forEach(
+    const notificationOnlyAggregate =
+      !input.replay && input.deliveryUser.notificationsEnabled && input.state !== null
+        ? makeAggregateState({
+            activeStates: isTerminalPhase(input.state) ? [] : [input.state],
+            terminalState: isTerminalPhase(input.state) ? input.state : null,
+            nowMs: input.nowMs,
+          })
+        : null;
+    const deliveriesByTarget = yield* Effect.forEach(
       targets,
       Effect.fnUntraced(function* (target) {
         if (target.platform === "android") {
-          return yield* fcmDeliveries.enqueue({ target, state: input.state });
+          return [
+            yield* fcmDeliveries.enqueue({
+              target,
+              state: input.state,
+              replay: input.replay ?? false,
+            }),
+          ];
         }
-        return yield* apnsDeliveries.sendForTarget({
-          target,
-          aggregate: liveActivityAggregate,
-          state: input.deliveryUser.notificationsEnabled ? input.state : null,
-          nowMs: input.nowMs,
-        });
+        const coveredByActivity =
+          Boolean(target.activity_push_token) &&
+          Option.match(decodePreferences(target.preferences_json), {
+            onNone: () => false,
+            onSome: (preferences) => preferences.liveActivitiesEnabled,
+          }) &&
+          liveActivityAggregate?.activities.some(
+            (row) =>
+              row.environmentId === input.state?.environmentId &&
+              row.threadId === input.state.threadId,
+          );
+        return yield* Effect.all(
+          [
+            apnsDeliveries.sendForTarget({
+              target,
+              aggregate: liveActivityAggregate,
+              ...(input.replay && input.state
+                ? {
+                    replayThread: {
+                      environmentId: input.state.environmentId,
+                      threadId: input.state.threadId,
+                    },
+                  }
+                : {}),
+              nowMs: input.nowMs,
+              replay: input.replay ?? false,
+            }),
+            coveredByActivity || notificationOnlyAggregate === null
+              ? Effect.succeed(null)
+              : apnsDeliveries.sendPushNotificationForTarget({
+                  target,
+                  aggregate: notificationOnlyAggregate,
+                }),
+          ],
+          { concurrency: 2 },
+        );
       }),
       { concurrency: 4 },
     );
+    return deliveriesByTarget.flat();
   });
 
   return AgentActivityPublisher.of({
@@ -176,7 +229,7 @@ const make = Effect.gen(function* () {
               terminalState: null,
               nowMs: now.epochMilliseconds,
             });
-            if (aggregate !== null) return;
+            if (aggregate !== null && aggregate.pendingCount !== 0) return;
             const targets = yield* liveActivities.listTargets({ userId });
             const idleDeviceIds = new Set(candidates.map((target) => target.device_id));
             yield* Effect.forEach(
@@ -237,6 +290,7 @@ const make = Effect.gen(function* () {
             deliveryUser,
             targets,
             state: input.state,
+            replay: input.replay ?? false,
             nowMs: now.epochMilliseconds,
           }),
         { concurrency: 4 },

@@ -49,7 +49,7 @@ export function agentActivityText(
     ),
     active: countTable(maxCount, (count) =>
       resolve(
-        msg({ context: "number of agents working" })`${plural(
+        msg`${plural(
           { count },
           {
             one: part`${{ count }} active`,
@@ -58,6 +58,8 @@ export function agentActivityText(
         )}`,
       ),
     ),
+    working: countTable(maxCount, (count) => resolve(msg`${{ count }} working`)),
+    completed: countTable(maxCount, (count) => resolve(msg`${{ count }} done`)),
     needAttention: countTable(maxCount, (count) =>
       resolve(
         msg`${plural(
@@ -110,10 +112,17 @@ export function agentActivityWidgetTimeline(
 
   const { aggregate } = source;
   const props: AgentActivityProps = {
-    text: agentActivityText(Math.max(aggregate.activeCount, aggregate.activities.length), resolve),
+    text: agentActivityText(
+      Math.max(aggregate.activeCount, aggregate.unreadCount ?? 0, aggregate.activities.length),
+      resolve,
+    ),
     title: aggregate.title,
     subtitle: aggregate.subtitle,
     activeCount: aggregate.activeCount,
+    workingCount: aggregate.workingCount,
+    attentionCount: aggregate.attentionCount,
+    unreadCount: aggregate.unreadCount,
+    pendingCount: aggregate.pendingCount,
     updatedAt: aggregate.updatedAt,
     activities: aggregate.activities,
   };
